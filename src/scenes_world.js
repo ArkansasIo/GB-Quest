@@ -431,6 +431,10 @@ class StoryLibrary extends ListScene {
 const CC_STEPS = ['SPECIES', 'CLASS', 'BACKGROUND', 'ABILITIES', 'LOOKS', 'NAME', 'MODE', 'REVIEW'];
 const CC_METHODS = ['STANDARD ARRAY', 'POINT BUY', 'ROLL 4D6'];
 const CC_LOOKS = ['warden', 'berserker', 'vanguard', 'strider', 'shade', 'ascetic', 'arcanist', 'wildblood', 'pactbound', 'cantor', 'chaplain', 'verdant', 'guard', 'merchant', 'elder', 'sage', 'villager0', 'villager1', 'villager2', 'villager3'];
+const ccClassPortrait = cls => {
+  const concept = `cc_class_${cls}`;
+  return IMG[concept] ? concept : classPortrait(cls);
+};
 const ABIL6 = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const CC_KEYS = [[...'ABCDEFGH'], [...'IJKLMNOP'], [...'QRSTUVWX'], [...'YZ-'], ['?', '<', '>']];
 class CharCreate {
@@ -450,7 +454,7 @@ class CharCreate {
     this.method = m; this.sel = -1;
     if (m === 2) { this.rolls = this.roll4d6(); this.assign(this.rolls); } else this.assign(STANDARD_ARRAY);
   }
-  portraits() { const p = this.pick, o = [classPortrait(p.cls), racePortrait(p.species, 0), racePortrait(p.species, 1)].filter((x, i, a) => x && IMG[x] && a.indexOf(x) === i); return o.length ? o : [null]; }
+  portraits() { const p = this.pick, o = [ccClassPortrait(p.cls), racePortrait(p.species, 0), racePortrait(p.species, 1)].filter((x, i, a) => x && IMG[x] && a.indexOf(x) === i); return o.length ? o : [null]; }
   preview() { const p = this.pick; return newCharacter({ ...p, name: p.name || 'HERO', scores: this.scores }); }
   randomName() { const pool = NAME_POOLS[this.pick.species] || NAME_POOLS.hearthkin; let n; do n = pool[Math.floor(Math.random() * pool.length)]; while (n === this.pick.name && pool.length > 1); return n; }
   go(s) { this.step = Math.max(0, Math.min(7, s)); this.done = Math.max(this.done, this.step); this.sel = -1; SFX.page(); }
@@ -583,7 +587,7 @@ class CharCreate {
       text(wrap(sp.desc, 13).slice(0, 6).join('\n'), 74, 80);
       hint('A/START:NEXT  SEL:RANDOM');
     } else if (s === 1) {
-      CLASS_ORDER.forEach((id, j) => { const x = 3 + (j % CLASS_COLS) * 17, y = 24 + Math.floor(j / CLASS_COLS) * 19; if (j === this.cur[1]) fill(x - 1, y - 1, 18, 18, 1); const pr = classPortrait(id), sp2 = pr ? sprFit(pr, 16) : sprH(`c_${id}_0`, 16); blit(sp2, x + 8 - sp2.width / 2, y); });
+      CLASS_ORDER.forEach((id, j) => { const x = 3 + (j % CLASS_COLS) * 17, y = 24 + Math.floor(j / CLASS_COLS) * 19; if (j === this.cur[1]) fill(x - 1, y - 1, 18, 18, 1); const pr = ccClassPortrait(id), sp2 = pr ? sprFit(pr, 16) : sprH(`c_${id}_0`, 16); blit(sp2, x + 8 - sp2.width / 2, y); });
       const c = CLASSES[p.cls]; frame(2, 85, 156, 48);
       text(c.name, 6, 87, 'gold'); textR(`${c.role.toUpperCase()} D${c.hd} ${c.primary}`, 154, 87, 2);
       text(wrap(c.desc, 25).slice(0, 2).join('\n'), 6, 96);

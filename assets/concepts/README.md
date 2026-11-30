@@ -23,7 +23,7 @@ The following 10 full-body transparent class concepts were generated and recover
 - `character_creation/classes/summoner.png`
 - `character_creation/classes/sunwarden.png`
 
-These are high-resolution visual concepts, not production-ready animation sheets. The runtime game already contains 27 class portrait files and 29 race portrait files under `assets/`; its character-creation code uses those indexed portraits. No generated race concepts were completed in this batch.
+These are high-resolution visual concepts, not production-ready animation sheets. Their original files remain unchanged. Optimized 96 × 144 transparent derivatives (`assets/cc_class_<class>.png`) are registered in `assets/index.json` and preferred for the matching classes in the character-creation screen; existing class portraits remain the fallback, and race portraits are unchanged. No generated race concepts were completed in this batch.
 
 ## Monster concepts
 
@@ -37,4 +37,4 @@ The newly requested complete 350-boss and 400-creature illustration sets, 17 wea
 
 ## Integration note
 
-The native game uses small pixel sprites and 16 × 16 world tiles. Before using these larger concepts at runtime, convert them to correctly sized, palette-limited assets and register them through the existing art/build pipeline. This concept pack does not change gameplay or runtime indexes.
+The native game uses small pixel sprites and 16 × 16 world tiles. The ten class concepts are integrated only as character-creation portraits; they are not animation sheets and do not replace in-game walking sprites. The remaining concepts are separate from runtime indexes unless explicitly stated.
