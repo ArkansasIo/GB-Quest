@@ -1,5 +1,6 @@
 import atlas from "../../../world/maps/index.json" with { type: "json" };
 import { AINCRAD_FORTRESS } from "./aincrad-fortress.js";
+import { AINCRAD_CITY_MAP } from "./aincrad-city.js";
 const mapIndex = new Map(atlas.maps.map(map => [map.id, map]));
 const worldHubs = Object.freeze([AINCRAD_FORTRESS]);
 export const WORLD_MAP_COUNT = atlas.mapCount;
@@ -15,6 +16,7 @@ export function listWorldMaps({ kind = null, continentId = null, query = "", min
   );
 }
 export function getWorldHub(hubId) { return worldHubs.find(hub => hub.id === hubId) ?? null; }
+export function getWorldHubCityMap(hubId) { return hubId === AINCRAD_FORTRESS.id ? AINCRAD_CITY_MAP : null; }
 export function listWorldHubs() { return [...worldHubs]; }
 export function getWorldMapSummary() {
   return { ...atlas.counts, total: atlas.mapCount, worldId: atlas.worldId, coordinateSystem: atlas.coordinateSystem, centralHubId: AINCRAD_FORTRESS.id };
