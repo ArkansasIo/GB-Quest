@@ -48,6 +48,7 @@ class AincradCityScene {
     this.camX = this.x * 16 - 72;
     this.camY = this.y * 16 - 64;
     this.step = 0;
+    this.moveCooldown = 0;
     this.message = 'THE FLOATING CAPITAL';
     this.near = null;
   }
@@ -89,15 +90,16 @@ class AincradCityScene {
       if (!node) { say('There is no service close enough to interact with.'); return; }
       return this.interactNode(node);
     }
+    if (this.moveCooldown > 0) this.moveCooldown--;
     let dx=0,dy=0;
-    for (const d of ['up','down','left','right']) if (held[d]) {
+    for (const d of ['up','down','left','right']) if (held[d] && this.moveCooldown === 0) {
       this.dir=d;
       if(d==='up')dy=-1; else if(d==='down')dy=1; else if(d==='left')dx=-1; else dx=1;
       break;
     }
     if (dx || dy) {
       const nx=this.x+dx,ny=this.y+dy;
-      if (!this.blocked(nx,ny)) { this.x=nx;this.y=ny;this.step++; }
+      if (!this.blocked(nx,ny)) { this.x=nx;this.y=ny;this.step++; this.moveCooldown=7; }
       else if (P(this.dir)) SFX.cursor();
     }
     this.near=this.nearestNode();
