@@ -1414,5 +1414,7 @@
       "finalBoss": true,
       "unlocksAfterFloor": null
     }
-  ]
+  ],
+  "cityMapId": "aincrad-fortress-city-map",
+  "cityMapPath": "world/hubs/aincrad-city-map.json"
 }
