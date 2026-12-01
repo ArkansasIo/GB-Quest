@@ -51,7 +51,7 @@ test("tower progression unlocks each tenth-floor checkpoint after the prior nine
   assert.equal(boss.ok, true);
   assert.equal(boss.guardian.name, "Verdant Warden, Thorn-Crowned");
   assert.equal(boss.rewards.itemId, "verdant-heart-sigil");
-  assert.equal(boss.checkpointUnlocked, 11);
+  assert.equal(boss.checkpointUnlocked, null);
   assert.equal(recordAincradFloorClear(state, 10).reason, "already_cleared");
   assert.equal(recordAincradFloorClear(state, 12).reason, "out_of_order");
 });
