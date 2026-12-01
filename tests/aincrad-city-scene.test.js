@@ -22,6 +22,7 @@ test("Aincrad movement has walkable districts, bridges and blocked sky gaps", ()
   assert.equal(scene.blocked(64, 66), false);
   assert.equal(scene.blocked(2, 2), true);
   assert.equal(scene.blocked(20, 55), true);
+  assert.equal(scene.blocked(64, 55), true); // central Crown Spire footprint
 });
 
 test("Aincrad service proximity resolves nearest service without exposing sky gaps", () => {
