@@ -11,7 +11,7 @@
 // Pure helpers are exported as GBQDetails for tests; the game wiring runs only inside the game.
 
 const SOURCE_ORDER = ['affix', 'gem', 'rune', 'tier', 'awaken', 'set', 'ascension', 'bond', 'talent', 'boon', 'buff', 'other'];
-const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
+const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', temper: 'TEMPERING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
 // merge [{source, stat, value}] into { stat: { total, parts: [[source, value]] } }, adding 'other' so parts sum to the real total
 function breakdown(rows, totals) {
   const out = {};
@@ -45,6 +45,7 @@ function statRows(c) {
     if (typeof tierImplicit === 'function') add('tier', tierImplicit(it));
     if (typeof awakenAffixes === 'function') add('awaken', awakenAffixes(it));
     if (typeof enhanceAffixes === 'function') add('enhance', enhanceAffixes(it));
+    if (typeof temperAffixes === 'function') add('temper', temperAffixes(it));
   }
   if (typeof armorSetBonus === 'function') add('set', armorSetBonus(c));
   for (const k in c.ascSub || {}) rows.push({ source: 'ascension', stat: k, value: c.ascSub[k] * ((typeof AFFIX_K !== 'undefined' && AFFIX_K[k]) || 1) });
@@ -189,6 +190,8 @@ class ItemDetailScene {
       if (n && typeof awakenAffixes === 'function') for (const [k, v] of awakenAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
       if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      if (typeof temperAffixes === 'function') { const t = temperAffixes(it); out.push([t.length ? `TEMPERED (${(it.temper || []).length} OF 2)` : 'NOT TEMPERED', t.length ? 'gold' : 2]); for (const [k, v] of t) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]); }
+      { const raw = Math.max(0, Math.floor(Number(it.mw) || 0)), m = Math.min(100, it.mwv === 2 ? raw : raw * 5), tl = it.tl || (Array.isArray(it.temper) && it.temper.length ? 1 : 0); out.push([m ? `MASTERWORK ${m}/100` : 'NO MASTERWORK', m ? 'gold' : 2]); if (tl) out.push([`TEMPER LEVEL ${tl}/100`, 'gold']); }
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
@@ -240,7 +243,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.'], ['TEMPERING', 'Temper recipes on any gear.'], ['MASTERWORK', 'Masterwork gear to rank 12.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -254,6 +257,8 @@ class DetailHubScene extends ListScene {
     else if (o === 'ARTIFACTS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('artifact'));
     else if (o === 'GEAR AWAKENING' && typeof GearAwakenScene === 'function') push(new GearAwakenScene());
     else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
+    else if (o === 'TEMPERING' && typeof TemperingScene === 'function') push(new TemperingScene());
+    else if (o === 'MASTERWORK' && typeof MasterworkScene === 'function') push(new MasterworkScene());
   }
   draw() {
     const L = this.items();
