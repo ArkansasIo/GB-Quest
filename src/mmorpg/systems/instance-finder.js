@@ -1,7 +1,9 @@
 import atlas from "../../../world/maps/index.json" with { type: "json" };
 import points from "../../../world/catalog/points-of-interest.json" with { type: "json" };
 import { getWorldMap } from "../world/map-registry.js";
+import { getAincradGuardian } from "./aincrad-progression.js";
 import { AINCRAD_FORTRESS, getAincradFloor, listAincradFloors } from "../world/aincrad-fortress.js";
+export { AINCRAD_DISTRICT_QUESTS, AINCRAD_TENTH_FLOOR_GUARDIANS, createAincradProgressionState, getAincradGuardian, getAincradFloorAccess, getAvailableAincradQuests, acceptAincradQuest, applyAincradQuestEvent, completeAincradQuest, getAincradReputationRank, recordAincradFloorClear } from "./aincrad-progression.js";
 
 const poiById = new Map(points.pointsOfInterest.map(poi => [poi.id, poi]));
 const instanceMaps = atlas.maps.filter(map => map.kind === "dungeon" || map.kind === "raid");
@@ -91,7 +93,7 @@ export function listTowerEntries({ level = null, bestFloor = 0, query = "" } = {
   if (needle && !`${towerDefinition.id} ${towerDefinition.name} tower spire fortress aincrad`.toLowerCase().includes(needle)) return [];
   const recommendedFloor = Math.min(towerDefinition.floors, Math.max(1, Math.floor((level ?? 1) / 7) + 1));
   const unlockedCheckpoints = [1];
-  for (let floor = towerDefinition.checkpointInterval; floor <= bestFloor; floor += towerDefinition.checkpointInterval) {
+  for (let floor = towerDefinition.checkpointInterval; floor <= bestFloor + 1; floor += towerDefinition.checkpointInterval) {
     unlockedCheckpoints.push(floor);
   }
   return [{
@@ -121,7 +123,7 @@ export function startTowerRun({ level, floor = 1, bestFloor = 0, partySize = 1 }
     return { ok: false, reason: "invalid_party_size" };
   }
   const allowedFloors = new Set([1]);
-  for (let checkpoint = towerDefinition.checkpointInterval; checkpoint <= bestFloor; checkpoint += towerDefinition.checkpointInterval) {
+  for (let checkpoint = towerDefinition.checkpointInterval; checkpoint <= bestFloor + 1; checkpoint += towerDefinition.checkpointInterval) {
     allowedFloors.add(checkpoint);
   }
   if (!allowedFloors.has(floor)) return { ok: false, reason: "checkpoint_locked" };
@@ -138,6 +140,7 @@ export function startTowerRun({ level, floor = 1, bestFloor = 0, partySize = 1 }
       partySize,
       recommendedLevel: Math.min(720, towerDefinition.levelRange[0] + (floor - 1) * 7),
       bossFloor: floor % towerDefinition.checkpointInterval === 0,
+      guardian: getAincradGuardian(floor),
       miniBossFloor: floor % towerDefinition.miniBossInterval === 0,
       checkpointFloors: [...allowedFloors].sort((a, b) => a - b)
     }
