@@ -1,6 +1,7 @@
 import atlas from "../../../world/maps/index.json" with { type: "json" };
 import points from "../../../world/catalog/points-of-interest.json" with { type: "json" };
 import { getWorldMap } from "../world/map-registry.js";
+import { getAincradGuardian } from "./aincrad-progression.js";
 import { AINCRAD_FORTRESS, getAincradFloor, listAincradFloors } from "../world/aincrad-fortress.js";
 export { AINCRAD_DISTRICT_QUESTS, AINCRAD_TENTH_FLOOR_GUARDIANS, createAincradProgressionState, getAincradGuardian, getAincradFloorAccess, getAvailableAincradQuests, acceptAincradQuest, applyAincradQuestEvent, completeAincradQuest, getAincradReputationRank, recordAincradFloorClear } from "./aincrad-progression.js";
 
@@ -139,6 +140,7 @@ export function startTowerRun({ level, floor = 1, bestFloor = 0, partySize = 1 }
       partySize,
       recommendedLevel: Math.min(720, towerDefinition.levelRange[0] + (floor - 1) * 7),
       bossFloor: floor % towerDefinition.checkpointInterval === 0,
+      guardian: getAincradGuardian(floor),
       miniBossFloor: floor % towerDefinition.miniBossInterval === 0,
       checkpointFloors: [...allowedFloors].sort((a, b) => a - b)
     }
