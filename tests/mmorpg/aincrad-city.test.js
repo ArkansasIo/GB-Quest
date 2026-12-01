@@ -15,7 +15,7 @@ test("Aincrad is a navigable seven-district floating capital", () => {
 });
 
 test("Aincrad service nodes and skybridge routes resolve by ID and district", () => {
-  assert.equal(listAincradServiceNodes().length, 18);
+  assert.equal(listAincradServiceNodes().length, 19);
   assert.equal(listAincradServiceNodes({ districtId: "merchant-ring" }).length, 3);
   assert.equal(listAincradServiceNodes({ service: "bank" })[0].id, "bank-vault");
   assert.equal(listAincradServiceNodes({ query: "auction" })[0].id, "auction-house");
