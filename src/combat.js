@@ -1035,7 +1035,7 @@ class Battle {
       text(u.name.slice(0, 6), 2, y, isChar(u) && u.ch.hp <= 0 ? 1 : 3);
       bar(40, y + 1, 30, 4, Math.max(0, hpOf(u)), maxHpOf(u), hpOf(u) < maxHpOf(u) * 0.3 ? 'red' : 'hp');
       if (u.temp) fill(40, y + 5, Math.min(30, u.temp), 1, 'blue');
-      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); }
+      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(u); if (p) { fill(71, y, 7, 7, p.colour); text(String(p.n), 72, y, 0); } } }
     });
     // foe panel
     this.foes.slice(0, 4).forEach((f, i) => {
@@ -1046,7 +1046,7 @@ class Battle {
       }
       textR(f.name.slice(0, 6), 118, y, f.hp <= 0 ? 1 : f.boss ? 'red' : 3);
       bar(128, y + 1, 30, 4, Math.max(0, f.hp), f.maxhp, f.boss ? 'red' : 2);
-      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); }
+      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(f); if (p) { fill(120, y, 7, 7, p.colour); text(String(p.n), 121, y, 0); } } }
     });
     if (this.foes.length > 4) textR(`+${this.foes.length - 4}`, 158, 37, 2);
     // sprites
