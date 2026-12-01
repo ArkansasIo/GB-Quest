@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AINCRAD_FORTRESS, getAincradFloor, listAincradFloors, validateAincradFortress } from "../../src/mmorpg/world/aincrad-fortress.js";
-import { getWorldHub, listWorldHubs, validateWorldMapAtlas } from "../../src/mmorpg/world/map-registry.js";
+import { getWorldHub, getWorldHubCityMap, listWorldHubs, validateWorldMapAtlas } from "../../src/mmorpg/world/map-registry.js";
 
 test("Aincrad Fortress is the central floating capital with one hundred floors", () => {
   assert.equal(AINCRAD_FORTRESS.name, "Aincrad Fortress");
@@ -9,6 +9,9 @@ test("Aincrad Fortress is the central floating capital with one hundred floors",
   assert.deepEqual(AINCRAD_FORTRESS.mapAnchor, { x: 0.5, y: 0.5, normalized: true, region: "world-center" });
   assert.equal(AINCRAD_FORTRESS.floors.length, 100);
   assert.equal(getWorldHub("aincrad-fortress").role, "main-city");
+  assert.equal(getWorldHub("aincrad-fortress").cityMapId, "aincrad-fortress-city-map");
+  assert.equal(getWorldHubCityMap("aincrad-fortress").spawn.districtId, "crownward");
+  assert.equal(getWorldHubCityMap("missing"), null);
   assert.equal(listWorldHubs().length, 1);
   assert.equal(validateWorldMapAtlas().valid, true);
   assert.equal(getAincradFloor(1).floor, 1);
