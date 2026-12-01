@@ -85,7 +85,9 @@ test("invalid floors and unknown quests fail closed", () => {
 });
 
 test("the tower finder exposes the next checkpoint when the preceding floor is cleared", () => {
-  assert.equal(startTowerRun({ level: 66, floor: 10, bestFloor: 9 }).ok, true);
+  const milestoneRun = startTowerRun({ level: 66, floor: 10, bestFloor: 9 });
+  assert.equal(milestoneRun.ok, true);
+  assert.equal(milestoneRun.run.guardian.name, "Verdant Warden, Thorn-Crowned");
   assert.equal(startTowerRun({ level: 66, floor: 20, bestFloor: 19 }).ok, true);
   assert.equal(startTowerRun({ level: 66, floor: 20, bestFloor: 18 }).reason, "checkpoint_locked");
 });
