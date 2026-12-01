@@ -515,13 +515,20 @@ class Battle {
       if (!slot) return [this.say(`No spell slots left for ${sp.name}!`, () => SFX.error())];
       if (sp.lvl === 9 && !u.ch.ai) G.stats.spell9++;
     }
+    // spell school mastery (src/spell_schools.js): XP for the cast, then this cast's bonuses
+    const SM = isChar(u) && typeof schoolCastBonus === 'function' ? schoolCastBonus(u.ch, sp) : null;
+    if (isChar(u) && typeof schoolGainXp === 'function') schoolGainXp(u.ch, sp);
+    if (SM && (SM.dur || SM.doom)) sp = Object.assign({}, sp, {
+      dur: sp.eff === 'buff' || sp.eff === 'cond' ? (sp.dur || (sp.eff === 'buff' ? 10 : 1)) + SM.dur : sp.dur,
+      maxHp: sp.maxHp ? Math.round(sp.maxHp * (1 + SM.doom / 100)) : sp.maxHp
+    });
     if (sp.conc) { this.dropConc(u); u.conc = sp.id; }
     const up = Math.max(0, slot - sp.lvl);
     const lvlOf = isChar(u) ? u.ch.lvl : u.lvl;
     const tier = sp.lvl === 0 ? (lvlOf >= 17 ? 4 : lvlOf >= 11 ? 3 : lvlOf >= 5 ? 2 : 1) + Math.floor(Math.max(0, lvlOf - 20) / 50) : 1;
     const D = isChar(u) ? derive(u.ch) : null;
-    const dc = this.spellDC(u), atk = this.spellAtk(u);
-    const powerScale = isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30;
+    const dc = this.spellDC(u) + (SM ? SM.dc : 0), atk = this.spellAtk(u);
+    const powerScale = (isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30) * (SM ? 1 + SM.power / 100 : 1);
     const schoolSfx = sp.school + '_cast';
     steps.push(this.say(`${u.name} casts ${sp.name}!${slot ? ` (L${slot})` : ''}`, () => { SFX[schoolSfx](); this.anim.lunge = u.id; this.anim.pose = { id: u.id, state: 'cast', until: frameN + 20 }; this.anim.fx = { name: spellArt(sp) || (sp.dt === 'fire' ? 'fx_burst' : 'fx_sparkle'), t: 20, on: targets.map(t => t.id) }; }, 6));
     const dmgRoll = (crit = false) => {
@@ -566,7 +573,7 @@ class Battle {
           if (up && sp.scale) for (let i = 0; i < up; i++) h += roll(sp.scale).total;
           if (sp.mod) h += isChar(u) ? D.spell.mod : 3;
           if (isChar(u) && subKey(u.ch, 'lifedomain')) h += 2 + slot;
-          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40));
+          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40) * (SM ? 1 + SM.heal / 100 : 1));
           return { text: `${t.name} recovers ${h} HP.`, act: () => { SFX.heal(); this.heal(t, h); if (sp.cleanse) t.effects = t.effects.filter(e => (BUFFS[e.id] && BUFFS[e.id].good) || e.id === 'rage'); if (sp.regen) addEffect(t, { id: 'regen', rounds: 5 }); } };
         } });
       } else if (sp.eff === 'cond') {
