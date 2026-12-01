@@ -55,15 +55,19 @@ class AincradCityScene {
     return AINCRAD_CITY.districts.find(d => x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h) || null;
   }
   onBridge(x, y) {
-    return AINCRAD_CITY.bridges.some(([x0,y0,x1,y1]) =>
-      (x === x0 && y === y0) ||
-      (x0 === x1 ? Math.abs(x-x0) <= 1 && y >= Math.min(y0,y1) && y <= Math.max(y0,y1) :
-       Math.abs(y-y0) <= 1 && x >= Math.min(x0,x1) && x <= Math.max(x0,x1))
-    );
+    return AINCRAD_CITY.bridges.some(([x0,y0,x1,y1]) => {
+      const midX=x1, midY=y0;
+      const horizontal=Math.abs(y-y0)<=1 && x>=Math.min(x0,midX) && x<=Math.max(x0,midX);
+      const vertical=Math.abs(x-midX)<=1 && y>=Math.min(midY,y1) && y<=Math.max(midY,y1);
+      return horizontal || vertical;
+    });
   }
   blocked(x, y) {
     if (x < 1 || y < 1 || x >= AINCRAD_CITY.width - 1 || y >= AINCRAD_CITY.height - 1) return true;
-    if (!this.districtAt(x,y) && !this.onBridge(x,y)) return true;
+    const district=this.districtAt(x,y);
+    if (!district && !this.onBridge(x,y)) return true;
+    const edge=district && (x===district.x || y===district.y || x===district.x+district.w-1 || y===district.y+district.h-1);
+    if (edge && !this.onBridge(x,y)) return true;
     return AINCRAD_CITY.nodes.some(n => Math.abs(n.x-x) <= 1 && Math.abs(n.y-y) <= 1);
   }
   nearestNode() {
@@ -87,7 +91,9 @@ class AincradCityScene {
     }
     let dx=0,dy=0;
     for (const d of ['up','down','left','right']) if (held[d]) {
-      this.dir=d; ({up:dy=-1,down:dy=1,left:dx=-1,right:dx=1}); break;
+      this.dir=d;
+      if(d==='up')dy=-1; else if(d==='down')dy=1; else if(d==='left')dx=-1; else dx=1;
+      break;
     }
     if (dx || dy) {
       const nx=this.x+dx,ny=this.y+dy;
