@@ -31,3 +31,14 @@ test("Aincrad service proximity resolves nearest service without exposing sky ga
   scene.x = 5; scene.y = 5;
   assert.equal(scene.nearestNode(), null);
 });
+
+test("Aincrad has named district residents and building interior scene support", () => {
+  assert.equal(city.definition.residents.length, 15);
+  assert.equal(typeof city.InteriorScene, "function");
+  scene.x = 18; scene.y = 58;
+  assert.equal(scene.nearestResident().id, "mira-ledger");
+  assert.equal(scene.blocked(18, 58), true);
+  const interior = new city.InteriorScene(city.definition.residents[0], true);
+  assert.equal(interior.resident, true);
+  assert.equal(interior.place.name, "CAPTAIN LYRA");
+});
