@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.G = { aincradPosition: null };
-await import("../../src/aincrad_city.js");
+await import("../src/aincrad_city.js");
 const city = globalThis.GBQAincradCity;
 const scene = new city.Scene();
 
