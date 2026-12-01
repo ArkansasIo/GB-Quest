@@ -243,7 +243,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.'], ['TEMPERING', 'Temper recipes on any gear.'], ['MASTERWORK', 'Masterwork gear to rank 12.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.'], ['TEMPERING', 'Temper recipes on any gear.'], ['MASTERWORK', 'Masterwork gear to rank 100.'], ['SPELL SCHOOLS', 'Spell school mastery 1-100.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -259,6 +259,7 @@ class DetailHubScene extends ListScene {
     else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
     else if (o === 'TEMPERING' && typeof TemperingScene === 'function') push(new TemperingScene());
     else if (o === 'MASTERWORK' && typeof MasterworkScene === 'function') push(new MasterworkScene());
+    else if (o === 'SPELL SCHOOLS' && typeof SpellSchoolsScene === 'function') push(new SpellSchoolsScene());
   }
   draw() {
     const L = this.items();
