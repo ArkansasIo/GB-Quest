@@ -215,14 +215,38 @@ class AincradInteriorScene {
     return say(this.place.name);
   }
   draw(){
-    fill(0,0,W,H,'#171923');fill(8,8,144,128,'#554234');fill(12,12,136,116,'#b18b62');
-    fill(18,18,124,10,'#6b4636');fill(22,22,116,3,'#e4c17d');
-    fill(18,104,124,15,'#76513d');fill(22,107,116,7,'#4b342c');
-    fill(22,38,28,55,'#6f4e3b');fill(25,41,22,48,'#d0aa76');
-    fill(110,38,28,55,'#6f4e3b');fill(113,41,22,48,'#d0aa76');
-    fill(65,30,30,30,'#8d6b4d');fill(69,34,22,22,'#d8bb88');
-    fill(69,81,22,25,'#5a3b30');fill(73,84,14,22,'#3c2b29');
-    for(let n=0;n<5;n++){const x=30+n*24;fill(x,26,3,7,'#f1d68b');fill(x-2,24,7,2,'#76513d');}
+    const kind=this.place.service;
+    const themes={
+      bank:['#aa936f','#e0c78d','#5b4936'],auction_house:['#a98b61','#d9b06c','#62432f'],
+      market:['#bd9665','#e0c17d','#6d4530'],guild_hall:['#756c68','#c6aa75','#423944'],
+      party_finder:['#756c68','#c6aa75','#423944'],raid_registration:['#756c68','#c6aa75','#423944'],
+      blacksmith:['#6f4b3c','#c9824e','#382a2b'],crafting_hall:['#9a7658','#d6b17a','#594333'],
+      relic_forge:['#544a6c','#b29bd7','#342d4b'],class_trainers:['#797b91','#d0c9a4','#3d4056'],
+      healing:['#76957c','#b9d6a7','#3e5c4b'],inn:['#a77d57','#d8b47c','#5b3c2c'],
+      flight_master:['#708c9e','#c4d8df','#3b5264'],portal_hub:['#71659b','#c1a9ef','#40365f'],
+      stable:['#9b7957','#c8a578','#503a2c'],tower_lobby:['#8a7958','#e1c77c','#55452c'],
+      tower_archive:['#91836d','#d7c69f','#514638'],world_map:['#91836d','#d7c69f','#514638'],
+      quest_board:['#9b7957','#d0a978','#503a2c']
+    };
+    const [floor,trim,shadow]=themes[kind]||['#9b7957','#d0a978','#503a2c'];
+    fill(0,0,W,H,'#171923');fill(8,8,144,128,shadow);fill(12,12,136,116,floor);
+    fill(18,18,124,10,shadow);fill(22,22,116,3,trim);
+    fill(18,104,124,15,shadow);fill(22,107,116,7,'#4b342c');
+    fill(22,38,28,55,shadow);fill(25,41,22,48,trim);
+    fill(110,38,28,55,shadow);fill(113,41,22,48,trim);
+    fill(65,30,30,30,shadow);fill(69,34,22,22,trim);
+    fill(69,81,22,25,shadow);fill(73,84,14,22,'#3c2b29');
+    for(let n=0;n<5;n++){const x=30+n*24;fill(x,26,3,7,trim);fill(x-2,24,7,2,shadow);}
+    if(kind==='bank'){fill(112,43,20,42,'#62533f');fill(116,48,12,32,'#d8c18a');fill(120,58,4,4,'#6c583a');}
+    else if(kind==='blacksmith'||kind==='relic_forge'){fill(104,78,24,12,'#3a3033');fill(109,73,14,8,trim);fill(113,67,6,7,'#f1a04d');fill(115,63,3,5,'#f7d17b');}
+    else if(kind==='guild_hall'||kind==='party_finder'||kind==='raid_registration'){for(let n=0;n<3;n++){const x=42+n*34;fill(x,39,11,26,shadow);fill(x+2,42,7,18,trim);fill(x+4,46,3,10,'#8c4246');}}
+    else if(kind==='inn'||kind==='market'){fill(35,75,25,6,shadow);fill(38,70,19,5,trim);fill(99,75,25,6,shadow);fill(102,70,19,5,trim);}
+    else if(kind==='portal_hub'||kind==='flight_master'){ctx.strokeStyle=trim;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(80,67,22,29,0,0,Math.PI*2);ctx.stroke();fill(77,43,6,46,'rgba(155,195,255,.22)');}
+    else if(kind==='tower_lobby'){fill(61,38,38,53,'#493c32');fill(67,43,26,43,'#d1b56e');fill(76,51,8,35,'#493b37');fill(69,42,22,4,'#f0d58b');}
+    else if(kind==='healing'){fill(67,45,26,34,'#9fc6a4');fill(74,51,12,22,'#e3f0d1');fill(78,47,4,30,'#e3f0d1');}
+    else if(kind==='class_trainers'){for(let n=0;n<3;n++){const x=35+n*45;fill(x,66,4,28,shadow);fill(x-5,63,14,4,trim);}}
+    else if(kind==='stable'){fill(35,48,28,42,'#6d5037');fill(40,53,18,32,'#c49a63');fill(100,48,28,42,'#6d5037');fill(105,53,18,32,'#c49a63');}
+    else if(kind==='tower_archive'||kind==='world_map'||kind==='quest_board'){fill(105,40,27,43,'#594936');for(let n=0;n<4;n++)fill(109,44+n*9,19,2,trim);}
     fill(4,2,152,15,'#10131b');textC(this.place.name,80,5,'#f1d28b');
     textC(this.resident?this.place.title:'AINCRAD CITY INTERIOR',80,17,'#e4d4b7');
     if(this.resident){fill(57,42,46,34,'#44313a');fill(62,47,36,25,'#c29a68');fill(69,38,22,15,'#6a4c46');fill(75,52,10,18,'#352b32');}
