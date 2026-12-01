@@ -83,3 +83,9 @@ test("invalid floors and unknown quests fail closed", () => {
   assert.equal(recordAincradFloorClear(state, 0).reason, "invalid_floor");
   assert.equal(acceptAincradQuest(state, "not-a-quest").reason, "unknown_quest");
 });
+
+test("the tower finder exposes the next checkpoint when the preceding floor is cleared", () => {
+  assert.equal(startTowerRun({ level: 66, floor: 10, bestFloor: 9 }).ok, true);
+  assert.equal(startTowerRun({ level: 66, floor: 20, bestFloor: 19 }).ok, true);
+  assert.equal(startTowerRun({ level: 66, floor: 20, bestFloor: 18 }).reason, "checkpoint_locked");
+});
