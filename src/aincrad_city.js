@@ -70,7 +70,8 @@ class AincradCityScene {
     if (!district && !this.onBridge(x,y)) return true;
     const edge=district && (x===district.x || y===district.y || x===district.x+district.w-1 || y===district.y+district.h-1);
     if (edge && !this.onBridge(x,y)) return true;
-    if (x >= 61 && x <= 67 && y >= 53 && y <= 59) return true; // central Crown Spire footprint\n    if (AINCRAD_CITY.residents.some(n => n.x===x && n.y===y)) return true;
+    if (x >= 61 && x <= 67 && y >= 53 && y <= 59) return true; // central Crown Spire footprint
+    if (AINCRAD_CITY.residents.some(n => n.x===x && n.y===y)) return true;
     return AINCRAD_CITY.nodes.some(n => Math.abs(n.x-x) <= 1 && Math.abs(n.y-y) <= 1);
   }
   nearestNode() {
@@ -90,7 +91,8 @@ class AincradCityScene {
     if (P('a')) {
       const node = this.near || this.nearestResident() || this.nearestNode();
       if (!node) { say('There is no service close enough to interact with.'); return; }
-      if(node.title) return this.interactResident(node);\n      return this.interactNode(node);
+      if(node.title) return this.interactResident(node);
+      return this.interactNode(node);
     }
     if (this.moveCooldown > 0) this.moveCooldown--;
     let dx=0,dy=0;
@@ -173,7 +175,8 @@ class AincradCityScene {
     for(let ty=Math.floor(this.camY/16);ty<=Math.floor((this.camY+H)/16);ty++)
       for(let tx=Math.floor(this.camX/16);tx<=Math.floor((this.camX+W)/16);tx++) this.drawTile(tx,ty,tx*16-this.camX,ty*16-this.camY);
     this.drawCrownSpire();
-    for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);\n    for(const resident of AINCRAD_CITY.residents) this.drawResident(resident);
+    for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);
+    for(const resident of AINCRAD_CITY.residents) this.drawResident(resident);
     const player=typeof worldPortrait==='function'?worldPortrait(G,this.dir,false):null;
     if(player) blit(player,this.x*16-this.camX,this.y*16-this.camY-5);
     else { fill(this.x*16-this.camX+4,this.y*16-this.camY+3,8,10,'#f1d6a5');fill(this.x*16-this.camX+3,this.y*16-this.camY+2,10,4,'#44313a'); }
