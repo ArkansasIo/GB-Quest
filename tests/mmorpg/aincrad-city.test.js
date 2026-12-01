@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AINCRAD_CITY_MAP, getAincradCityMap, getAincradDistrict, getAincradServiceNode,
-  getAincradTravelRoute, listAincradDistricts, listAincradServiceNodes, validateAincradCityMap
+  findAincradServiceAt, getAincradTravelRoute, isAincradSafeZone, listAincradDistricts, listAincradServiceNodes, validateAincradCityMap
 } from "../../src/mmorpg/world/aincrad-city.js";
 
 test("Aincrad is a navigable seven-district floating capital", () => {
@@ -20,6 +20,10 @@ test("Aincrad service nodes and skybridge routes resolve by ID and district", ()
   assert.equal(listAincradServiceNodes({ service: "bank" })[0].id, "bank-vault");
   assert.equal(listAincradServiceNodes({ query: "auction" })[0].id, "auction-house");
   assert.equal(getAincradServiceNode("ascension-lift").service, "tower_lobby");
+  assert.equal(findAincradServiceAt(64, 96).id, "ascension-lift");
+  assert.equal(findAincradServiceAt(64, 96, { districtId: "merchant-ring" }), null);
+  assert.equal(findAincradServiceAt(NaN, 96), null);
+  assert.equal(isAincradSafeZone(), true);
   assert.equal(getAincradTravelRoute("crownward", "hundred-floor-gate").mode, "crown-elevator");
   assert.equal(getAincradTravelRoute("unknown", "merchant-ring"), null);
 });
