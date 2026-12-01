@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getInstanceEntrance, listInstanceEntrances, listTowerEntries, startTowerRun, validateInstanceEntranceCatalog } from "../../src/mmorpg/systems/instance-finder.js";
+import { getInstanceEntrance, getTowerFloor, listInstanceEntrances, listTowerEntries, listTowerFloors, startTowerRun, validateInstanceEntranceCatalog } from "../../src/mmorpg/systems/instance-finder.js";
 import { getEventFinderSummary, joinScheduledEvent, listScheduledEvents } from "../../src/mmorpg/systems/event-finder.js";
 import { progressWorldEvent } from "../../src/mmorpg/systems/world-events.js";
 
@@ -27,11 +27,22 @@ test("instance finder indexes dungeon and raid entrances with world map requirem
 test("tower finder exposes unlocked checkpoints and validates run entry", () => {
   const [tower] = listTowerEntries({ level: 35, bestFloor: 25 });
   assert.equal(tower.floors, 100);
+  assert.equal(tower.name, "Aincrad Fortress");
+  assert.equal(tower.cityId, "aincrad-fortress");
+  assert.equal(tower.entrance.type, "sky-lift");
+  assert.equal(tower.mapAnchor.x, 0.5);
+  assert.equal(listTowerEntries({ query: "aincrad" }).length, 1);
+  assert.equal(getTowerFloor(100).finalBoss, true);
+  assert.equal(listTowerFloors({ region: "Apex of Aether" }).length, 10);
   assert.deepEqual(tower.unlockedCheckpoints, [1, 10, 20]);
   assert.equal(tower.available, true);
   assert.deepEqual(startTowerRun({ level: 35, floor: 20, bestFloor: 25, partySize: 4 }).run, {
     towerId: "spire-of-a-hundred",
+    cityId: "aincrad-fortress",
     floor: 20,
+    floorName: "Amber Coast — Floor 20",
+    region: "Amber Coast",
+    finalBoss: false,
     partySize: 4,
     recommendedLevel: 136,
     bossFloor: true,

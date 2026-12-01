@@ -1,21 +1,25 @@
 import atlas from "../../../world/maps/index.json" with { type: "json" };
 import points from "../../../world/catalog/points-of-interest.json" with { type: "json" };
 import { getWorldMap } from "../world/map-registry.js";
+import { AINCRAD_FORTRESS, getAincradFloor, listAincradFloors } from "../world/aincrad-fortress.js";
 
 const poiById = new Map(points.pointsOfInterest.map(poi => [poi.id, poi]));
 const instanceMaps = atlas.maps.filter(map => map.kind === "dungeon" || map.kind === "raid");
 const towerDefinition = Object.freeze({
   id: "spire-of-a-hundred",
-  name: "Spire of a Hundred",
+  legacyId: "spire-of-a-hundred",
+  cityId: AINCRAD_FORTRESS.id,
+  name: AINCRAD_FORTRESS.name,
   kind: "tower",
-  zoneId: "westreach-01",
+  zoneId: "aincrad-central",
+  mapAnchor: AINCRAD_FORTRESS.mapAnchor,
   levelRange: [3, 720],
-  floors: 100,
-  checkpointInterval: 10,
+  floors: AINCRAD_FORTRESS.access.totalFloors,
+  checkpointInterval: AINCRAD_FORTRESS.access.checkpointEvery,
   miniBossInterval: 5,
-  partySize: [1, 4],
-  difficultyModes: ["normal", "heroic", "mythic"],
-  entrance: { id: "entrance-spire-of-a-hundred", type: "tower-gate" }
+  partySize: AINCRAD_FORTRESS.access.partySize,
+  difficultyModes: AINCRAD_FORTRESS.access.difficultyModes,
+  entrance: { id: "entrance-aincrad-fortress", type: "sky-lift" }
 });
 
 function assertLevel(level) {
@@ -84,7 +88,7 @@ export function listTowerEntries({ level = null, bestFloor = 0, query = "" } = {
     throw new RangeError("Best tower floor must be from 0 to 100");
   }
   const needle = String(query).trim().toLowerCase();
-  if (needle && !`${towerDefinition.id} ${towerDefinition.name} tower spire`.toLowerCase().includes(needle)) return [];
+  if (needle && !`${towerDefinition.id} ${towerDefinition.name} tower spire fortress aincrad`.toLowerCase().includes(needle)) return [];
   const recommendedFloor = Math.min(towerDefinition.floors, Math.max(1, Math.floor((level ?? 1) / 7) + 1));
   const unlockedCheckpoints = [1];
   for (let floor = towerDefinition.checkpointInterval; floor <= bestFloor; floor += towerDefinition.checkpointInterval) {
@@ -92,6 +96,7 @@ export function listTowerEntries({ level = null, bestFloor = 0, query = "" } = {
   }
   return [{
     ...towerDefinition,
+    floorRegions: [...new Set(listAincradFloors().map(floor => floor.region))],
     level,
     bestFloor,
     recommendedFloor,
@@ -99,6 +104,10 @@ export function listTowerEntries({ level = null, bestFloor = 0, query = "" } = {
     available: level === null || level >= towerDefinition.levelRange[0]
   }];
 }
+
+export function getTowerFloor(floor) { return getAincradFloor(floor); }
+
+export function listTowerFloors(options = {}) { return listAincradFloors(options); }
 
 export function startTowerRun({ level, floor = 1, bestFloor = 0, partySize = 1 }) {
   assertLevel(level);
@@ -121,7 +130,11 @@ export function startTowerRun({ level, floor = 1, bestFloor = 0, partySize = 1 }
     ok: true,
     run: {
       towerId: towerDefinition.id,
+      cityId: towerDefinition.cityId,
       floor,
+      floorName: getAincradFloor(floor)?.name ?? `Floor ${floor}`,
+      region: getAincradFloor(floor)?.region ?? null,
+      finalBoss: floor === towerDefinition.floors,
       partySize,
       recommendedLevel: Math.min(720, towerDefinition.levelRange[0] + (floor - 1) * 7),
       bossFloor: floor % towerDefinition.checkpointInterval === 0,
