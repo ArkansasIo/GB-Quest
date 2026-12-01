@@ -11,7 +11,7 @@
 // Pure helpers are exported as GBQDetails for tests; the game wiring runs only inside the game.
 
 const SOURCE_ORDER = ['affix', 'gem', 'rune', 'tier', 'awaken', 'set', 'ascension', 'bond', 'talent', 'boon', 'buff', 'other'];
-const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
+const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
 // merge [{source, stat, value}] into { stat: { total, parts: [[source, value]] } }, adding 'other' so parts sum to the real total
 function breakdown(rows, totals) {
   const out = {};
@@ -44,6 +44,7 @@ function statRows(c) {
     if (typeof runeAffixes === 'function') add('rune', runeAffixes(it));
     if (typeof tierImplicit === 'function') add('tier', tierImplicit(it));
     if (typeof awakenAffixes === 'function') add('awaken', awakenAffixes(it));
+    if (typeof enhanceAffixes === 'function') add('enhance', enhanceAffixes(it));
   }
   if (typeof armorSetBonus === 'function') add('set', armorSetBonus(c));
   for (const k in c.ascSub || {}) rows.push({ source: 'ascension', stat: k, value: c.ascSub[k] * ((typeof AFFIX_K !== 'undefined' && AFFIX_K[k]) || 1) });
@@ -186,6 +187,8 @@ class ItemDetailScene {
       if (typeof runeAffixes === 'function') for (const [k, v] of Object.entries(runeAffixes(it))) out.push([`RUNE ${subName(k)} +${v}`, 2]);
       const n = stars(it); out.push([n ? `AWAKENED ${'*'.repeat(n)} ${String(it.awk.path || '').toUpperCase()}` : 'NOT AWAKENED', n ? 'gold' : 2]);
       if (n && typeof awakenAffixes === 'function') for (const [k, v] of awakenAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
+      if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
@@ -237,7 +240,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -250,6 +253,7 @@ class DetailHubScene extends ListScene {
     else if (o === 'RELICS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('relic'));
     else if (o === 'ARTIFACTS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('artifact'));
     else if (o === 'GEAR AWAKENING' && typeof GearAwakenScene === 'function') push(new GearAwakenScene());
+    else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
   }
   draw() {
     const L = this.items();

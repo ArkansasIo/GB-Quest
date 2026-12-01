@@ -22,6 +22,8 @@ const { handlePvpRequest } = require('./mmorpg-pvp-routes.cjs');
 const { handleWhisperRequest } = require('./mmorpg-whisper-routes.cjs');
 const { handleCollectionRequest } = require('./mmorpg-collection-routes.cjs');
 const { handleSeasonRequest, recordSeasonProgress, seasonalObjectivesForMobRank } = require('./mmorpg-season-routes.cjs');
+const { handleDungeonQueueRequest } = require('./dungeon-matchmaking.cjs');
+const { handleLobbyRequest } = require('./mmorpg-lobby-routes.cjs');
 const { createSocketMessageQueue } = require('./socket-message-queue.cjs');
 
 const PORT = Number(process.env.PORT || 8788);
@@ -127,7 +129,20 @@ function deliverWorldEvent(event) {
     if (event.scope === 'realm' && state.realmId === event.realmId) send(ws, event.type, event.payload);
     if (event.scope === 'zone' && state.realmId === event.realmId && state.zoneId === event.zoneId) send(ws, event.type, event.payload);
     if (event.scope === 'character' && state.realmId === event.realmId && state.character.id === event.characterId) send(ws, event.type, event.payload);
+    if (event.scope === 'characters' && Array.isArray(event.characterIds) && event.characterIds.includes(state.character.id)) send(ws, event.type, event.payload);
   }
+}
+// Lobby events go to the listed characters on this instance, then to other instances through LISTEN/NOTIFY.
+function publishLobbyEvent(type, characterIds, payload) {
+  const ids = [...new Set((characterIds || []).filter(Boolean))];
+  if (!ids.length) return;
+  for (const [ws, state] of activeSockets) {
+    if (state.authenticated && state.character && ids.includes(state.character.id)) send(ws, type, payload);
+  }
+  const event = JSON.stringify({ origin: SERVER_INSTANCE_ID, scope: 'characters', characterIds: ids, type, payload });
+  if (Buffer.byteLength(event) > 7800) return;
+  pool.query('SELECT pg_notify($1, $2)', [WORLD_EVENT_CHANNEL, event])
+    .catch(error => console.error('Lobby event publish failed:', error.message));
 }
 async function persistPresence(ws, state) {
   if (!state.authenticated || !state.character || !state.realmId) return;
@@ -581,6 +596,10 @@ const server = http.createServer(async (req, res) => {
     if (await handlePartyRequest({ req, res, url, pool, accountFor, readBody, json })) return;
     if (await handleGuildRequest({ req, res, url, pool, accountFor, readBody, json })) return;
     if (await handleInstanceRequest({ req, res, url, pool, accountFor, readBody, json })) return;
+    if (await handleRaidRequest({ req, res, url, pool, accountFor, readBody, json })) return;
+    if (await handleRaidEncounterRequest({ req, res, url, pool, readBody, json, internalSecret: INTERNAL_SECRET })) return;
+    if (await handleDungeonQueueRequest({ req, res, pool, accountFor, json, readBody })) return;
+    if (await handleLobbyRequest({ req, res, url, pool, accountFor, readBody, json, notify: publishLobbyEvent })) return;
     if (await handleFriendRequest({ req, res, url, pool, accountFor, readBody, json })) return;
     if (await handleMailRequest({ req, res, url, pool, accountFor, readBody, json })) return;
     if (await handleAuctionRequest({ req, res, url, pool, accountFor, readBody, json })) return;

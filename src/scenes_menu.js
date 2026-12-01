@@ -1311,13 +1311,14 @@ class RealmStoreScene extends ListScene {
 }
 class SocialScene extends ListScene {
   constructor() { super(8); this.lb = null; this.loading = false; }
-  items() { return ['PARTY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
+  items() { return ['PARTY', 'GROUP LOBBY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
     if (!P('a')) return;
     const o = this.items()[this.i]; SFX.select();
     if (o === 'PARTY') push(new CompanionScene());
+    if (o === 'GROUP LOBBY') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else say('The group lobby is still loading.'); }
     if (o === 'FRIENDS') this.openFriends();
     if (o === 'CREATE INVITE CODE') this.createInvite();
     if (o === 'JOIN WITH CODE') this.joinInvite();

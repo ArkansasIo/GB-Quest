@@ -1136,6 +1136,64 @@ body.chat-on .gbq-player-hud { right:300px; }
 .gbq-trade-filterbar button[aria-pressed="true"]{border-color:#d2ad6e;background:#554126;color:#fff0c9}
 
 </style>
+<style>
+.gbq-lobby-overlay{position:fixed;inset:0;z-index:221;display:grid;place-items:center;padding:16px;background:#030609d9;color:#f3ead6;font:13px/1.45 Inter,Arial,sans-serif}
+.gbq-lobby-window{width:min(860px,100%);max-height:min(90dvh,860px);overflow:auto;border:1px solid #a48650;background:linear-gradient(145deg,#121b24,#080c12);box-shadow:0 20px 70px #000c,inset 0 0 0 3px #241b12;border-radius:7px}
+.gbq-lobby-header{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid #66502e;background:linear-gradient(90deg,#202a35,#0a0f16)}
+.gbq-lobby-header small,.gbq-lobby-header span,.gbq-lobby-window footer{color:#c4a66c;font-size:10px;letter-spacing:.12em}
+.gbq-lobby-header h2{margin:3px 0;color:#ffe1a0;font:700 22px Cinzel,Georgia,serif;letter-spacing:.08em}
+.gbq-lobby-header [data-close]{width:34px;height:34px;padding:0;font-size:24px}
+.gbq-lobby-window footer{padding:12px 20px;border-top:1px solid #3b3122}
+.gbq-lobby-body{padding:18px;display:grid;gap:14px}
+.gbq-lobby-message{margin:14px 18px 0;padding:10px 12px;border:1px solid #6d8a5a;background:#13210f;color:#d9f2c4}
+.gbq-lobby-message.is-error{border-color:#9a4a3c;background:#2a0f0b;color:#ffd2c7}
+.gbq-lobby-card{display:grid;gap:11px;align-content:start;padding:15px;border:1px solid #51432f;background:#0a1119;border-radius:4px}
+.gbq-lobby-card h3{margin:0;color:#ffe1a0;font:700 14px Cinzel,Georgia,serif;letter-spacing:.08em}
+.gbq-lobby-card h4{display:flex;align-items:center;gap:8px;margin:4px 0 0;color:#e6d4ad;font-size:11px;letter-spacing:.1em}
+.gbq-lobby-card h4 small,.gbq-lobby-who small{color:#9fb0b8;font-size:10px}
+.gbq-lobby-window label{display:grid;gap:5px;color:#e6d4ad;font-size:11px;letter-spacing:.04em}
+.gbq-lobby-window input,.gbq-lobby-window select{min-width:0;width:100%;box-sizing:border-box;padding:9px;border:1px solid #65563f;border-radius:3px;background:#080e15;color:#fff4dd;font:13px Inter,Arial,sans-serif}
+.gbq-lobby-window button{padding:9px 12px;border:1px solid #927448;border-radius:3px;background:linear-gradient(#34414d,#151d26);color:#fff0c9;font:700 11px Inter,Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+.gbq-lobby-window button:hover:not(:disabled),.gbq-lobby-window button:focus-visible{border-color:#e0bd7b;outline:none;box-shadow:0 0 0 2px #e0bd7b55}
+.gbq-lobby-window button:disabled{opacity:.55;cursor:default}
+.gbq-lobby-window .gbq-lobby-primary{background:linear-gradient(#8a6526,#4f3714);border-color:#e0bd7b;color:#fff6dd}
+.gbq-lobby-window .gbq-lobby-quiet{background:#0f151c;border-color:#4d4231;color:#d8c7a4;font-weight:600}
+.gbq-lobby-actions,.gbq-lobby-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.gbq-lobby-controls label{flex:1 1 180px}
+.gbq-lobby-row{display:flex;gap:8px}.gbq-lobby-row input{flex:1}
+.gbq-lobby-bar{display:flex;justify-content:space-between;align-items:end;gap:10px}.gbq-lobby-bar label{flex:0 1 320px}
+.gbq-lobby-home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.gbq-lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.gbq-lobby-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gbq-lobby-tabs button{padding:7px 9px;font-size:10px}
+.gbq-lobby-tabs button[aria-selected="true"]{border-color:#e0bd7b;background:#554126;color:#fff0c9}
+.gbq-lobby-note{margin:0;color:#9fb0b8;font-size:11px}
+.gbq-lobby-invite{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #5d4c33;background:#111a23}
+.gbq-lobby-invite div:first-child{display:grid;gap:3px}.gbq-lobby-invite span{color:#9fb0b8;font-size:10px;letter-spacing:.06em}
+.gbq-lobby-room-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.gbq-lobby-room-head small{color:#c4a66c;font-size:10px;letter-spacing:.12em}
+.gbq-lobby-room-head h3{margin:2px 0;font-size:18px}.gbq-lobby-room-head span{color:#b8c7cf;font-size:11px}
+.gbq-lobby-window .gbq-lobby-code{display:grid;gap:2px;text-align:center;font-size:9px}
+.gbq-lobby-code b{color:#ffe1a0;font:700 18px "Courier New",monospace;letter-spacing:.18em}
+.gbq-lobby-room ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.gbq-lobby-member{display:grid;grid-template-columns:minmax(0,1.6fr) 90px 90px 190px;align-items:center;gap:8px;padding:8px 10px;border:1px solid #3e3426;border-left:3px solid #6b5a3f;background:#0d141c}
+.gbq-lobby-member.is-ready{border-left-color:#7fc36a}
+.gbq-lobby-who{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.gbq-lobby-who em{color:#ffd36b;font-style:normal}
+.gbq-lobby-role{color:#cfe0ea;font-size:11px;letter-spacing:.06em}
+.gbq-lobby-ready{color:#c9a06b;font-size:10px;letter-spacing:.08em}.is-ready .gbq-lobby-ready{color:#9be083}
+.gbq-lobby-member-actions{display:flex;gap:5px}.gbq-lobby-member-actions button{padding:5px 7px;font-size:9px}
+.gbq-lobby-team{display:grid;gap:6px}.gbq-lobby-team h4 button{padding:4px 7px;font-size:9px}
+.gbq-lobby-launched{display:grid;gap:3px;padding:11px 12px;border:1px solid #7fc36a;background:#12210f}
+.gbq-lobby-launched b{color:#b9f0a6;letter-spacing:.12em}
+.gbq-lobby-chat{display:grid;gap:8px}
+.gbq-lobby-chatlog{height:130px;overflow:auto;padding:9px;border:1px solid #3e3426;background:#070b10}
+.gbq-lobby-chatlog p{margin:0 0 4px;overflow-wrap:anywhere}.gbq-lobby-chatlog b{color:#ffd99a}
+.gbq-lobby-footer-actions{justify-content:flex-end}
+@media(max-width:700px){.gbq-lobby-home{grid-template-columns:1fr}.gbq-lobby-member{grid-template-columns:minmax(0,1fr) auto auto}.gbq-lobby-member-actions{grid-column:1/-1}}
+@media(max-width:560px){.gbq-lobby-overlay{padding:5px}.gbq-lobby-window{max-height:96dvh}.gbq-lobby-body{padding:12px}.gbq-lobby-header{padding:12px}.gbq-lobby-header h2{font-size:17px}.gbq-lobby-bar{flex-direction:column;align-items:stretch}.gbq-lobby-bar label{flex:none}}
+
+</style>
 
 <section id="gbq-boot-screen" role="status" aria-live="polite" aria-label="GB Quest startup">
 <div class="gbq-boot-inner">
@@ -9498,13 +9556,14 @@ class RealmStoreScene extends ListScene {
 }
 class SocialScene extends ListScene {
   constructor() { super(8); this.lb = null; this.loading = false; }
-  items() { return ['PARTY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
+  items() { return ['PARTY', 'GROUP LOBBY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
     if (!P('a')) return;
     const o = this.items()[this.i]; SFX.select();
     if (o === 'PARTY') push(new CompanionScene());
+    if (o === 'GROUP LOBBY') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else say('The group lobby is still loading.'); }
     if (o === 'FRIENDS') this.openFriends();
     if (o === 'CREATE INVITE CODE') this.createInvite();
     if (o === 'JOIN WITH CODE') this.joinInvite();
@@ -23864,6 +23923,251 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR AWA
 </script>
 <script>
 'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ GEAR ENHANCEMENT +1 TO +100 (MAIN MENU > GEAR ENHANCE)
+// Every piece of gear (weapons, armour, shields and every wondrous slot: head, neck, ear, back, hands, waist,
+// legs, feet, rings, trinkets, artifacts and relics) can be ENHANCED one level at a time, from +0 to +100.
+//   * TIERS: ten tiers of ten levels (I = +1..+10 ... X = +91..+100). Each tier needs a hero level
+//     (1 / 5 / 10 / 20 / 30 / 45 / 60 / 80 / 100 / 120) and has its own base success chance
+//     (100 / 95 / 90 / 80 / 70 / 60 / 50 / 40 / 30 / 20 %).
+//   * FAILURE: up to +50 a failed attempt only costs the materials. Above +50 it also drops the item one level,
+//     unless a WARDING SCROLL is used (it is spent only when it saves the item).
+//   * PITY: every failure adds +5% to the next attempt on that item (up to +25%); a success resets it.
+//   * BONUSES: weapons gain +1% DAMAGE per level; armour and shields gain MAX HP per level and +1 ARMOUR at
+//     +25/+50/+75/+100; wondrous pieces gain MAX HP per level. Every tenth level adds a milestone bonus in the
+//     piece's own stat (crit on weapons, rings, necks and ears; resist on armour, heads and legs; and so on).
+//     HP scales with item level (x(1 + ilvl/60)), so a high-level piece stays relevant.
+//   * COST per attempt at level n: gold round(20 * n^1.5 * (1 + ilvl/40)), ENHANCEMENT STONES ceil(n/10),
+//     GLIMMER SHARDS ceil((n-50)/10) above +50, one STAR SHARD above +90.
+//   * STONES come from salvaging any gear (+1, +1 for rare+, +1 for legendary+, plus a third of the stones the
+//     item's enhancement cost), or TRANSMUTE: 5 scrap + 30 G -> 1 stone. WARDING SCROLLS: 5 stones + 2 shards + 500 G.
+// Pure rules are exported as GBQGearEnhance for tests; the game wiring runs only inside the game.
+
+const GE_MAX = 100;
+const GE_TIER_NAME = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const GE_TIER_LEVEL = [1, 5, 10, 20, 30, 45, 60, 80, 100, 120];   // hero level needed for tier t (index t-1)
+const GE_TIER_CHANCE = [100, 95, 90, 80, 70, 60, 50, 40, 30, 20]; // base success % for tier t
+const GE_SAFE_UNTIL = 50;          // failures at or below this level never lose a level
+const GE_PITY_STEP = 5, GE_PITY_MAX = 25;
+const GE_TRANSMUTE = { scrap: 5, gold: 30 };
+const GE_WARD_RECIPE = { stone: 5, shard: 2, gold: 500 };
+const GE_KINDS = ['weapon', 'armor', 'wondrous'];
+// milestone stat (every tenth level) for each kind of piece
+const GE_MILESTONE = {
+  weapon: ['crit', 1], shield: ['block', 1], armor: ['resist', 1],
+  head: ['resist', 1], neck: ['crit', 1], ear: ['crit', 1], back: ['dodge', 1], hands: ['haste', 1], waist: ['block', 1],
+  legs: ['resist', 1], feet: ['dodge', 1], ring: ['crit', 1], trinket: ['critdmg', 3], artifact: ['dmg', 2], relic: ['dmg', 2]
+};
+
+const geCanEnhance = it => !!it && GE_KINDS.includes(it.kind);
+const geLevel = it => Math.max(0, Math.min(GE_MAX, Math.floor(Number(it && it.enh) || 0)));
+const gePity = it => Math.max(0, Math.min(GE_PITY_MAX, Math.floor(Number(it && it.enhFail) || 0) * GE_PITY_STEP));
+const geTier = n => Math.max(1, Math.min(10, Math.ceil(Math.max(1, n) / 10)));   // tier of level n (1-10)
+const geScale = it => 1 + Math.max(1, Number(it && it.ilvl) || 1) / 60;
+// which milestone row a piece uses: weapons, shields, body armour, or the wondrous item's slot
+function gePieceType(it, slotOf) {
+  if (!it) return null;
+  if (it.kind === 'weapon') return 'weapon';
+  if (it.kind === 'armor') return (it.shield || (slotOf && slotOf(it) === 'offhand')) ? 'shield' : 'armor';
+  const s = String(it.slot || (slotOf && slotOf(it)) || '').replace(/[0-9]+$/, '');
+  return GE_MILESTONE[s] ? s : 'neck';
+}
+
+// All stats a piece gets from enhancement at level n (defaults to its current level), as [[stat, value]].
+function geStats(it, n, slotOf) {
+  if (!geCanEnhance(it)) return [];
+  const lv = n == null ? geLevel(it) : Math.max(0, Math.min(GE_MAX, Math.floor(n)));
+  if (!lv) return [];
+  const out = {}, add = (k, v) => { if (v) out[k] = (out[k] || 0) + v; };
+  const type = gePieceType(it, slotOf);
+  if (it.kind === 'weapon') add('dmg', lv);
+  else if (it.kind === 'armor') {
+    add('hp', Math.round(4 * lv * geScale(it)));
+    add('acb', Math.floor(lv / 25));
+  } else add('hp', Math.round(2 * lv * geScale(it)));
+  const [stat, per] = GE_MILESTONE[type] || GE_MILESTONE.neck;
+  add(stat, Math.floor(lv / 10) * per);
+  return Object.entries(out);
+}
+// Cost of an attempt to reach level n (defaults to the next level).
+function geCost(it, n) {
+  const k = n == null ? geLevel(it) + 1 : n, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round(20 * Math.pow(k, 1.5) * (1 + lv / 40)),
+    stone: Math.ceil(k / 10),
+    shard: k > GE_SAFE_UNTIL ? Math.ceil((k - GE_SAFE_UNTIL) / 10) : 0,
+    star: k > 90 ? 1 : 0
+  };
+}
+// Success chance (%) of the next attempt: the tier's base chance plus pity, never above 100.
+const geChance = (it, n) => Math.min(100, GE_TIER_CHANCE[geTier(n == null ? geLevel(it) + 1 : n) - 1] + gePity(it));
+// Stones an item's enhancement has cost so far (used by salvage refunds).
+function geSpentStones(it) { let s = 0; for (let k = 1; k <= geLevel(it); k++) s += geCost(it, k).stone; return s; }
+// Why the next attempt can't be made (null when it can). inv: { enh_stone, shard, star_shard }, gold, heroLvl.
+function geBlock(it, heroLvl, inv, gold) {
+  if (!geCanEnhance(it)) return 'Only gear can be enhanced.';
+  const lv = geLevel(it), n = lv + 1;
+  if (lv >= GE_MAX) return 'Fully enhanced (+100).';
+  const t = geTier(n);
+  if ((heroLvl || 0) < GE_TIER_LEVEL[t - 1]) return `Tier ${GE_TIER_NAME[t - 1]} (+${(t - 1) * 10 + 1}) needs hero level ${GE_TIER_LEVEL[t - 1]}.`;
+  const c = geCost(it, n), have = inv || {};
+  if ((have.enh_stone || 0) < c.stone) return `Needs ${c.stone} enhancement stone${c.stone > 1 ? 's' : ''} (you have ${have.enh_stone || 0}).`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shard${c.shard > 1 ? 's' : ''}.`;
+  if ((have.star_shard || 0) < c.star) return 'Needs 1 star shard.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// Resolve one attempt (pure). roll is a number in [0, 1); ward says a warding scroll is available.
+// Returns { success, level, fail, wardUsed, dropped, chance } — the item's new enh level and failure streak.
+function geAttempt(it, roll, ward = false) {
+  const lv = geLevel(it), n = lv + 1, chance = geChance(it, n);
+  if (lv >= GE_MAX) throw new Error('already at +100');
+  const success = roll * 100 < chance;
+  if (success) return { success: true, level: n, fail: 0, wardUsed: false, dropped: false, chance };
+  const fail = Math.min(GE_PITY_MAX / GE_PITY_STEP, Math.floor(Number(it.enhFail) || 0) + 1);
+  const risky = n > GE_SAFE_UNTIL && lv > 0;
+  if (risky && ward) return { success: false, level: lv, fail, wardUsed: true, dropped: false, chance };
+  return { success: false, level: risky ? lv - 1 : lv, fail, wardUsed: false, dropped: risky, chance };
+}
+const geTag = it => { const n = geLevel(it); return n ? `+${n}` : ''; };
+
+if (typeof globalThis !== 'undefined') globalThis.GBQGearEnhance = {
+  GE_MAX, GE_TIER_NAME, GE_TIER_LEVEL, GE_TIER_CHANCE, GE_SAFE_UNTIL, GE_PITY_STEP, GE_PITY_MAX, GE_TRANSMUTE, GE_WARD_RECIPE, GE_MILESTONE,
+  geCanEnhance, geLevel, geTier, gePieceType, geStats, geCost, geChance, geSpentStones, geBlock, geAttempt, geTag,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof ITEMS === 'undefined' || typeof SUBSTATS === 'undefined') return;
+
+ITEMS.enh_stone = { name: 'ENHANCEMENT STONE', icon: 'ne_gem_3', type: 'mat', price: 25, desc: 'Raises a piece of gear one enhancement level (+1 to +100).' };
+ITEMS.enh_ward = { name: 'WARDING SCROLL', icon: 'ne_relic_0', type: 'mat', price: 400, desc: 'Stops a failed enhancement above +50 from losing a level. Used up only when it saves the item.' };
+const slotOf = it => { try { return typeof itemSlot === 'function' ? itemSlot(it) : it.slot; } catch (_) { return it && it.slot; } };
+const stats = (it, n) => geStats(it, n, slotOf);
+window.enhanceAffixes = it => stats(it);
+window.geTag = geTag;
+
+// stats: fold enhancement into the gear affix totals
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) {
+    const s = g0.apply(this, arguments);
+    for (const slot of SLOTS) { const it = c && c.eq && c.eq[slot]; if (!it || !geLevel(it)) continue; for (const [k, v] of stats(it)) s[k] = (s[k] || 0) + v; }
+    return s;
+  };
+}
+// upgrade arrows and gear score see enhanced items as stronger
+if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + geLevel(it) * 3; }; }
+// salvage: stones from every piece of gear, plus a third of the stones its enhancement cost
+window.SALVAGE_EXTRAS = (window.SALVAGE_EXTRAS || []).concat(it => geCanEnhance(it) ? { enh_stone: 1 + ((it.rarity || 0) >= 3 ? 1 : 0) + ((it.rarity || 0) >= 5 ? 1 : 0) + Math.floor(geSpentStones(it) / 3) } : null);
+
+const statLine = ([k, v]) => `${(SUBSTATS[k] ? SUBSTATS[k].name : k.toUpperCase())} +${v}${SUBSTATS[k] && SUBSTATS[k].unit === '%' ? '%' : ''}`;
+// every piece of gear you carry: equipped first
+function gePieces() {
+  const out = [];
+  for (const slot of SLOTS) { const it = G.eq[slot]; if (geCanEnhance(it)) out.push({ it, eq: slot }); }
+  for (const it of G.bag || []) if (geCanEnhance(it)) out.push({ it, eq: null });
+  return out;
+}
+function enhanceOnce(it, useWard) {
+  const why = geBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); say(why); return null; }
+  const c = geCost(it);
+  G.gold -= c.gold; G.inv.enh_stone -= c.stone;
+  if (c.shard) G.inv.shard -= c.shard;
+  if (c.star) G.inv.star_shard -= c.star;
+  const roll = typeof R === 'function' ? R() : Math.random();
+  const r = geAttempt(it, roll, useWard && (G.inv.enh_ward || 0) > 0);
+  it.enh = r.level; it.enhFail = r.success ? 0 : r.fail;
+  if (r.wardUsed) G.inv.enh_ward -= 1;
+  const D = derive(G); G.hp = Math.min(G.hp, D.hpMax);
+  saveGame();
+  if (r.success) {
+    SFX.awaken();
+    toast(`ENHANCED +${r.level}`, it.name, itemIcon(it), 'buff');
+    if (r.level % 10 === 0) say([`${it.name} REACHED +${r.level}!`, r.level === GE_MAX ? 'FULLY ENHANCED.' : `TIER ${GE_TIER_NAME[geTier(r.level + 1) - 1]} IS NEXT.`, 'MILESTONE BONUS GAINED.']);
+  } else {
+    SFX.error();
+    toast(r.dropped ? `FAILED: DOWN TO +${r.level}` : 'ENHANCE FAILED', r.wardUsed ? 'WARDING SCROLL SAVED IT' : `NEXT TRY +${gePity(it)}% CHANCE`, itemIcon(it), 'close');
+  }
+  return r;
+}
+
+class GearEnhanceScene extends ListScene {
+  constructor() { super(6); this.ward = true; }
+  items() { return gePieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (P('select')) { // crafting: stones from scrap, warding scrolls from stones
+      const T = GE_TRANSMUTE, W = GE_WARD_RECIPE;
+      return choose([`STONE: ${T.scrap} SCRAP ${T.gold}G`, `WARD: ${W.stone}ST ${W.shard}SH ${W.gold}G`, 'CANCEL'], k => {
+        if (k === 0) {
+          if ((G.inv.scrap || 0) < T.scrap || G.gold < T.gold) { SFX.error(); return say([`${T.scrap} scrap + ${T.gold} G makes 1 stone.`, `You have ${G.inv.scrap || 0} scrap.`]); }
+          G.inv.scrap -= T.scrap; G.gold -= T.gold; addItem('enh_stone', 1); saveGame(); SFX.buy(); toast('TRANSMUTED', '+1 ENHANCEMENT STONE', ITEMS.enh_stone.icon, 'confirm');
+        } else if (k === 1) {
+          if ((G.inv.enh_stone || 0) < W.stone || (G.inv.shard || 0) < W.shard || G.gold < W.gold) { SFX.error(); return say([`A warding scroll needs ${W.stone} stones,`, `${W.shard} glimmer shards and ${W.gold} G.`]); }
+          G.inv.enh_stone -= W.stone; G.inv.shard -= W.shard; G.gold -= W.gold; addItem('enh_ward', 1); saveGame(); SFX.buy(); toast('CRAFTED', '+1 WARDING SCROLL', ITEMS.enh_ward.icon, 'confirm');
+        }
+      }, 'ENHANCEMENT CRAFTING');
+    }
+    if (P('start')) { this.ward = !this.ward; SFX.select(); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    if (P('a')) enhanceOnce(row.it, this.ward);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('GEAR ENHANCE', 4, 13, 'gold'); textR(`STONES ${G.inv.enh_stone || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO ENHANCE.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, lv = geLevel(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 112);
+      textR(lv ? `+${lv}` : '+0', 152, y, lv >= GE_MAX ? 'gold' : lv ? 3 : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    const lv = geLevel(it), next = lv < GE_MAX ? lv + 1 : 0;
+    frame(2, 84, 156, 50);
+    // progress bar to +100
+    fill(6, 88, 100, 4, 2); fill(6, 88, lv, 4, 'gold');
+    text(`+${lv}/${GE_MAX}`, 110, 86, 'gold');
+    const now = stats(it).slice(0, 2).map(statLine);
+    text(now.length ? now.join('  ') : 'NOT ENHANCED', 6, 96, 3, 1, 150);
+    if (next) {
+      const c = geCost(it, next), t = geTier(next), lvlOk = G.lvl >= GE_TIER_LEVEL[t - 1];
+      const before = Object.fromEntries(stats(it)), diff = stats(it, next).map(([k, v]) => [k, v - (before[k] || 0)]).filter(([, v]) => v > 0).slice(0, 2);
+      text(`NEXT +${next}: ${diff.map(statLine).join(' ') || '-'}`, 6, 105, 2, 1, 150);
+      const parts = [`${c.stone}ST`, c.shard ? `${c.shard}SH` : '', c.star ? `${c.star}STAR` : '', `${c.gold}G`].filter(Boolean).join(' ');
+      text(lvlOk ? `${geChance(it, next)}%  ${parts}` : `TIER ${GE_TIER_NAME[t - 1]} NEEDS HERO LV ${GE_TIER_LEVEL[t - 1]}`, 6, 114, lvlOk ? 3 : 'red', 1, 150);
+      const risky = next > GE_SAFE_UNTIL, wards = G.inv.enh_ward || 0, guarded = this.ward && wards > 0;
+      const line = !risky ? 'SAFE: FAIL KEEPS LEVEL' : guarded ? `WARD ON (${wards})  ST:OFF` : wards ? 'FAIL -1 LV  ST:WARD ON' : 'FAIL = -1 LEVEL';
+      text(line, 6, 123, risky && !guarded ? 'red' : 2, 1, 150);
+    } else text('FULLY ENHANCED', 6, 110, 'gold');
+    fill(0, 135, W, 9, 0);
+    text('A:ENHANCE', 3, 136, 'gold'); textR('SEL:CRAFT', 157, 136, 2);
+  }
+}
+window.GearEnhanceScene = GearEnhanceScene;
+
+// main-menu entry, right after GEAR AWAKENING
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('GEAR ENHANCE')) { const at = L.indexOf('GEAR AWAKENING') >= 0 ? L.indexOf('GEAR AWAKENING') : L.indexOf('ARMOURY'); L.splice(at >= 0 ? at + 1 : L.length, 0, 'GEAR ENHANCE'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'GEAR ENHANCE') { SFX.select(); return push(new GearEnhanceScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR ENHANCE': 'Enhance any gear from +1 to +100: ten tiers, milestone bonuses every 10 levels.' });
+})();
+
+</script>
+<script>
+'use strict';
 // GENERATED by tools/patch-notes.cjs from patch-notes.json. Edit that file, not this one.
 window.GBQ_PATCH_NOTES = {
  "repo": "ArkansasIo/GB-Quest",
@@ -24796,7 +25100,7 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'SKILL RU
 // Pure helpers are exported as GBQDetails for tests; the game wiring runs only inside the game.
 
 const SOURCE_ORDER = ['affix', 'gem', 'rune', 'tier', 'awaken', 'set', 'ascension', 'bond', 'talent', 'boon', 'buff', 'other'];
-const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
+const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
 // merge [{source, stat, value}] into { stat: { total, parts: [[source, value]] } }, adding 'other' so parts sum to the real total
 function breakdown(rows, totals) {
   const out = {};
@@ -24829,6 +25133,7 @@ function statRows(c) {
     if (typeof runeAffixes === 'function') add('rune', runeAffixes(it));
     if (typeof tierImplicit === 'function') add('tier', tierImplicit(it));
     if (typeof awakenAffixes === 'function') add('awaken', awakenAffixes(it));
+    if (typeof enhanceAffixes === 'function') add('enhance', enhanceAffixes(it));
   }
   if (typeof armorSetBonus === 'function') add('set', armorSetBonus(c));
   for (const k in c.ascSub || {}) rows.push({ source: 'ascension', stat: k, value: c.ascSub[k] * ((typeof AFFIX_K !== 'undefined' && AFFIX_K[k]) || 1) });
@@ -24971,6 +25276,8 @@ class ItemDetailScene {
       if (typeof runeAffixes === 'function') for (const [k, v] of Object.entries(runeAffixes(it))) out.push([`RUNE ${subName(k)} +${v}`, 2]);
       const n = stars(it); out.push([n ? `AWAKENED ${'*'.repeat(n)} ${String(it.awk.path || '').toUpperCase()}` : 'NOT AWAKENED', n ? 'gold' : 2]);
       if (n && typeof awakenAffixes === 'function') for (const [k, v] of awakenAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
+      if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
@@ -25022,7 +25329,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -25035,6 +25342,7 @@ class DetailHubScene extends ListScene {
     else if (o === 'RELICS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('relic'));
     else if (o === 'ARTIFACTS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('artifact'));
     else if (o === 'GEAR AWAKENING' && typeof GearAwakenScene === 'function') push(new GearAwakenScene());
+    else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
   }
   draw() {
     const L = this.items();
@@ -27421,6 +27729,7 @@ document.querySelectorAll('[data-fullscreen]').forEach(b => b.addEventListener('
       collection: () => typeof AchievementScene === 'function' ? new AchievementScene() : null
     };
     if (action === 'trading') { if (window.GBQMMOTrade) window.GBQMMOTrade.open(); else showToast('Trading interface is still loading'); return; }
+    if (action === 'lobby') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else showToast('Group lobby is still loading'); return; }
     if (action === 'map' && api && typeof api.openAtlas === 'function') { api.openAtlas(); return; }
     if (action === 'chat') { document.getElementById('chatShow')?.click(); return; }
     if (sceneMap[action] && api && typeof api.push === 'function') {
@@ -27553,6 +27862,7 @@ document.querySelectorAll('[data-fullscreen]').forEach(b => b.addEventListener('
     if (typeof keyCaptureHandler !== 'undefined' && keyCaptureHandler) return;
     const key = String(event.key || '').toLowerCase();
     if (key === 'y') { if (window.GBQMMOTrade) { event.preventDefault(); window.GBQMMOTrade.open(); } else showToast('Trading interface is still loading'); return; }
+    if (key === 'v') { if (window.GBQMMOLobby) { event.preventDefault(); window.GBQMMOLobby.open(); } else showToast('Group lobby is still loading'); return; }
     const make = HUD_SHORTCUTS[key];
     if (!make || typeof G === 'undefined' || !G || typeof topScene !== 'function' || !(topScene() instanceof Field)) return;
     try { event.preventDefault(); if (typeof SFX !== 'undefined') SFX.open(); push(make()); }
@@ -28183,6 +28493,402 @@ class GBQuestMMOApi {
     }
   }
   window.GBQMMOTrade={open,close,refresh,get status(){return state.status;}};
+})();
+
+</script>
+<script>
+// Group lobby panel: create or join a lobby for a dungeon, raid, PvP match, world event or custom group,
+// pick a role (and team for PvP), ready up, chat, and let the leader launch. Opened with the V key.
+// Uses the MMO realm service (backend/mmorpg-lobby-routes.cjs) and the GBQuestMMOApi client from mmorpg-trade.js.
+(() => {
+  'use strict';
+  if (typeof window === 'undefined' || window.GBQMMOLobby) return;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const TOKEN_KEY = 'gbq.mmo.token', SERVER_KEY = 'gbq.mmo.trade.realm', CHARACTER_KEY = 'gbq.mmo.lobby.character';
+  const ROLE_LABEL = { tank: 'TANK', healer: 'HEALER', damage: 'DAMAGE', support: 'SUPPORT' };
+  const KIND_LABEL = { dungeon: 'DUNGEON', raid: 'RAID', pvp: 'PVP', event: 'WORLD EVENT', custom: 'CUSTOM' };
+  const LAUNCH_HELP = {
+    dungeon_group: 'Your dungeon group is formed. The tank can now start the run.',
+    raid_group: 'Your raid group is formed. Raid invites, roles and lockouts now use the raid group.',
+    pvp_match: 'The match is live. Good luck!',
+    world_event: 'Head to the event together. Your lobby stays open for chat until you leave.',
+    custom_group: 'Your group is set. Your lobby stays open for chat until you leave.'
+  };
+  // plain-language explanations for the lobby's own error codes
+  const ERRORS = {
+    already_in_lobby: 'This character is already in a lobby. Leave it first.',
+    lobby_not_found: 'No open lobby has that code on your realm.',
+    invalid_join_code: 'Join codes are 6 letters and numbers.',
+    lobby_full: 'That lobby is full.',
+    lobby_not_open: 'That lobby is no longer open.',
+    below_lobby_min_level: 'Your level is below this lobby\'s minimum.',
+    lobby_needs_more_players: 'You need at least 2 players to launch.',
+    lobby_not_ready: 'Everyone has to be ready before launching.',
+    dungeon_needs_one_tank: 'A dungeon group needs exactly one tank.',
+    dungeon_level_ineligible: 'Someone is outside this dungeon\'s level range.',
+    member_below_min_level: 'Someone is below the lobby\'s minimum level.',
+    pvp_teams_incomplete: 'Both PvP teams have to be full.',
+    pvp_teams_unbalanced: 'Battleground teams must be even, with at least 2 per side.',
+    member_busy: 'Someone is already in another queue, group or match.',
+    lobby_leader_required: 'Only the lobby leader can do that.',
+    lobby_team_full: 'That team is full.',
+    invitee_not_found: 'No character with that name on your realm.',
+    invite_already_pending: 'That player already has an invite.',
+    lobby_invite_blocked: 'You can\'t invite that player.',
+    lobby_chat_rate_limited: 'Slow down a little.',
+    custom_lobby_title_required: 'Give your custom group a name.',
+    invalid_lobby_title: 'Names can use letters, numbers, spaces and . , \' ! _ -',
+    invite_expired: 'That invite has expired.'
+  };
+  const state = {
+    api: null, characters: [], characterId: null, lobby: null, invites: [], catalog: null,
+    form: { kind: 'dungeon', activityId: '', maxPlayers: '', difficulty: 'normal', minLevel: 1, title: '', role: '' },
+    status: 'disconnected', pollHandle: null, loading: false, authResolve: null
+  };
+
+  const panel = () => document.getElementById('gbq-lobby-panel');
+  function serverBase() {
+    let saved = ''; try { saved = localStorage.getItem(SERVER_KEY) || ''; } catch (_) {}
+    if (saved) return saved;
+    if (window.GBQMMOAccount && window.GBQMMOAccount.defaultServer) return window.GBQMMOAccount.defaultServer();
+    return window.GBQ_MMO_REALM_URL || (/^https?:$/.test(location.protocol) && !window.GBQ_STATIC_HOST ? location.origin : '');
+  }
+  function explain(error) {
+    if (error && error.code && ERRORS[error.code]) return ERRORS[error.code];
+    return (error && error.message) || 'Something went wrong.';
+  }
+  function say(message, isError = false) {
+    const node = panel()?.querySelector('[data-lobby-message]');
+    if (!node) return;
+    node.textContent = message || ''; node.hidden = !message; node.classList.toggle('is-error', !!isError);
+  }
+  function setStatus(value) {
+    state.status = value;
+    const node = panel()?.querySelector('[data-lobby-status]');
+    if (node) node.textContent = value === 'live' ? 'LIVE' : value.toUpperCase();
+  }
+  const me = () => state.lobby?.members.find(m => m.characterId === state.characterId) || null;
+  const isLeader = () => !!state.lobby && state.lobby.leaderCharacterId === state.characterId;
+  const call = (path, body) => state.api.request(path, body === undefined ? {} : { method: 'POST', body });
+
+  // ---------------------------------------------------------------- activity names from the game's own data
+  function activities(kind) {
+    if (kind === 'dungeon') return (state.catalog?.dungeons || []).map(d => ({ id: d.id, name: d.name + ' (LV ' + d.minLevel + '-' + d.maxLevel + ')' }));
+    if (kind === 'raid') {
+      const raids = typeof GBQ_WOW_RAIDS !== 'undefined' ? GBQ_WOW_RAIDS : [];
+      return raids.length ? raids.map(r => ({ id: r.id, name: r.name + (r.lvl ? ' (LV ' + r.lvl + ')' : '') })) : [{ id: 'raid', name: 'RAID' }];
+    }
+    if (kind === 'pvp') return (state.catalog?.pvpModes || []).map(m => ({ id: m.id, name: m.label.toUpperCase() }));
+    if (kind === 'event') {
+      const events = typeof WORLD_EVENTS !== 'undefined' ? WORLD_EVENTS : [];
+      return events.length ? events.map(e => ({ id: e.id, name: e.name + ' (LV ' + e.lvl + ')' })) : [{ id: 'world-event', name: 'WORLD EVENT' }];
+    }
+    return [];
+  }
+  function activityName(kind, id) {
+    const found = activities(kind).find(a => a.id === id);
+    return found ? found.name : kind === 'custom' ? 'CUSTOM GROUP' : String(id || '').toUpperCase();
+  }
+  const kindInfo = kind => (state.catalog?.kinds || []).find(k => k.id === kind) || { roles: ['tank', 'healer', 'damage', 'support'], teams: kind === 'pvp' };
+
+  // ---------------------------------------------------------------- connection
+  function onSocketStatus(value) {
+    if (value === 'error' || value === 'disconnected') setStatus(state.api?.token ? 'polling' : 'disconnected');
+  }
+  function onSocketMessage(message) {
+    const p = message.payload || {};
+    if (message.type === 'authenticated') { state.authResolve?.(); state.authResolve = null; return; }
+    if (message.type === 'zone.snapshot') { setStatus('live'); return; }
+    if (!String(message.type).startsWith('lobby.')) return;
+    if (message.type === 'lobby.message' && state.lobby && p.lobbyId === state.lobby.id) {
+      if (!state.lobby.messages.some(m => m.id === p.message.id)) state.lobby.messages = state.lobby.messages.concat(p.message).slice(-30);
+      renderChat(); return;
+    }
+    if (message.type === 'lobby.invite') say('Lobby invite from ' + (p.inviterName || 'a player') + '.');
+    if (message.type === 'lobby.kicked') say('You were removed from the lobby.', true);
+    if (message.type === 'lobby.closed') say('The leader closed the lobby.');
+    if (message.type === 'lobby.launched') say('Launched! ' + (LAUNCH_HELP[p.launch?.type] || ''));
+    refresh();
+  }
+  function createApi(base) {
+    if (typeof GBQuestMMOApi !== 'function') throw new Error('The online client is still loading. Try again in a moment.');
+    state.api?.logout();
+    state.api = new GBQuestMMOApi({ baseUrl: base, onStatus: onSocketStatus, onMessage: onSocketMessage });
+    try { localStorage.setItem(SERVER_KEY, state.api.baseUrl); } catch (_) {}
+    return state.api;
+  }
+  // live updates through the realm socket; polling keeps working if it can't connect
+  async function connectLive() {
+    if (!state.api?.token || !state.characterId) return;
+    try {
+      state.api.connect();
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { state.authResolve = null; reject(new Error('timeout')); }, 10000);
+        state.authResolve = () => { clearTimeout(timer); resolve(); };
+      });
+      state.api.selectCharacter(state.characterId);
+    } catch (_) { setStatus('polling'); }
+  }
+
+  // ---------------------------------------------------------------- data
+  async function loadCatalog() {
+    if (!state.catalog) state.catalog = await state.api.request('/api/lobbies/activities', { auth: false });
+  }
+  async function loadCharacters(list) {
+    state.characters = list || (await state.api.characters()).characters || [];
+    let saved = ''; try { saved = localStorage.getItem(CHARACTER_KEY) || ''; } catch (_) {}
+    state.characterId = (state.characters.find(c => c.id === saved) || state.characters[0] || {}).id || null;
+  }
+  async function refresh() {
+    if (!state.api?.token || !state.characterId || state.loading) return;
+    state.loading = true;
+    try {
+      const result = await call('/api/characters/' + encodeURIComponent(state.characterId) + '/lobby');
+      state.lobby = result.lobby; state.invites = result.invites || [];
+      render();
+    } catch (error) {
+      if (error.status === 401) { signOut(); say('Your online session ended. Sign in again.', true); }
+      else say(explain(error), true);
+    } finally { state.loading = false; }
+  }
+  function startPolling() {
+    stopPolling();
+    state.pollHandle = setInterval(() => { if (panel()) refresh(); }, state.status === 'live' ? 20000 : 6000);
+  }
+  function stopPolling() { if (state.pollHandle) clearInterval(state.pollHandle); state.pollHandle = null; }
+  async function enter() {
+    await loadCatalog();
+    if (!state.characters.length) { render(); say('Create a character on this realm first (Trading panel, Y key, or character creation).'); return; }
+    await refresh();
+    connectLive();
+    startPolling();
+  }
+  function signOut() {
+    stopPolling(); state.api?.logout(); state.api = null;
+    state.characters = []; state.characterId = null; state.lobby = null; state.invites = [];
+    try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+    setStatus('disconnected'); render();
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function render() {
+    const root = panel(); if (!root) return;
+    const body = root.querySelector('[data-lobby-body]');
+    if (!state.api?.token) { body.innerHTML = authView(); return; }
+    body.innerHTML = characterBar() + (state.lobby ? lobbyView() : homeView());
+    renderChat();
+  }
+  function authView() {
+    return '<section class="gbq-lobby-card"><h3>SIGN IN TO PLAY ONLINE</h3>' +
+      '<label>MMO SERVER URL<input data-lobby-server type="url" spellcheck="false" value="' + esc(serverBase()) + '" placeholder="https://realm.example.com"></label>' +
+      '<label>ACCOUNT NAME<input data-lobby-username autocomplete="username" maxlength="16"></label>' +
+      '<label>PASSWORD<input data-lobby-password type="password" autocomplete="current-password" maxlength="72"></label>' +
+      '<div class="gbq-lobby-actions"><button type="button" data-act="login">SIGN IN</button><button type="button" data-act="register">CREATE ACCOUNT</button></div>' +
+      '<p class="gbq-lobby-note">Uses your MMO realm account, the same one as the Trading panel.</p></section>';
+  }
+  function characterBar() {
+    const options = state.characters.map(c => '<option value="' + esc(c.id) + '"' + (c.id === state.characterId ? ' selected' : '') + '>' + esc(c.name) + ' · LV ' + esc(c.level || 1) + '</option>').join('');
+    return '<div class="gbq-lobby-bar"><label>PLAYING AS<select data-lobby-character' + (state.lobby ? ' disabled title="Leave your lobby to switch characters"' : '') + '>' + options + '</select></label>' +
+      '<button type="button" class="gbq-lobby-quiet" data-act="signout">SIGN OUT</button></div>';
+  }
+  function homeView() {
+    const f = state.form, info = kindInfo(f.kind), list = activities(f.kind);
+    if (f.kind !== 'custom' && !list.some(a => a.id === f.activityId)) f.activityId = list[0]?.id || '';
+    const sizeField = f.kind === 'raid'
+      ? '<label>RAID SIZE<select data-form="maxPlayers">' + (state.catalog?.raidSizes || [10, 20, 40]).map(n => '<option' + (Number(f.maxPlayers || 10) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
+      : f.kind === 'event' || f.kind === 'custom'
+        ? '<label>MAX PLAYERS<input data-form="maxPlayers" type="number" min="2" max="40" value="' + esc(f.maxPlayers || 10) + '"></label>' : '';
+    const invites = state.invites.length ? state.invites.map(i =>
+      '<article class="gbq-lobby-invite"><div><b>' + esc(KIND_LABEL[i.kind]) + ' · ' + esc(i.title || activityName(i.kind, i.activityId)) + '</b>' +
+      '<span>FROM ' + esc(i.inviterName) + ' · ' + esc(i.members) + '/' + esc(i.maxPlayers) + ' PLAYERS</span></div>' +
+      '<div class="gbq-lobby-actions"><button type="button" data-act="accept" data-id="' + esc(i.id) + '">JOIN</button><button type="button" class="gbq-lobby-quiet" data-act="decline" data-id="' + esc(i.id) + '">DECLINE</button></div></article>').join('')
+      : '<p class="gbq-lobby-note">No invites right now.</p>';
+    return '<div class="gbq-lobby-home">' +
+      '<section class="gbq-lobby-card"><h3>CREATE A LOBBY</h3>' +
+        '<div class="gbq-lobby-tabs" role="tablist">' + Object.keys(KIND_LABEL).map(k => '<button type="button" role="tab" data-act="kind" data-kind="' + k + '" aria-selected="' + (k === f.kind) + '">' + KIND_LABEL[k] + '</button>').join('') + '</div>' +
+        (f.kind === 'custom' ? '' : '<label>' + (f.kind === 'pvp' ? 'MODE' : 'ACTIVITY') + '<select data-form="activityId">' + list.map(a => '<option value="' + esc(a.id) + '"' + (a.id === f.activityId ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select></label>') +
+        '<label>' + (f.kind === 'custom' ? 'GROUP NAME' : 'LOBBY NAME (OPTIONAL)') + '<input data-form="title" maxlength="40" value="' + esc(f.title) + '" placeholder="' + (f.kind === 'custom' ? 'Fishing club' : 'Fast clear, all welcome') + '"></label>' +
+        '<div class="gbq-lobby-grid">' + sizeField +
+          (f.kind === 'dungeon' || f.kind === 'raid' || f.kind === 'event' ? '<label>DIFFICULTY<select data-form="difficulty">' + (state.catalog?.difficulties || ['story', 'normal', 'heroic', 'mythic']).map(d => '<option value="' + d + '"' + (d === f.difficulty ? ' selected' : '') + '>' + d.toUpperCase() + '</option>').join('') + '</select></label>' : '') +
+          '<label>MIN LEVEL<input data-form="minLevel" type="number" min="1" max="720" value="' + esc(f.minLevel) + '"></label>' +
+          '<label>YOUR ROLE<select data-form="role">' + info.roles.map(r => '<option value="' + r + '"' + (r === (f.role || 'damage') ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>').join('') + '</select></label>' +
+        '</div>' +
+        '<button type="button" class="gbq-lobby-primary" data-act="create">CREATE LOBBY</button>' +
+      '</section>' +
+      '<section class="gbq-lobby-card"><h3>JOIN WITH A CODE</h3>' +
+        '<div class="gbq-lobby-row"><input data-lobby-code maxlength="7" placeholder="ABC123" autocapitalize="characters" spellcheck="false"><button type="button" data-act="join">JOIN</button></div>' +
+        '<h3>INVITES</h3>' + invites +
+      '</section></div>';
+  }
+  function lobbyView() {
+    const l = state.lobby, mine = me() || {}, leader = isLeader(), open = l.status === 'open', info = kindInfo(l.kind);
+    const half = l.maxPlayers / 2;
+    const memberRow = m => '<li class="gbq-lobby-member' + (m.ready ? ' is-ready' : '') + '">' +
+      '<span class="gbq-lobby-who">' + (m.isLeader ? '<em title="Leader">★</em> ' : '') + esc(m.name) + '<small>LV ' + esc(m.level) + '</small></span>' +
+      '<span class="gbq-lobby-role">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>' +
+      '<span class="gbq-lobby-ready">' + (m.isLeader ? 'LEADER' : m.ready ? 'READY' : 'NOT READY') + '</span>' +
+      '<span class="gbq-lobby-member-actions">' + (leader && open && m.characterId !== state.characterId ? '<button type="button" class="gbq-lobby-quiet" data-act="promote" data-id="' + esc(m.characterId) + '">MAKE LEADER</button><button type="button" class="gbq-lobby-quiet" data-act="kick" data-id="' + esc(m.characterId) + '">KICK</button>' : '') + '</span>' +
+      '</li>';
+    const roster = info.teams
+      ? ['a', 'b'].map(t => { const team = l.members.filter(m => m.team === t); return '<div class="gbq-lobby-team"><h4>TEAM ' + t.toUpperCase() + ' <small>' + team.length + '/' + half + '</small>' + (open && mine.team !== t ? ' <button type="button" class="gbq-lobby-quiet" data-act="team" data-team="' + t + '">SWITCH HERE</button>' : '') + '</h4><ul>' + team.map(memberRow).join('') + '</ul></div>'; }).join('')
+      : '<ul>' + l.members.map(memberRow).join('') + '</ul>';
+    const launched = l.status === 'launched'
+      ? '<div class="gbq-lobby-launched"><b>LAUNCHED</b><span>' + esc(LAUNCH_HELP[l.launch?.type] || '') + '</span></div>' : '';
+    const controls = open
+      ? '<div class="gbq-lobby-controls">' +
+          '<label>YOUR ROLE<select data-lobby-role>' + info.roles.map(r => '<option value="' + r + '"' + (r === mine.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>').join('') + '</select></label>' +
+          (leader ? '' : '<button type="button" class="' + (mine.ready ? 'gbq-lobby-quiet' : 'gbq-lobby-primary') + '" data-act="ready">' + (mine.ready ? 'NOT READY' : 'READY') + '</button>') +
+          (leader ? '<button type="button" class="gbq-lobby-primary" data-act="launch">LAUNCH</button>' : '') +
+        '</div>' +
+        '<div class="gbq-lobby-row"><input data-lobby-invitee maxlength="24" placeholder="Invite a player by character name"><button type="button" data-act="invite">INVITE</button></div>'
+      : '';
+    return '<section class="gbq-lobby-card gbq-lobby-room">' +
+      '<header class="gbq-lobby-room-head"><div><small>' + esc(KIND_LABEL[l.kind]) + (l.difficulty && l.kind !== 'pvp' && l.kind !== 'custom' ? ' · ' + esc(l.difficulty.toUpperCase()) : '') + (l.minLevel > 1 ? ' · LV ' + esc(l.minLevel) + '+' : '') + '</small>' +
+        '<h3>' + esc(l.title || activityName(l.kind, l.activityId)) + '</h3>' + (l.title && l.kind !== 'custom' ? '<span>' + esc(activityName(l.kind, l.activityId)) + '</span>' : '') + '</div>' +
+        (open ? '<button type="button" class="gbq-lobby-code" data-act="copy" title="Copy join code">CODE <b>' + esc(l.joinCode) + '</b></button>' : '') + '</header>' +
+      launched +
+      '<h4>PLAYERS <small>' + l.members.length + '/' + l.maxPlayers + '</small></h4>' + roster + controls +
+      '<div class="gbq-lobby-chat"><div class="gbq-lobby-chatlog" data-lobby-chat aria-live="polite"></div>' +
+        '<form class="gbq-lobby-row" data-lobby-chatform><input data-lobby-chatinput maxlength="200" placeholder="Say something to the lobby"><button type="submit">SEND</button></form></div>' +
+      '<div class="gbq-lobby-actions gbq-lobby-footer-actions"><button type="button" class="gbq-lobby-quiet" data-act="leave">LEAVE LOBBY</button>' +
+        (leader && open ? '<button type="button" class="gbq-lobby-quiet" data-act="close">CLOSE LOBBY</button>' : '') + '</div>' +
+      '</section>';
+  }
+  function renderChat() {
+    const log = panel()?.querySelector('[data-lobby-chat]');
+    if (!log || !state.lobby) return;
+    log.innerHTML = state.lobby.messages.length
+      ? state.lobby.messages.map(m => '<p><b>' + esc(m.name || '?') + ':</b> ' + esc(m.body) + '</p>').join('')
+      : '<p class="gbq-lobby-note">No messages yet.</p>';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ---------------------------------------------------------------- actions
+  async function authenticate(kind) {
+    const root = panel();
+    const base = root.querySelector('[data-lobby-server]').value.trim();
+    const username = root.querySelector('[data-lobby-username]').value.trim(), password = root.querySelector('[data-lobby-password]').value;
+    if (!base || !username || !password) throw new Error('Enter the server URL, account name and password.');
+    const api = createApi(base);
+    const result = await api[kind](username, password);
+    try { localStorage.setItem(TOKEN_KEY, api.token); } catch (_) {}
+    await loadCharacters(result.characters);
+    await enter();
+  }
+  function readForm() {
+    panel().querySelectorAll('[data-form]').forEach(input => { state.form[input.dataset.form] = input.value; });
+  }
+  async function act(button) {
+    const a = button.dataset.act, id = button.dataset.id, lobbyPath = state.lobby ? '/api/lobbies/' + state.lobby.id + '/' : '';
+    const self = { characterId: state.characterId };
+    if (a === 'login' || a === 'register') return authenticate(a);
+    if (a === 'signout') return signOut();
+    if (a === 'kind') { readForm(); state.form.kind = button.dataset.kind; state.form.activityId = ''; state.form.role = ''; return render(); }
+    if (a === 'create') {
+      readForm();
+      const f = state.form, body = { kind: f.kind, title: f.title.trim(), minLevel: Number(f.minLevel) || 1, role: f.role || undefined };
+      if (f.kind !== 'custom') body.activityId = f.activityId;
+      if (f.kind === 'raid' || f.kind === 'event' || f.kind === 'custom') body.maxPlayers = Number(f.maxPlayers) || 10;
+      if (f.kind !== 'pvp' && f.kind !== 'custom') body.difficulty = f.difficulty;
+      const result = await call('/api/characters/' + encodeURIComponent(state.characterId) + '/lobby', body);
+      state.lobby = result.lobby; state.form.title = ''; say('Lobby created. Share the code ' + result.lobby.joinCode + ' or invite players by name.'); return render();
+    }
+    if (a === 'join') {
+      const code = panel().querySelector('[data-lobby-code]').value;
+      const result = await call('/api/lobbies/join', { ...self, code });
+      state.lobby = result.lobby; say('Joined the lobby.'); return render();
+    }
+    if (a === 'accept' || a === 'decline') {
+      const result = await call('/api/lobby-invites/' + encodeURIComponent(id) + '/' + a, self);
+      if (result.lobby) { state.lobby = result.lobby; say('Joined the lobby.'); }
+      return refresh();
+    }
+    if (!state.lobby) return;
+    if (a === 'copy') {
+      try { await navigator.clipboard.writeText(state.lobby.joinCode); say('Join code copied.'); } catch (_) { say('Join code: ' + state.lobby.joinCode); }
+      return;
+    }
+    if (a === 'ready') { const result = await call(lobbyPath + 'ready', { ...self, ready: !me()?.ready }); state.lobby = result.lobby; return render(); }
+    if (a === 'team') { const result = await call(lobbyPath + 'role', { ...self, team: button.dataset.team }); state.lobby = result.lobby; return render(); }
+    if (a === 'kick') { const result = await call(lobbyPath + 'kick', { ...self, targetCharacterId: id }); state.lobby = result.lobby; return render(); }
+    if (a === 'promote') { const result = await call(lobbyPath + 'leader', { ...self, targetCharacterId: id }); state.lobby = result.lobby; return render(); }
+    if (a === 'invite') {
+      const input = panel().querySelector('[data-lobby-invitee]');
+      const result = await call(lobbyPath + 'invites', { ...self, inviteeName: input.value.trim() });
+      input.value = ''; say('Invite sent to ' + result.invite.inviteeName + '. It lasts 5 minutes.'); return;
+    }
+    if (a === 'launch') { const result = await call(lobbyPath + 'launch', self); state.lobby = result.lobby; say('Launched! ' + (LAUNCH_HELP[result.lobby.launch?.type] || '')); return render(); }
+    if (a === 'leave') { await call(lobbyPath + 'leave', self); state.lobby = null; say('You left the lobby.'); return refresh(); }
+    if (a === 'close') { await call(lobbyPath + 'close', self); state.lobby = null; say('Lobby closed.'); return refresh(); }
+  }
+  async function onClick(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-close')) return close();
+    if (!button.dataset.act) return;
+    say('');
+    button.disabled = true;
+    try { await act(button); }
+    catch (error) { say(explain(error), true); }
+    finally { if (button.isConnected) button.disabled = false; }
+  }
+  async function onChange(event) {
+    const target = event.target;
+    try {
+      if (target.matches('[data-lobby-character]')) {
+        state.characterId = target.value;
+        try { localStorage.setItem(CHARACTER_KEY, state.characterId); } catch (_) {}
+        await refresh(); connectLive(); return;
+      }
+      if (target.matches('[data-lobby-role]') && state.lobby) {
+        const result = await call('/api/lobbies/' + state.lobby.id + '/role', { characterId: state.characterId, role: target.value });
+        state.lobby = result.lobby; render(); return;
+      }
+      if (target.matches('select[data-form]')) { readForm(); if (target.dataset.form === 'activityId') return; render(); }
+    } catch (error) { say(explain(error), true); refresh(); }
+  }
+  async function onSubmit(event) {
+    if (!event.target.matches('[data-lobby-chatform]')) return;
+    event.preventDefault();
+    const input = event.target.querySelector('[data-lobby-chatinput]'), text = input.value.trim();
+    if (!text || !state.lobby) return;
+    try {
+      const result = await call('/api/lobbies/' + state.lobby.id + '/messages', { characterId: state.characterId, text });
+      input.value = '';
+      if (!state.lobby.messages.some(m => m.id === result.message.id)) state.lobby.messages = state.lobby.messages.concat(result.message).slice(-30);
+      renderChat(); input.focus();
+    } catch (error) { say(explain(error), true); }
+  }
+
+  function open() {
+    if (panel()) return;
+    const root = document.createElement('section');
+    root.id = 'gbq-lobby-panel'; root.className = 'gbq-lobby-overlay';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Group lobby');
+    root.innerHTML = '<div class="gbq-lobby-window"><header class="gbq-lobby-header"><div><small>GB-QUEST · MULTIPLAYER</small><h2>GROUP LOBBY</h2>' +
+      '<span data-lobby-status>DISCONNECTED</span></div><button type="button" data-close aria-label="Close lobby">×</button></header>' +
+      '<div class="gbq-lobby-message" data-lobby-message role="status" hidden></div><div class="gbq-lobby-body" data-lobby-body></div>' +
+      '<footer>DUNGEONS · RAIDS · PVP · WORLD EVENTS · CUSTOM GROUPS</footer></div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    root.addEventListener('change', onChange);
+    root.addEventListener('submit', onSubmit);
+    root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape') close(); });
+    setStatus(state.status === 'live' ? 'live' : 'disconnected');
+    render();
+    if (state.api?.token) { enter().catch(error => say(explain(error), true)); return; }
+    let token = null; try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+    const base = serverBase();
+    if (token && base) {
+      try { createApi(base).token = token; } catch (error) { say(explain(error), true); return; }
+      say('Signing in…');
+      state.api.me().then(result => loadCharacters(result.characters)).then(() => { say(''); return enter(); })
+        .catch(() => { signOut(); say('Sign in to use lobbies.'); });
+    }
+  }
+  function close() { stopPolling(); state.api?.disconnect(); setStatus('disconnected'); panel()?.remove(); }
+
+  window.GBQMMOLobby = { open, close, refresh, get lobby() { return state.lobby; }, get status() { return state.status; } };
 })();
 
 </script>
