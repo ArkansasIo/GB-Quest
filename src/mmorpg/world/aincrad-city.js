@@ -9,6 +9,23 @@ export function getAincradCityMap() { return cityMap; }
 export function getAincradDistrict(districtId) { return districtIndex.get(districtId) ?? null; }
 export function listAincradDistricts() { return [...cityMap.districts]; }
 export function getAincradServiceNode(nodeId) { return serviceIndex.get(nodeId) ?? null; }
+export function findAincradServiceAt(x, y, { maxDistance = 2, districtId = null } = {}) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(maxDistance) || maxDistance < 0) return null;
+  let nearest = null;
+  let nearestDistance = Infinity;
+  for (const node of cityMap.serviceNodes) {
+    if (districtId && node.districtId !== districtId) continue;
+    const distance = Math.hypot(node.position.x - x, node.position.y - y);
+    if (distance <= Math.min(maxDistance, node.interactionRadius) && distance < nearestDistance) {
+      nearest = node;
+      nearestDistance = distance;
+    }
+  }
+  return nearest ? { ...nearest, distance: Number(nearestDistance.toFixed(3)) } : null;
+}
+export function isAincradSafeZone() {
+  return !cityMap.safety.combatAllowed && !cityMap.safety.pvpAllowed && cityMap.safety.guarded;
+}
 export function listAincradServiceNodes({ districtId = null, service = null, query = "" } = {}) {
   const needle = String(query).trim().toLowerCase();
   return cityMap.serviceNodes.filter(node =>
