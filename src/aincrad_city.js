@@ -36,6 +36,7 @@ const AINCRAD_CITY = Object.freeze({
     ['floor-archive','FLOOR ARCHIVE','hundred-floor-gate','tower_archive',55,103],
   ].map(([id,name,districtId,service,x,y]) => ({ id,name,districtId,service,x,y })),
   bridges: [[64,60,26,59],[64,60,102,59],[64,60,64,20],[64,60,27,97],[64,60,101,97],[64,60,64,98]],
+  residents: [{"id":"captain-lyra","name":"CAPTAIN LYRA","title":"CROWNWARD SKY MARSHAL","districtId":"crownward","x":68,"y":64,"service":"world_map","greeting":"The skies are calm for now. Keep your eyes on the horizon, adventurer."},{"id":"mira-ledger","name":"MIRA LEDGER","title":"ROYAL BANKER","districtId":"merchant-ring","x":18,"y":58,"service":"bank","greeting":"Every coin has a story. I keep the important ones safe."},{"id":"orin-gilt","name":"ORIN GILT","title":"AUCTIONEER","districtId":"merchant-ring","x":29,"y":63,"service":"auction","greeting":"Rare finds change hands here. Browse carefully and bid wisely."},{"id":"pella-quickstep","name":"PELLA QUICKSTEP","title":"MARKET PROPRIETOR","districtId":"merchant-ring","x":24,"y":71,"service":"vendor","greeting":"Potions, provisions and a little luck. What can I get you?"},{"id":"thane-banners","name":"THANE OF BANNERS","title":"GUILD REGISTRAR","districtId":"guildspire","x":94,"y":56,"service":"guild","greeting":"A banner is more than cloth. It is a promise to stand together."},{"id":"seren-call","name":"SEREN CALL","title":"PARTY COORDINATOR","districtId":"guildspire","x":109,"y":68,"service":"lfg","greeting":"Looking for a group? Tell me what challenge calls to you."},{"id":"marshal-voss","name":"MARSHAL VOSS","title":"RAID REGISTRAR","districtId":"guildspire","x":94,"y":75,"service":"lfg","greeting":"Raid groups assemble here. Come prepared and know your role."},{"id":"brunna-iron","name":"BRUNNA IRONVEIN","title":"MASTER SMITH","districtId":"artisan-terrace","x":19,"y":99,"service":"blacksmith","greeting":"Bring me sound materials and I will make something worthy of legends."},{"id":"tovin-craft","name":"TOVIN ASHMARK","title":"ARTISAN REGISTRAR","districtId":"artisan-terrace","x":34,"y":105,"service":"crafting","greeting":"Every craft begins with patience, a pattern and the right materials."},{"id":"vesper-rune","name":"VESPER RUNEBINDER","title":"RELIC KEEPER","districtId":"artisan-terrace","x":20,"y":111,"service":"relic_forge","greeting":"Relics remember the hands that shaped history. Treat them with care."},{"id":"sister-elowen","name":"SISTER ELOWEN","title":"SANCTUM HEALER","districtId":"sanctum-gardens","x":91,"y":107,"service":"healing","greeting":"Rest here. Even the strongest hero must mend."},{"id":"master-kael","name":"MASTER KAEL","title":"CLASS MENTOR","districtId":"sanctum-gardens","x":106,"y":93,"service":"trainer","greeting":"Discipline gives power its direction. What would you learn?"},{"id":"pilot-aeris","name":"AERIS CLOUDWING","title":"AETHER PILOT","districtId":"sky-docks","x":62,"y":12,"service":"portal","greeting":"The currents are favourable. Which horizon shall we seek?"},{"id":"stablemaster-ryn","name":"RYN CLOUDMANE","title":"SKY STABLEMASTER","districtId":"sky-docks","x":50,"y":26,"service":"stable","greeting":"Your mount is ready when you are. The clouds are wide open."},{"id":"liftwarden-ash","name":"WARDEN ASH","title":"ASCENSION LIFT KEEPER","districtId":"hundred-floor-gate","x":67,"y":99,"service":"tower","greeting":"One hundred floors rise above us. Each step tests a different part of a hero."}],
 });
 
 class AincradCityScene {
@@ -87,9 +88,9 @@ class AincradCityScene {
     }
     if (P('select')) { push(new WorldMap()); return; }
     if (P('a')) {
-      const node = this.near || this.nearestNode();
+      const node = this.near || this.nearestResident() || this.nearestNode();
       if (!node) { say('There is no service close enough to interact with.'); return; }
-      return this.interactNode(node);
+      if(node.title) return this.interactResident(node);\n      return this.interactNode(node);
     }
     if (this.moveCooldown > 0) this.moveCooldown--;
     let dx=0,dy=0;
@@ -103,33 +104,21 @@ class AincradCityScene {
       if (!this.blocked(nx,ny)) { this.x=nx;this.y=ny;this.step++; this.moveCooldown=7; }
       else if (P(this.dir)) SFX.cursor();
     }
-    this.near=this.nearestNode();
+    this.near=this.nearestResident() || this.nearestNode();
     this.camX += (Math.max(0,Math.min(AINCRAD_CITY.width*16-W,this.x*16-72))-this.camX)*0.35;
     this.camY += (Math.max(0,Math.min(AINCRAD_CITY.height*16-H,this.y*16-64))-this.camY)*0.35;
     G.aincradPosition={x:this.x,y:this.y,dir:this.dir};
   }
-  interactNode(node) {
-    SFX.open();
-    const svc = {
-      bank:'bank', auction_house:'auction', market:'vendor', guild_hall:'guild',
-      party_finder:'lfg', raid_registration:'lfg', blacksmith:'blacksmith',
-      inn:'inn', class_trainers:'trainer', healing:'healing', flight_master:'portal',
-      portal_hub:'portal', stable:'stable', tower_lobby:'tower', world_map:'world_map',
-      quest_board:'quest_board', crafting_hall:'crafting', relic_forge:'relic_forge',
-      tower_archive:'tower_archive',
-    }[node.service];
-    if (svc === 'tower') return towerMenu('tower');
-    if (svc === 'world_map') return push(new WorldMap());
-    if (svc === 'healing') {
-      const D=derive(G); G.hp=D.hpMax; G.res=resMax(G,D); SFX.heal(); saveGame(); return say('The sanctuary restores your party.');
+  nearestResident() {
+    let best=null,distance=Infinity;
+    for(const resident of AINCRAD_CITY.residents){
+      const d=Math.abs(resident.x-this.x)+Math.abs(resident.y-this.y);
+      if(d<=2 && d<distance){best=resident;distance=d;}
     }
-    if (svc === 'quest_board') return push(new SideQuestBoard(G.map,'CROWNWARD NOTICE BOARD'));
-    if (svc === 'crafting') return push(new CraftScene());
-    if (svc === 'relic_forge') return say('The Relic and Rune Forge is being prepared for its full service interface.');
-    if (svc === 'tower_archive') return say(['AINCRAD FLOOR ARCHIVE','100 floors. Ten regions. Guardians every tenth floor.','The Ascension Lift opens the highest unlocked checkpoint.']);
-    if (svc) return npcService({svc,name:node.name});
-    say(node.name);
+    return best?{...best,distance}:null;
   }
+  interactNode(node) { SFX.open(); push(new AincradInteriorScene(node,false)); }
+  interactResident(resident) { G.aincradLastResident=resident.id; SFX.open(); push(new AincradInteriorScene(resident,true)); }
   drawTile(x,y,sx,sy) {
     const d=this.districtAt(x,y), bridge=this.onBridge(x,y);
     if (!d && !bridge) return;
@@ -189,4 +178,44 @@ class AincradCityScene {
   }
 }
 
-globalThis.GBQAincradCity = { definition: AINCRAD_CITY, Scene: AincradCityScene, open: () => push(new AincradCityScene()) };
+class AincradInteriorScene {
+  constructor(place,resident=false){this.opaque=true;this.place=place;this.resident=resident;this.pulse=0;}
+  update(){
+    if(P('b')||P('start')){SFX.back();removeScene(this);return;}
+    if(!P('a'))return;
+    if(this.resident){
+      const svc=this.place.service;
+      if(svc==='tower')return towerMenu('tower');
+      if(svc==='relic_forge')return say(['VESPER RUNEBINDER: The old forge is dormant. Its restoration requires a recovered aether core.','Return when you have recovered one.']);
+      return npcService({svc,name:this.place.name});
+    }
+    const service=this.place.service;
+    if(service==='tower_lobby')return towerMenu('tower');
+    if(service==='tower_archive')return say(['AINCRAD FLOOR ARCHIVE','100 floors. Ten regions. Guardians every tenth floor.','The Ascension Lift opens the highest unlocked checkpoint.']);
+    if(service==='relic_forge')return say(['THE RELIC & RUNE FORGE','The forge is waiting for an aether core.','Speak with Vesper Runebinder after recovering one.']);
+    if(service==='world_map')return push(new WorldMap());
+    if(service==='quest_board')return push(new SideQuestBoard(G.map,'CROWNWARD NOTICE BOARD'));
+    if(service==='crafting_hall')return push(new CraftScene());
+    const svc={bank:'bank',auction_house:'auction',market:'vendor',guild_hall:'guild',party_finder:'lfg',raid_registration:'lfg',blacksmith:'blacksmith',inn:'inn',class_trainers:'trainer',healing:'healing',flight_master:'portal',portal_hub:'portal',stable:'stable'}[service];
+    if(service==='healing'){const D=derive(G);G.hp=D.hpMax;G.res=resMax(G,D);SFX.heal();saveGame();return say('The sanctuary restores your party.');}
+    if(svc)return npcService({svc,name:this.place.name});
+    return say(this.place.name);
+  }
+  draw(){
+    fill(0,0,W,H,'#171923');fill(8,8,144,128,'#554234');fill(12,12,136,116,'#b18b62');
+    fill(18,18,124,10,'#6b4636');fill(22,22,116,3,'#e4c17d');
+    fill(18,104,124,15,'#76513d');fill(22,107,116,7,'#4b342c');
+    fill(22,38,28,55,'#6f4e3b');fill(25,41,22,48,'#d0aa76');
+    fill(110,38,28,55,'#6f4e3b');fill(113,41,22,48,'#d0aa76');
+    fill(65,30,30,30,'#8d6b4d');fill(69,34,22,22,'#d8bb88');
+    fill(69,81,22,25,'#5a3b30');fill(73,84,14,22,'#3c2b29');
+    for(let n=0;n<5;n++){const x=30+n*24;fill(x,26,3,7,'#f1d68b');fill(x-2,24,7,2,'#76513d');}
+    fill(4,2,152,15,'#10131b');textC(this.place.name,80,5,'#f1d28b');
+    textC(this.resident?this.place.title:'AINCRAD CITY INTERIOR',80,17,'#e4d4b7');
+    if(this.resident){fill(57,42,46,34,'#44313a');fill(62,47,36,25,'#c29a68');fill(69,38,22,15,'#6a4c46');fill(75,52,10,18,'#352b32');}
+    else {fill(69,38,22,38,'#76533b');fill(74,44,12,32,'#3c2a28');}
+    fill(7,116,146,25,'#11151d');textC(this.resident?'A: SPEAK  B: RETURN':'A: USE SERVICE  B: EXIT',80,126,'#f1d28b',1);
+  }
+}
+
+globalThis.GBQAincradCity = { definition: AINCRAD_CITY, Scene: AincradCityScene, InteriorScene: AincradInteriorScene, open: () => push(new AincradCityScene()) };
