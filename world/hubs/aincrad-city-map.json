@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "aincrad-fortress-city-map",
+  "hubId": "aincrad-fortress",
+  "name": "Aincrad Fortress — Crownward and Seven Districts",
+  "mapType": "safe-city",
+  "dimensionsTiles": [
+    128,
+    128
+  ],
+  "tileSizePixels": 16,
+  "spawn": {
+    "x": 64,
+    "y": 66,
+    "facing": "north",
+    "districtId": "crownward"
+  },
+  "heightLayers": [
+    {
+      "id": "cloud-sea",
+      "elevation": 0,
+      "description": "Cloud ocean far below the fortress"
+    },
+    {
+      "id": "lower-isles",
+      "elevation": 1,
+      "description": "Floating farms, gardens and satellite islands"
+    },
+    {
+      "id": "city-ring",
+      "elevation": 2,
+      "description": "Main inhabited fortress ring"
+    },
+    {
+      "id": "crown-spire",
+      "elevation": 3,
+      "description": "Central keep and hundred-floor tower"
+    }
+  ],
+  "districts": [
+    {
+      "id": "crownward",
+      "name": "Crownward",
+      "bounds": {
+        "x": 48,
+        "y": 48,
+        "width": 32,
+        "height": 24
+      },
+      "center": {
+        "x": 64,
+        "y": 60
+      },
+      "elevation": 2,
+      "landmark": "Crown Plaza",
+      "description": "Central arrival plaza and city notice board."
+    },
+    {
+      "id": "merchant-ring",
+      "name": "Merchant Ring",
+      "bounds": {
+        "x": 12,
+        "y": 42,
+        "width": 28,
+        "height": 34
+      },
+      "center": {
+        "x": 26,
+        "y": 59
+      },
+      "elevation": 2,
+      "landmark": "Gilded Exchange",
+      "description": "Bank, auction house, shops and trade stalls."
+    },
+    {
+      "id": "guildspire",
+      "name": "Guildspire",
+      "bounds": {
+        "x": 88,
+        "y": 42,
+        "width": 28,
+        "height": 34
+      },
+      "center": {
+        "x": 102,
+        "y": 59
+      },
+      "elevation": 2,
+      "landmark": "Hall of Banners",
+      "description": "Guild halls, party finder, raid registration and social services."
+    },
+    {
+      "id": "artisan-terrace",
+      "name": "Artisan Terrace",
+      "bounds": {
+        "x": 12,
+        "y": 82,
+        "width": 30,
+        "height": 30
+      },
+      "center": {
+        "x": 27,
+        "y": 97
+      },
+      "elevation": 2,
+      "landmark": "The Grand Forge",
+      "description": "Crafting, reforging, enchanting, gemcutting and professions."
+    },
+    {
+      "id": "sanctum-gardens",
+      "name": "Sanctum Gardens",
+      "bounds": {
+        "x": 86,
+        "y": 82,
+        "width": 30,
+        "height": 30
+      },
+      "center": {
+        "x": 101,
+        "y": 97
+      },
+      "elevation": 1,
+      "landmark": "Sanctum of the First Light",
+      "description": "Inn, healing sanctuary, class trainers and gardens."
+    },
+    {
+      "id": "sky-docks",
+      "name": "Sky Docks",
+      "bounds": {
+        "x": 45,
+        "y": 8,
+        "width": 38,
+        "height": 24
+      },
+      "center": {
+        "x": 64,
+        "y": 20
+      },
+      "elevation": 2,
+      "landmark": "Aether Harbour",
+      "description": "Airships, mounts, flight routes and continent portals."
+    },
+    {
+      "id": "hundred-floor-gate",
+      "name": "Hundred-Floor Gate",
+      "bounds": {
+        "x": 48,
+        "y": 84,
+        "width": 32,
+        "height": 28
+      },
+      "center": {
+        "x": 64,
+        "y": 98
+      },
+      "elevation": 3,
+      "landmark": "The Ascension Lift",
+      "description": "Floor selection, tower entry, checkpoint records and boss archive."
+    }
+  ],
+  "serviceNodes": [
+    {
+      "id": "world-map-hall",
+      "name": "World Map Hall",
+      "districtId": "crownward",
+      "service": "world_map",
+      "position": {
+        "x": 64,
+        "y": 55
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "city-notice-board",
+      "name": "City Notice Board",
+      "districtId": "crownward",
+      "service": "quest_board",
+      "position": {
+        "x": 58,
+        "y": 64
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "central-inn",
+      "name": "The Crownward Inn",
+      "districtId": "sanctum-gardens",
+      "service": "inn",
+      "position": {
+        "x": 95,
+        "y": 93
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "bank-vault",
+      "name": "Royal Bank Vault",
+      "districtId": "merchant-ring",
+      "service": "bank",
+      "position": {
+        "x": 20,
+        "y": 55
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "auction-house",
+      "name": "Gilded Exchange Auction House",
+      "districtId": "merchant-ring",
+      "service": "auction_house",
+      "position": {
+        "x": 31,
+        "y": 60
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "market-stalls",
+      "name": "Merchant Market",
+      "districtId": "merchant-ring",
+      "service": "market",
+      "position": {
+        "x": 22,
+        "y": 68
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "guild-hall",
+      "name": "Hall of Banners",
+      "districtId": "guildspire",
+      "service": "guild_hall",
+      "position": {
+        "x": 96,
+        "y": 53
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "party-finder",
+      "name": "Adventurers' Assembly",
+      "districtId": "guildspire",
+      "service": "party_finder",
+      "position": {
+        "x": 107,
+        "y": 65
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "raid-registration",
+      "name": "Raid Marshal",
+      "districtId": "guildspire",
+      "service": "raid_registration",
+      "position": {
+        "x": 96,
+        "y": 72
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "grand-forge",
+      "name": "The Grand Forge",
+      "districtId": "artisan-terrace",
+      "service": "blacksmith",
+      "position": {
+        "x": 21,
+        "y": 96
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "crafting-hall",
+      "name": "Artisan Registry",
+      "districtId": "artisan-terrace",
+      "service": "crafting_hall",
+      "position": {
+        "x": 32,
+        "y": 102
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "relic-forge",
+      "name": "Relic and Rune Forge",
+      "districtId": "artisan-terrace",
+      "service": "relic_forge",
+      "position": {
+        "x": 22,
+        "y": 108
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "class-sanctum",
+      "name": "Class Trainer Sanctum",
+      "districtId": "sanctum-gardens",
+      "service": "class_trainers",
+      "position": {
+        "x": 103,
+        "y": 90
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "healing-sanctuary",
+      "name": "Healing Sanctuary",
+      "districtId": "sanctum-gardens",
+      "service": "healing",
+      "position": {
+        "x": 93,
+        "y": 104
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "aether-harbour",
+      "name": "Aether Harbour Master",
+      "districtId": "sky-docks",
+      "service": "flight_master",
+      "position": {
+        "x": 64,
+        "y": 15
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "continent-portals",
+      "name": "Sevenfold Portal Array",
+      "districtId": "sky-docks",
+      "service": "portal_hub",
+      "position": {
+        "x": 73,
+        "y": 24
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "mount-stable",
+      "name": "Cloudmane Stables",
+      "districtId": "sky-docks",
+      "service": "stable",
+      "position": {
+        "x": 53,
+        "y": 24
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "ascension-lift",
+      "name": "Ascension Lift",
+      "districtId": "hundred-floor-gate",
+      "service": "tower_lobby",
+      "position": {
+        "x": 64,
+        "y": 96
+      },
+      "interactionRadius": 2
+    },
+    {
+      "id": "floor-archive",
+      "name": "Floor and Boss Archive",
+      "districtId": "hundred-floor-gate",
+      "service": "tower_archive",
+      "position": {
+        "x": 55,
+        "y": 103
+      },
+      "interactionRadius": 2
+    }
+  ],
+  "travelRoutes": [
+    {
+      "id": "crown-to-merchants",
+      "from": "crownward",
+      "to": "merchant-ring",
+      "mode": "skybridge",
+      "estimatedSeconds": 18
+    },
+    {
+      "id": "crown-to-guildspire",
+      "from": "crownward",
+      "to": "guildspire",
+      "mode": "skybridge",
+      "estimatedSeconds": 18
+    },
+    {
+      "id": "crown-to-docks",
+      "from": "crownward",
+      "to": "sky-docks",
+      "mode": "aether-lift",
+      "estimatedSeconds": 22
+    },
+    {
+      "id": "crown-to-artisans",
+      "from": "crownward",
+      "to": "artisan-terrace",
+      "mode": "skybridge",
+      "estimatedSeconds": 24
+    },
+    {
+      "id": "crown-to-gardens",
+      "from": "crownward",
+      "to": "sanctum-gardens",
+      "mode": "skybridge",
+      "estimatedSeconds": 24
+    },
+    {
+      "id": "crown-to-tower",
+      "from": "crownward",
+      "to": "hundred-floor-gate",
+      "mode": "crown-elevator",
+      "estimatedSeconds": 12
+    }
+  ],
+  "safety": {
+    "combatAllowed": false,
+    "pvpAllowed": false,
+    "guarded": true,
+    "deathPenalty": "none",
+    "logoutSafe": true
+  },
+  "floorLift": {
+    "hubId": "aincrad-fortress",
+    "towerId": "spire-of-a-hundred",
+    "entranceNodeId": "ascension-lift",
+    "floorCount": 100,
+    "checkpointEvery": 10
+  }
+}
