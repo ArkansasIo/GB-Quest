@@ -1997,6 +1997,16 @@ class WorldMap {
     }
     if (S.palette === 'dmg' || S.palette === 'gameboy') applyGameBoyWorldPalette(0, 12, W, 97);
     fill(0, 0, W, 12, 3); textC(this.zoom === 2 ? z.name.slice(0, 24) : [worldName(worldOf(z)), worldOf(z) ? worldName(worldOf(z)) : 'VALENDRIA - ' + continentOf(z)][this.zoom].slice(0, 25), 80, 2, 0);
+    if (this.zoom === 0) {
+      // Aincrad is the fixed world-center capital, independent of the currently selected region.
+      ctx.save();
+      ctx.fillStyle = '#201a18'; ctx.fillRect(74, 49, 13, 16);
+      ctx.fillStyle = '#f0ca72'; ctx.fillRect(77, 45, 7, 20);
+      ctx.fillRect(72, 51, 17, 3); ctx.fillRect(75, 43, 2, 5); ctx.fillRect(84, 43, 2, 5);
+      ctx.fillStyle = '#5c3e2a'; ctx.fillRect(79, 56, 3, 9);
+      ctx.restore();
+      textC('AINCRAD', 80, 66, 'gold', 1);
+    }
     frame(2, 109, 156, 33);
     if (this.legend) {
       const L = [[0, 'red', 'TOWN'], [1, 'blue', 'WAYPT'], [2, 0, 'VISITED'], [3, 1, 'UNSEEN'], [4, 'gold', 'STORY'], [5, 'red', 'YOU']]; // labels fit their 50px columns
