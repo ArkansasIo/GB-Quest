@@ -70,7 +70,7 @@ class AincradCityScene {
     if (!district && !this.onBridge(x,y)) return true;
     const edge=district && (x===district.x || y===district.y || x===district.x+district.w-1 || y===district.y+district.h-1);
     if (edge && !this.onBridge(x,y)) return true;
-    if (x >= 61 && x <= 67 && y >= 53 && y <= 59) return true; // central Crown Spire footprint
+    if (x >= 61 && x <= 67 && y >= 53 && y <= 59) return true; // central Crown Spire footprint\n    if (AINCRAD_CITY.residents.some(n => n.x===x && n.y===y)) return true;
     return AINCRAD_CITY.nodes.some(n => Math.abs(n.x-x) <= 1 && Math.abs(n.y-y) <= 1);
   }
   nearestNode() {
@@ -146,6 +146,14 @@ class AincradCityScene {
     ctx.fillStyle='#3a2b2c';ctx.fillRect(x-5,y+17,10,21);
     ctx.fillStyle='#f2d18a';ctx.fillRect(x-17,y-8,5,8);ctx.fillRect(x+12,y-8,5,8);
   }
+  drawResident(resident) {
+    const x=Math.round(resident.x*16-this.camX),y=Math.round(resident.y*16-this.camY);
+    ctx.fillStyle='#332a32';ctx.fillRect(x+3,y+5,9,10);
+    ctx.fillStyle='#d6b18a';ctx.fillRect(x+4,y,7,7);
+    ctx.fillStyle='#5b3941';ctx.fillRect(x+3,y-2,9,4);
+    ctx.fillStyle='#e6c77f';ctx.fillRect(x+1,y+7,2,5);ctx.fillRect(x+12,y+7,2,5);
+    ctx.fillStyle='#fff0b2';ctx.fillRect(x+6,y+2,1,1);
+  }
   drawBuilding(node) {
     const x=Math.round(node.x*16-this.camX),y=Math.round(node.y*16-this.camY);
     const colors={bank:['#e7cf91','#80603a'],auction_house:['#c99c58','#6c482f'],market:['#b87c49','#5e3929'],guild_hall:['#a8a08d','#45404a'],party_finder:['#a8a08d','#45404a'],raid_registration:['#9b876d','#403a37'],blacksmith:['#ba6b3d','#573026'],crafting_hall:['#b77d55','#553629'],relic_forge:['#8e72aa','#382f4c'],class_trainers:['#a5a3c2','#46415c'],healing:['#8ebf99','#365b48'],inn:['#bd8b57','#583b2b'],flight_master:['#93b4c4','#394e62'],portal_hub:['#9c8bd1','#433b72'],stable:['#a37d55','#513c2b'],tower_lobby:['#d7bc6d','#6c4e25'],tower_archive:['#c7b48c','#63513d'],world_map:['#c7b48c','#63513d'],quest_board:['#b78b5b','#533a29']};
@@ -165,7 +173,7 @@ class AincradCityScene {
     for(let ty=Math.floor(this.camY/16);ty<=Math.floor((this.camY+H)/16);ty++)
       for(let tx=Math.floor(this.camX/16);tx<=Math.floor((this.camX+W)/16);tx++) this.drawTile(tx,ty,tx*16-this.camX,ty*16-this.camY);
     this.drawCrownSpire();
-    for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);
+    for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);\n    for(const resident of AINCRAD_CITY.residents) this.drawResident(resident);
     const player=typeof worldPortrait==='function'?worldPortrait(G,this.dir,false):null;
     if(player) blit(player,this.x*16-this.camX,this.y*16-this.camY-5);
     else { fill(this.x*16-this.camX+4,this.y*16-this.camY+3,8,10,'#f1d6a5');fill(this.x*16-this.camX+3,this.y*16-this.camY+2,10,4,'#44313a'); }
