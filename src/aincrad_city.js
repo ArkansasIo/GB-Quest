@@ -177,7 +177,7 @@ class AincradCityScene {
       for(let tx=Math.floor(this.camX/16);tx<=Math.floor((this.camX+W)/16);tx++) this.drawTile(tx,ty,tx*16-this.camX,ty*16-this.camY);
     this.drawCrownSpire();
     for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);
-    const player=typeof worldPortrait==='function'?worldPortrait(G,this.dir,(this.step>>1)%2,false):null;
+    const player=typeof worldPortrait==='function'?worldPortrait(G,this.dir,false):null;
     if(player) blit(player,this.x*16-this.camX,this.y*16-this.camY-5);
     else { fill(this.x*16-this.camX+4,this.y*16-this.camY+3,8,10,'#f1d6a5');fill(this.x*16-this.camX+3,this.y*16-this.camY+2,10,4,'#44313a'); }
     const district=this.districtAt(this.x,this.y);
