@@ -191,7 +191,7 @@ class ItemDetailScene {
       const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
       if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       if (typeof temperAffixes === 'function') { const t = temperAffixes(it); out.push([t.length ? `TEMPERED (${(it.temper || []).length} OF 2)` : 'NOT TEMPERED', t.length ? 'gold' : 2]); for (const [k, v] of t) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]); }
-      { const m = Math.max(0, Math.floor(Number(it.mw) || 0)); out.push([m ? `MASTERWORK ${m}/12` : 'NO MASTERWORK', m ? 'gold' : 2]); }
+      { const raw = Math.max(0, Math.floor(Number(it.mw) || 0)), m = Math.min(100, it.mwv === 2 ? raw : raw * 5), tl = it.tl || (Array.isArray(it.temper) && it.temper.length ? 1 : 0); out.push([m ? `MASTERWORK ${m}/100` : 'NO MASTERWORK', m ? 'gold' : 2]); if (tl) out.push([`TEMPER LEVEL ${tl}/100`, 'gold']); }
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;

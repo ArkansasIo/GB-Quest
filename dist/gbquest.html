@@ -22512,7 +22512,7 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
       if (it.aspect && ASPECTS[it.aspect.id]) bits.push(`ASPECT OF ${ASPECTS[it.aspect.id].name}: ${ASPECTS[it.aspect.id].desc(it.aspect.val)}`);
       if (it.greater && it.greater.length) bits.push(`${it.greater.length} GREATER AFFIX${it.greater.length > 1 ? 'ES' : ''}.`);
       if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}${Array.isArray(it.temper) && it.temper.length ? `: ${it.temper.map(t => `+${t.v} ${(SUBSTATS[t.s] || { name: t.s }).name}`).join(', ')}` : ''}.`);
-      if (it.mw) bits.push(`MASTERWORK ${it.mw}/${MW_MAX}.`);
+      if (it.mw) bits.push(it.mwv === 2 ? `MASTERWORK ${it.mw}/100.` : `MASTERWORK ${it.mw * 5}/100.`);
       return bits.length ? `${bits.join(' ')} ${s}` : s;
     }; }
   // ------------------------------------------------ occultist
@@ -24042,16 +24042,22 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR ENH
 //     60% to 100% of its range (scaled by item level).
 //   * REROLL a slot to roll its recipe again. Each item has 5 TEMPER DURABILITY; every reroll uses one, and at 0
 //     the tempers are locked in. Older tempers (from the Occultist) still count towards the 2 slots.
-//   * COST: gold 100 + 5 x ilvl (rerolls 60%) and 4 scrap; ELEMENTAL recipes also take 1 glimmer shard.
-// MASTERWORK
-//   * 12 RANKS in three tiers: BRONZE 1-4 (scrap), SILVER 5-8 (+ glimmer shards, hero level 20) and GOLD 9-12
-//     (+ an ember soul, hero level 40). Each rank adds 5% to the item's affixes and tempers; ranks 4, 8 and 12
-//     are CRITICAL and boost one affix by a further 25%. The screen previews the next rank before you pay.
+//   * TEMPER LEVEL 1-100: a tempered item starts at level 1; each level adds 3% to its temper lines (x3.97 at 100),
+//     and every 25 levels restores one point of temper durability. Ten tiers of ten levels share the masterwork
+//     tier names and hero-level gates; levels cost gold and scrap, plus shards above 50 and an ember soul every
+//     tenth level above 80.
+//   * COST of a temper: gold 100 + 5 x ilvl (rerolls 60%) and 4 scrap; ELEMENTAL recipes also take 1 glimmer shard.
+// MASTERWORK 1-100
+//   * 100 RANKS in ten tiers of ten (BRONZE, IRON, STEEL, SILVER, GOLD, PLATINUM, MITHRIL, ADAMANT, CELESTIAL,
+//     DIVINE), each tier gated by hero level (1 / 10 / 20 / 30 / 40 / 55 / 70 / 85 / 100 / 120). Each rank adds 1% to
+//     the item's affixes and tempers; every tenth rank is CRITICAL and adds a further 25% to one affix.
+//   * COST: gold, scrap, glimmer shards from rank 31, an ember soul every fifth rank from 61, a star shard from 91.
 //   * RESET returns an item to rank 0 (its original affixes) for gold, to chase better critical rolls.
+//   * Items masterworked under the old 12-rank rule convert on sight: rank x 5 (old 5%/rank = new 1%/rank).
 // Saves keep working: masterwork still rewrites affixes from it.mwBase like the Occultist did, and new tempers
 // live in it.temper (counted in it.tempers too). Pure rules are exported as GBQTemperMasterwork for tests.
 
-const TM_SLOTS = 2, TM_DURABILITY = 5, MW_RANKS = 12, MW_STEP = 0.05, MW_CRIT = 1.25;
+const TM_SLOTS = 2, TM_DURABILITY = 5, MW_RANKS = 100, MW_STEP = 0.01, MW_CRIT = 0.25, TL_MAX = 100, TL_STEP = 0.03;
 const TM_GEAR = ['weapon', 'armor', 'wondrous'];
 // recipe: family, display name, [stat, low, high] (values before item-level scaling), gear kinds, hero level
 const TEMPER_RECIPES = {
@@ -24069,11 +24075,9 @@ const TEMPER_RECIPES = {
   umbral: { fam: 'ELEMENTAL', name: 'UMBRAL', stats: [['necrotic', 5, 11], ['radiant', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 40 },
 };
 const TEMPER_FAMILIES = ['OFFENSIVE', 'DEFENSIVE', 'UTILITY', 'ELEMENTAL'];
-const MW_TIERS = [
-  { name: 'BRONZE', from: 1, to: 4, lvl: 1 },
-  { name: 'SILVER', from: 5, to: 8, lvl: 20 },
-  { name: 'GOLD', from: 9, to: 12, lvl: 40 },
-];
+const MW_TIER_NAMES = ['BRONZE', 'IRON', 'STEEL', 'SILVER', 'GOLD', 'PLATINUM', 'MITHRIL', 'ADAMANT', 'CELESTIAL', 'DIVINE'];
+const MW_TIER_LEVEL = [1, 10, 20, 30, 40, 55, 70, 85, 100, 120];
+const MW_TIERS = MW_TIER_NAMES.map((name, i) => ({ name, from: i * 10 + 1, to: i * 10 + 10, lvl: MW_TIER_LEVEL[i] }));
 
 const tmIsGear = it => !!it && TM_GEAR.includes(it.kind);
 const tmScale = it => 1 + Math.max(1, Number(it && it.ilvl) || 1) / 60;
@@ -24116,53 +24120,94 @@ function tmBlock(it, recipeId, slot, heroLvl, inv, gold) {
   return null;
 }
 // temper stats as [[stat, value]], boosted by the item's masterwork rank
-const tmRank = it => Math.max(0, Math.min(MW_RANKS, Math.floor(Number(it && it.mw) || 0)));
+// masterwork rank 0-100; items from the old 12-rank rule (no mwv marker) read as rank x 5
+const mwLegacy = it => !!it && Number(it.mw) > 0 && it.mwv !== 2;
+const tmRank = it => { const r = Math.floor(Number(it && it.mw) || 0); return Math.max(0, Math.min(MW_RANKS, mwLegacy(it) ? r * 5 : r)); };
+const tlLevel = it => tmTempers(it).length ? Math.max(1, Math.min(TL_MAX, Math.floor(Number(it && it.tl) || 1))) : 0;
+const tlFactor = it => 1 + TL_STEP * Math.max(0, tlLevel(it) - 1);
 function tmStats(it) {
-  const m = 1 + MW_STEP * tmRank(it), out = {};
+  const m = (1 + MW_STEP * tmRank(it)) * tlFactor(it), out = {};
   for (const t of tmTempers(it)) out[t.s] = (out[t.s] || 0) + Math.max(1, Math.round(t.v * m));
   return Object.entries(out);
 }
 
 // ---------------- masterwork
-const mwTier = rank => MW_TIERS.find(t => rank >= t.from && rank <= t.to) || MW_TIERS[0];
+const mwTier = rank => MW_TIERS[Math.max(0, Math.min(9, Math.ceil(Math.max(1, rank) / 10) - 1))];
 function mwCost(it, rank) { // cost of reaching `rank` (defaults to the next one)
-  const k = rank == null ? tmRank(it) + 1 : rank, lv = Math.max(1, Number(it && it.ilvl) || 1), t = mwTier(k);
-  return { gold: Math.round((80 + lv * 4) * Math.pow(1.35, k - 1)), scrap: 2 + 2 * k, shard: t.name === 'BRONZE' ? 0 : k - 4, ember: t.name === 'GOLD' ? 1 : 0 };
+  const k = rank == null ? tmRank(it) + 1 : rank, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round((60 + lv * 3) * Math.pow(1.055, k - 1)),
+    scrap: 2 + Math.ceil(k / 4),
+    shard: k > 30 ? Math.ceil((k - 30) / 10) : 0,
+    ember: k > 60 && k % 5 === 0 ? 1 : 0,
+    star: k > 90 ? 1 : 0
+  };
 }
 function mwBlock(it, heroLvl, inv, gold) {
   if (!tmIsGear(it)) return 'Only gear can be masterworked.';
   const base = it.mwBase || it.affixes || [];
   if (!base.length && !tmTempers(it).length) return 'This item has no affixes to improve.';
   const k = tmRank(it) + 1;
-  if (k > MW_RANKS) return 'Fully masterworked.';
+  if (k > MW_RANKS) return 'Fully masterworked (100).';
   const t = mwTier(k);
-  if ((heroLvl || 0) < t.lvl) return `${t.name} ranks need hero level ${t.lvl}.`;
+  if ((heroLvl || 0) < t.lvl) return `${t.name} ranks (${t.from}-${t.to}) need hero level ${t.lvl}.`;
   const c = mwCost(it, k), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
+  if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
+  if ((have.star_shard || 0) < c.star) return 'Needs 1 star shard.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// affixes at a rank: base * (1 + 1% per rank + 25% per critical roll on that affix)
+function mwAffixes(base, rank, crit) {
+  return (base || []).map(([k, v], i) => [k, Math.max(1, Math.round(v * (1 + MW_STEP * rank + MW_CRIT * (crit || []).filter(c => c === i).length)))]);
+}
+// apply one rank (pure): returns { mw, mwv, mwBase, mwCrit, affixes, critIndex }
+function mwApply(it, roll) {
+  const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice());
+  const rank = tmRank(it) + 1, crit = (it.mwCrit || []).slice();
+  let critIndex = null;
+  if (rank % 10 === 0 && base.length) { critIndex = Math.min(base.length - 1, Math.floor(roll * base.length)); crit.push(critIndex); }
+  return { mw: rank, mwv: 2, mwBase: base, mwCrit: crit, affixes: mwAffixes(base, rank, crit), critIndex };
+}
+const mwResetCost = it => Math.round(120 * Math.max(1, Math.ceil(tmRank(it) / 5)) * (1 + Math.max(1, Number(it && it.ilvl) || 1) / 20));
+function mwReset(it) { const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice()); return { mw: 0, mwv: 2, mwBase: null, mwCrit: [], affixes: base }; }
+
+// ---------------- temper level
+function tlCost(it, level) { // cost of reaching temper level `level` (defaults to the next one)
+  const n = level == null ? tlLevel(it) + 1 : level, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round(40 * Math.pow(n, 1.4) * (1 + lv / 40)),
+    scrap: Math.ceil(n / 5),
+    shard: n > 50 ? Math.ceil((n - 50) / 10) : 0,
+    ember: n > 80 && n % 10 === 0 ? 1 : 0
+  };
+}
+function tlBlock(it, heroLvl, inv, gold) {
+  if (!tmTempers(it).length) return 'Temper this item first (TEMPER LEVEL raises its temper lines).';
+  const n = tlLevel(it) + 1;
+  if (n > TL_MAX) return 'Temper level is maxed (100).';
+  const t = mwTier(n);
+  if ((heroLvl || 0) < t.lvl) return `Temper levels ${t.from}-${t.to} need hero level ${t.lvl}.`;
+  const c = tlCost(it, n), have = inv || {};
   if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
   if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
   if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
   if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
   return null;
 }
-// affixes at a rank: base * (1 + 5% per rank) and 25% more per critical hit on that affix (same rule as the Occultist)
-function mwAffixes(base, rank, crit) {
-  return (base || []).map(([k, v], i) => [k, Math.max(1, Math.round(v * (1 + MW_STEP * rank) * Math.pow(MW_CRIT, (crit || []).filter(c => c === i).length)))]);
+// raise one temper level (pure): new level and durability (every 25 levels restores one point)
+function tlApply(it) {
+  const n = tlLevel(it) + 1, dur = tmDurability(it);
+  return { tl: n, temperDur: n % 25 === 0 ? Math.min(TM_DURABILITY, dur + 1) : dur };
 }
-// apply one rank (pure): returns { mw, mwBase, mwCrit, affixes, critIndex }
-function mwApply(it, roll) {
-  const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice());
-  const rank = tmRank(it) + 1, crit = (it.mwCrit || []).slice();
-  let critIndex = null;
-  if (rank % 4 === 0 && base.length) { critIndex = Math.min(base.length - 1, Math.floor(roll * base.length)); crit.push(critIndex); }
-  return { mw: rank, mwBase: base, mwCrit: crit, affixes: mwAffixes(base, rank, crit), critIndex };
-}
-const mwResetCost = it => Math.round(250 * Math.max(1, tmRank(it)) * (1 + Math.max(1, Number(it && it.ilvl) || 1) / 20));
-function mwReset(it) { const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice()); return { mw: 0, mwBase: null, mwCrit: [], affixes: base }; }
 
 if (typeof globalThis !== 'undefined') globalThis.GBQTemperMasterwork = {
-  TM_SLOTS, TM_DURABILITY, MW_RANKS, MW_STEP, MW_CRIT, TEMPER_RECIPES, TEMPER_FAMILIES, MW_TIERS,
+  TM_SLOTS, TM_DURABILITY, MW_RANKS, MW_STEP, MW_CRIT, TL_MAX, TL_STEP, TEMPER_RECIPES, TEMPER_FAMILIES, MW_TIERS,
   tmIsGear, tmTempers, tmLegacy, tmFreeSlots, tmDurability, tmRecipesFor, tmValue, tmRoll, tmCost, tmBlock, tmStats,
-  mwTier, mwCost, mwBlock, mwAffixes, mwApply, mwResetCost, mwReset,
+  tmRank, mwLegacy, mwTier, mwCost, mwBlock, mwAffixes, mwApply, mwResetCost, mwReset,
+  tlLevel, tlFactor, tlCost, tlBlock, tlApply,
 };
 
 // ---------------------------------------------------------------- game wiring
@@ -24177,7 +24222,7 @@ if (typeof gearAffixes === 'function') {
     return s;
   };
 }
-if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + tmTempers(it).length * 6 + (tmRank(it) >= MW_RANKS ? 10 : 0); }; }
+if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + tmTempers(it).length * 6 + tlLevel(it) * 0.5 + tmRank(it) * 0.5; }; }
 
 const statName = k => (SUBSTATS[k] ? SUBSTATS[k].name : k.toUpperCase());
 const statLine = ([k, v]) => `${statName(k)} +${v}${SUBSTATS[k] && SUBSTATS[k].unit === '%' ? '%' : ''}`;
@@ -24192,6 +24237,7 @@ function payFor(c) {
   G.gold -= c.gold; G.inv.scrap -= c.scrap || 0;
   if (c.shard) G.inv.shard -= c.shard;
   if (c.ember) G.inv.ember -= c.ember;
+  if (c.star) G.inv.star_shard -= c.star;
 }
 const refresh = () => { const D = derive(G); G.hp = Math.min(G.hp, D.hpMax); saveGame(); };
 const roll = () => (typeof R === 'function' ? R() : Math.random());
@@ -24203,10 +24249,20 @@ function temperInto(it, recipeId, slot) {
   if (slot == null) list.push(line); else { list[slot] = line; it.temperDur = tmDurability(it) - 1; }
   it.temper = list; it.tempers = tmLegacy(it) + list.length;
   if (it.temperDur == null) it.temperDur = TM_DURABILITY;
+  if (!it.tl) it.tl = 1;
   refresh(); SFX.temper();
   toast(slot == null ? 'TEMPERED' : 'REROLLED', statLine([line.s, line.v]), itemIcon(it), 'buff');
 }
 
+function raiseTemperLevel(it) {
+  const why = tlBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+  payFor(tlCost(it));
+  const before = tmDurability(it), r = tlApply(it);
+  it.tl = r.tl; it.temperDur = r.temperDur;
+  refresh(); SFX.temper();
+  toast(`TEMPER LV ${r.tl}`, `TEMPERS +${Math.round(TL_STEP * (r.tl - 1) * 100)}%`, itemIcon(it), 'buff');
+  if (r.temperDur > before) say([`TEMPER LEVEL ${r.tl}!`, 'One point of temper durability restored.']);
+}
 class TemperingScene extends ListScene {
   constructor() { super(6); }
   items() { return gearPieces(); }
@@ -24220,10 +24276,12 @@ class TemperingScene extends ListScene {
     const tempers = tmTempers(it), opts = [], acts = [];
     if (tmFreeSlots(it)) { opts.push('ADD TEMPER'); acts.push(['add']); }
     tempers.forEach((t, i) => { opts.push(`REROLL ${i + 1}: ${statName(t.s).slice(0, 10)}`); acts.push(['reroll', i]); });
+    if (tempers.length && tlLevel(it) < TL_MAX) { opts.push(`TEMPER LEVEL ${tlLevel(it) + 1}`); acts.push(['level']); }
     if (!opts.length) { SFX.error(); return say(tmLegacy(it) ? 'Both slots hold older tempers, which cannot be rerolled.' : 'Nothing to temper.'); }
     opts.push('CANCEL');
     choose(opts, k => {
       const act = acts[k]; if (!act) return;
+      if (act[0] === 'level') return raiseTemperLevel(it);
       if (act[0] === 'reroll') {
         const t = tempers[act[1]], c = tmCost(it, true, t.r);
         return choose([`REROLL (${c.gold}G ${c.scrap}SCRAP${c.shard ? ' 1SH' : ''})`, 'BACK'], j => { if (j === 0) temperInto(it, t.r, act[1]); }, `${recipeLine(t.r)}. Durability ${tmDurability(it)}/${TM_DURABILITY}.`);
@@ -24257,15 +24315,17 @@ class TemperingScene extends ListScene {
     this.scrollbar(155, 23, 59);
     const row = L[this.i], it = row && row.it; if (!it) return;
     frame(2, 84, 156, 50);
-    text(`SLOTS ${TM_SLOTS - tmFreeSlots(it)}/${TM_SLOTS}  DURABILITY ${tmDurability(it)}/${TM_DURABILITY}`, 6, 87, 'gold', 1, 150);
-    const tempers = tmTempers(it), m = 1 + MW_STEP * tmRank(it);
+    text(`LV ${tlLevel(it)}/${TL_MAX}  SLOTS ${TM_SLOTS - tmFreeSlots(it)}/${TM_SLOTS}  DUR ${tmDurability(it)}/${TM_DURABILITY}`, 6, 87, 'gold', 1, 150);
+    const tempers = tmTempers(it), m = (1 + MW_STEP * tmRank(it)) * tlFactor(it);
     for (let s = 0; s < TM_SLOTS; s++) {
       const t = tempers[s], y = 97 + s * 9;
       if (t) text(`${s + 1} ${statLine([t.s, Math.max(1, Math.round(t.v * m))])} ${TEMPER_RECIPES[t.r].name}`, 6, y, 3, 1, 150);
       else text(s < tempers.length + tmLegacy(it) ? `${s + 1} OLDER TEMPER (IN AFFIXES)` : `${s + 1} EMPTY`, 6, y, 2, 1, 150);
     }
-    const c = tmCost(it);
-    text(`COST ${c.gold}G ${c.scrap}SCRAP, REROLL ${tmCost(it, true).gold}G`, 6, 118, 2, 1, 150);
+    if (tempers.length && tlLevel(it) < TL_MAX) {
+      const c = tlCost(it), t = mwTier(tlLevel(it) + 1);
+      text(G.lvl >= t.lvl ? `NEXT LV ${c.gold}G ${c.scrap}SCRAP${c.shard ? ` ${c.shard}SH` : ''}${c.ember ? ' 1EM' : ''}` : `LV ${t.from}+ NEEDS HERO LV ${t.lvl}`, 6, 118, G.lvl >= t.lvl ? 2 : 'red', 1, 150);
+    } else { const c = tmCost(it); text(`COST ${c.gold}G ${c.scrap}SCRAP, REROLL ${tmCost(it, true).gold}G`, 6, 118, 2, 1, 150); }
     fill(0, 135, W, 9, 0);
     text('A:TEMPER', 3, 136, 'gold'); textR('SEL:RECIPES', 157, 136, 2);
   }
@@ -24292,7 +24352,7 @@ class MasterworkScene extends ListScene {
     const why = mwBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
     payFor(mwCost(it));
     const r = mwApply(it, roll());
-    it.mw = r.mw; it.mwBase = r.mwBase; it.mwCrit = r.mwCrit; it.affixes = r.affixes;
+    it.mw = r.mw; it.mwv = r.mwv; it.mwBase = r.mwBase; it.mwCrit = r.mwCrit; it.affixes = r.affixes;
     refresh();
     if (r.critIndex != null) { SFX.levelup(); say([`CRITICAL MASTERWORK! RANK ${r.mw}`, `${statName(r.mwBase[r.critIndex][0])} +25%.`, r.mw >= MW_RANKS ? 'FULLY MASTERWORKED.' : `${mwTier(r.mw + 1).name} TIER NEXT.`]); }
     else { SFX.craft(); toast(`MASTERWORK ${r.mw}/${MW_RANKS}`, it.name, itemIcon(it), 'buff'); }
@@ -24300,7 +24360,7 @@ class MasterworkScene extends ListScene {
   draw() {
     fill(0, 0, W, H, 0); hdr();
     const L = this.items();
-    text('MASTERWORK', 4, 13, 'gold'); textR(`SH ${G.inv.shard || 0} EM ${G.inv.ember || 0}`, 156, 13, 2);
+    text('MASTERWORK', 4, 13, 'gold'); textR(`SH ${G.inv.shard || 0} EM ${G.inv.ember || 0} ST ${G.inv.star_shard || 0}`, 156, 13, 2);
     if (!L.length) { textC('NO GEAR TO MASTERWORK.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
     for (let r = 0; r < this.rows; r++) {
       const k = this.top + r, row = L[k]; if (!row) break;
@@ -24315,17 +24375,19 @@ class MasterworkScene extends ListScene {
     const rank = tmRank(it), next = rank < MW_RANKS ? rank + 1 : 0;
     frame(2, 84, 156, 50);
     // twelve pips, critical ranks taller
-    for (let k = 1; k <= MW_RANKS; k++) fill(6 + (k - 1) * 8, k % 4 ? 89 : 87, 6, k % 4 ? 3 : 5, k <= rank ? 'gold' : 2);
-    text(rank ? mwTier(rank).name : '-', 110, 86, 'gold');
+    // progress to 100, with a tick at every critical rank
+    fill(6, 88, 100, 4, 2); fill(6, 88, rank, 4, 'gold');
+    for (let k = 10; k < MW_RANKS; k += 10) fill(5 + k, 87, 1, 6, 0);
+    text(rank ? mwTier(rank).name.slice(0, 9) : '-', 110, 86, 'gold');
     const now = (it.affixes || []).slice(0, 2);
     text(now.length ? now.map(statLine).join('  ') : 'NO AFFIXES', 6, 96, 3, 1, 150);
     if (next) {
       const base = it.mwBase || it.affixes || [], after = mwAffixes(base, next, it.mwCrit || []).slice(0, 2);
       text(`NEXT ${next}: ${after.map(statLine).join('  ')}`, 6, 105, 2, 1, 150);
       const c = mwCost(it, next), t = mwTier(next), lvlOk = G.lvl >= t.lvl;
-      const parts = [`${c.scrap}SCRAP`, c.shard ? `${c.shard}SH` : '', c.ember ? '1EM' : '', `${c.gold}G`].filter(Boolean).join(' ');
+      const parts = [`${c.scrap}SCRAP`, c.shard ? `${c.shard}SH` : '', c.ember ? '1EM' : '', c.star ? '1STAR' : '', `${c.gold}G`].filter(Boolean).join(' ');
       text(lvlOk ? parts : `${t.name} NEEDS HERO LV ${t.lvl}`, 6, 114, lvlOk ? 3 : 'red', 1, 150);
-      text(next % 4 === 0 ? 'CRITICAL RANK: +25% TO ONE AFFIX' : `${t.name} RANK ${next}`, 6, 123, next % 4 === 0 ? 'gold' : 2, 1, 150);
+      text(next % 10 === 0 ? 'CRITICAL RANK: +25% TO ONE AFFIX' : `RANK ${next}/${MW_RANKS}  ${t.name}`, 6, 123, next % 10 === 0 ? 'gold' : 2, 1, 150);
     } else text('FULLY MASTERWORKED', 6, 110, 'gold');
     fill(0, 135, W, 9, 0);
     text('A:UPGRADE', 3, 136, 'gold'); textR(rank ? 'SEL:RESET' : '', 157, 136, 2);
@@ -24353,8 +24415,8 @@ if (typeof MainMenu !== 'undefined') {
   };
 }
 window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, {
-  TEMPERING: 'Add up to 2 temper lines from 12 recipes; reroll them with temper durability.',
-  MASTERWORK: '12 ranks (bronze, silver, gold): +5% affixes each, critical +25% at ranks 4, 8 and 12.',
+  TEMPERING: 'Up to 2 temper lines from 12 recipes, rerolls, and temper level 1-100 (+3% per level).',
+  MASTERWORK: 'Masterwork 1-100 in ten tiers: +1% affixes per rank, critical +25% every tenth rank.',
 });
 })();
 
@@ -25473,7 +25535,7 @@ class ItemDetailScene {
       const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
       if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       if (typeof temperAffixes === 'function') { const t = temperAffixes(it); out.push([t.length ? `TEMPERED (${(it.temper || []).length} OF 2)` : 'NOT TEMPERED', t.length ? 'gold' : 2]); for (const [k, v] of t) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]); }
-      { const m = Math.max(0, Math.floor(Number(it.mw) || 0)); out.push([m ? `MASTERWORK ${m}/12` : 'NO MASTERWORK', m ? 'gold' : 2]); }
+      { const raw = Math.max(0, Math.floor(Number(it.mw) || 0)), m = Math.min(100, it.mwv === 2 ? raw : raw * 5), tl = it.tl || (Array.isArray(it.temper) && it.temper.length ? 1 : 0); out.push([m ? `MASTERWORK ${m}/100` : 'NO MASTERWORK', m ? 'gold' : 2]); if (tl) out.push([`TEMPER LEVEL ${tl}/100`, 'gold']); }
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
