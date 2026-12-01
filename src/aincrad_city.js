@@ -192,10 +192,12 @@ class AincradInteriorScene {
     if(P('b')||P('start')){SFX.back();removeScene(this);return;}
     if(!P('a'))return;
     if(this.resident){
-      const svc=this.place.service;
-      if(svc==='tower')return towerMenu('tower');
-      if(svc==='relic_forge')return say(['VESPER RUNEBINDER: The old forge is dormant. Its restoration requires a recovered aether core.','Return when you have recovered one.']);
-      return npcService({svc,name:this.place.name});
+      return say([this.place.name+': '+this.place.greeting],()=>{
+        const svc=this.place.service;
+        if(svc==='tower')return towerMenu('tower');
+        if(svc==='relic_forge')return say(['The old forge is dormant. Its restoration requires a recovered aether core.','Return when you have recovered one.']);
+        return npcService({svc,name:this.place.name});
+      },{who:this.place.name});
     }
     const service=this.place.service;
     if(service==='tower_lobby')return towerMenu('tower');
