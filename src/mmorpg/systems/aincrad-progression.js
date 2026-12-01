@@ -120,11 +120,11 @@ export function recordAincradFloorClear(state, floor) {
   const guardian = guardianByFloor.get(floor) ?? null;
   const rewards = guardian && !state.claimedBossRewards.includes(guardian.id) ? { ...guardian.reward } : null;
   if (guardian && rewards) state.claimedBossRewards.push(guardian.id);
-  if (floor % 10 === 0 && floor < 100) state.unlockedCheckpoints.push(floor + 10);
+  if (floor % 10 === 9 && floor < 100) state.unlockedCheckpoints.push(floor + 1);
   return {
     ok: true,
     floor,
-    checkpointUnlocked: floor % 10 === 0 && floor < 100 ? floor + 10 : null,
+    checkpointUnlocked: floor % 10 === 9 && floor < 100 ? floor + 1 : null,
     guardian: guardian ? { id: guardian.id, name: guardian.name, role: guardian.role, mechanics: [...guardian.mechanics] } : null,
     rewards,
     finalBossDefeated: Boolean(definition?.finalBoss)
