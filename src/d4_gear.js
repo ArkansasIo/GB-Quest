@@ -147,8 +147,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
       const bits = [];
       if (it.aspect && ASPECTS[it.aspect.id]) bits.push(`ASPECT OF ${ASPECTS[it.aspect.id].name}: ${ASPECTS[it.aspect.id].desc(it.aspect.val)}`);
       if (it.greater && it.greater.length) bits.push(`${it.greater.length} GREATER AFFIX${it.greater.length > 1 ? 'ES' : ''}.`);
-      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}.`);
-      if (it.mw) bits.push(`MASTERWORK ${it.mw}/${MW_MAX}.`);
+      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}${Array.isArray(it.temper) && it.temper.length ? `: ${it.temper.map(t => `+${t.v} ${(SUBSTATS[t.s] || { name: t.s }).name}`).join(', ')}` : ''}.`);
+      if (it.mw) bits.push(it.mwv === 2 ? `MASTERWORK ${it.mw}/100.` : `MASTERWORK ${it.mw * 5}/100.`);
       return bits.length ? `${bits.join(' ')} ${s}` : s;
     }; }
   // ------------------------------------------------ occultist
@@ -173,6 +173,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
           });
         }, 'Which aspect?');
       }
+      if (k === 2 && typeof TemperingScene === 'function') return push(new TemperingScene());
+      if (k === 3 && typeof MasterworkScene === 'function') return push(new MasterworkScene());
       if (k === 2) return pickItem('TEMPER which item?', o => (o.it.tempers || 0) < TEMPER_MAX, o => {
         const cats = Object.keys(TEMPER_POOLS);
         choose(cats, j => {

@@ -6469,13 +6469,20 @@ class Battle {
       if (!slot) return [this.say(`No spell slots left for ${sp.name}!`, () => SFX.error())];
       if (sp.lvl === 9 && !u.ch.ai) G.stats.spell9++;
     }
+    // spell school mastery (src/spell_schools.js): XP for the cast, then this cast's bonuses
+    const SM = isChar(u) && typeof schoolCastBonus === 'function' ? schoolCastBonus(u.ch, sp) : null;
+    if (isChar(u) && typeof schoolGainXp === 'function') schoolGainXp(u.ch, sp);
+    if (SM && (SM.dur || SM.doom)) sp = Object.assign({}, sp, {
+      dur: sp.eff === 'buff' || sp.eff === 'cond' ? (sp.dur || (sp.eff === 'buff' ? 10 : 1)) + SM.dur : sp.dur,
+      maxHp: sp.maxHp ? Math.round(sp.maxHp * (1 + SM.doom / 100)) : sp.maxHp
+    });
     if (sp.conc) { this.dropConc(u); u.conc = sp.id; }
     const up = Math.max(0, slot - sp.lvl);
     const lvlOf = isChar(u) ? u.ch.lvl : u.lvl;
     const tier = sp.lvl === 0 ? (lvlOf >= 17 ? 4 : lvlOf >= 11 ? 3 : lvlOf >= 5 ? 2 : 1) + Math.floor(Math.max(0, lvlOf - 20) / 50) : 1;
     const D = isChar(u) ? derive(u.ch) : null;
-    const dc = this.spellDC(u), atk = this.spellAtk(u);
-    const powerScale = isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30;
+    const dc = this.spellDC(u) + (SM ? SM.dc : 0), atk = this.spellAtk(u);
+    const powerScale = (isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30) * (SM ? 1 + SM.power / 100 : 1);
     const schoolSfx = sp.school + '_cast';
     steps.push(this.say(`${u.name} casts ${sp.name}!${slot ? ` (L${slot})` : ''}`, () => { SFX[schoolSfx](); this.anim.lunge = u.id; this.anim.pose = { id: u.id, state: 'cast', until: frameN + 20 }; this.anim.fx = { name: spellArt(sp) || (sp.dt === 'fire' ? 'fx_burst' : 'fx_sparkle'), t: 20, on: targets.map(t => t.id) }; }, 6));
     const dmgRoll = (crit = false) => {
@@ -6520,7 +6527,7 @@ class Battle {
           if (up && sp.scale) for (let i = 0; i < up; i++) h += roll(sp.scale).total;
           if (sp.mod) h += isChar(u) ? D.spell.mod : 3;
           if (isChar(u) && subKey(u.ch, 'lifedomain')) h += 2 + slot;
-          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40));
+          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40) * (SM ? 1 + SM.heal / 100 : 1));
           return { text: `${t.name} recovers ${h} HP.`, act: () => { SFX.heal(); this.heal(t, h); if (sp.cleanse) t.effects = t.effects.filter(e => (BUFFS[e.id] && BUFFS[e.id].good) || e.id === 'rage'); if (sp.regen) addEffect(t, { id: 'regen', rounds: 5 }); } };
         } });
       } else if (sp.eff === 'cond') {
@@ -6982,7 +6989,7 @@ class Battle {
       text(u.name.slice(0, 6), 2, y, isChar(u) && u.ch.hp <= 0 ? 1 : 3);
       bar(40, y + 1, 30, 4, Math.max(0, hpOf(u)), maxHpOf(u), hpOf(u) < maxHpOf(u) * 0.3 ? 'red' : 'hp');
       if (u.temp) fill(40, y + 5, Math.min(30, u.temp), 1, 'blue');
-      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); }
+      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(u); if (p) { fill(71, y, 7, 7, p.colour); text(String(p.n), 72, y, 0); } } }
     });
     // foe panel
     this.foes.slice(0, 4).forEach((f, i) => {
@@ -6993,7 +7000,7 @@ class Battle {
       }
       textR(f.name.slice(0, 6), 118, y, f.hp <= 0 ? 1 : f.boss ? 'red' : 3);
       bar(128, y + 1, 30, 4, Math.max(0, f.hp), f.maxhp, f.boss ? 'red' : 2);
-      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); }
+      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(f); if (p) { fill(120, y, 7, 7, p.colour); text(String(p.n), 121, y, 0); } } }
     });
     if (this.foes.length > 4) textR(`+${this.foes.length - 4}`, 158, 37, 2);
     // sprites
@@ -22835,8 +22842,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
       const bits = [];
       if (it.aspect && ASPECTS[it.aspect.id]) bits.push(`ASPECT OF ${ASPECTS[it.aspect.id].name}: ${ASPECTS[it.aspect.id].desc(it.aspect.val)}`);
       if (it.greater && it.greater.length) bits.push(`${it.greater.length} GREATER AFFIX${it.greater.length > 1 ? 'ES' : ''}.`);
-      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}.`);
-      if (it.mw) bits.push(`MASTERWORK ${it.mw}/${MW_MAX}.`);
+      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}${Array.isArray(it.temper) && it.temper.length ? `: ${it.temper.map(t => `+${t.v} ${(SUBSTATS[t.s] || { name: t.s }).name}`).join(', ')}` : ''}.`);
+      if (it.mw) bits.push(it.mwv === 2 ? `MASTERWORK ${it.mw}/100.` : `MASTERWORK ${it.mw * 5}/100.`);
       return bits.length ? `${bits.join(' ')} ${s}` : s;
     }; }
   // ------------------------------------------------ occultist
@@ -22861,6 +22868,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
           });
         }, 'Which aspect?');
       }
+      if (k === 2 && typeof TemperingScene === 'function') return push(new TemperingScene());
+      if (k === 3 && typeof MasterworkScene === 'function') return push(new MasterworkScene());
       if (k === 2) return pickItem('TEMPER which item?', o => (o.it.tempers || 0) < TEMPER_MAX, o => {
         const cats = Object.keys(TEMPER_POOLS);
         choose(cats, j => {
@@ -24354,6 +24363,1059 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR ENH
 </script>
 <script>
 'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ TEMPERING & MASTERWORK (MAIN MENU > TEMPERING / MASTERWORK)
+// Full screens for the two action-RPG crafting systems the OCCULTIST introduced (src/d4_gear.js).
+// TEMPERING
+//   * 12 RECIPES in four families (OFFENSIVE, DEFENSIVE, UTILITY, ELEMENTAL). Each recipe lists the stats it can
+//     roll and the gear it fits (weapons, armour, jewellery); some need a hero level.
+//   * Every item has 2 TEMPER SLOTS. Tempering an empty slot rolls one of the recipe's stats, with a value from
+//     60% to 100% of its range (scaled by item level).
+//   * REROLL a slot to roll its recipe again. Each item has 5 TEMPER DURABILITY; every reroll uses one, and at 0
+//     the tempers are locked in. Older tempers (from the Occultist) still count towards the 2 slots.
+//   * TEMPER LEVEL 1-100: a tempered item starts at level 1; each level adds 3% to its temper lines (x3.97 at 100),
+//     and every 25 levels restores one point of temper durability. Ten tiers of ten levels share the masterwork
+//     tier names and hero-level gates; levels cost gold and scrap, plus shards above 50 and an ember soul every
+//     tenth level above 80.
+//   * COST of a temper: gold 100 + 5 x ilvl (rerolls 60%) and 4 scrap; ELEMENTAL recipes also take 1 glimmer shard.
+// MASTERWORK 1-100
+//   * 100 RANKS in ten tiers of ten (BRONZE, IRON, STEEL, SILVER, GOLD, PLATINUM, MITHRIL, ADAMANT, CELESTIAL,
+//     DIVINE), each tier gated by hero level (1 / 10 / 20 / 30 / 40 / 55 / 70 / 85 / 100 / 120). Each rank adds 1% to
+//     the item's affixes and tempers; every tenth rank is CRITICAL and adds a further 25% to one affix.
+//   * COST: gold, scrap, glimmer shards from rank 31, an ember soul every fifth rank from 61, a star shard from 91.
+//   * RESET returns an item to rank 0 (its original affixes) for gold, to chase better critical rolls.
+//   * Items masterworked under the old 12-rank rule convert on sight: rank x 5 (old 5%/rank = new 1%/rank).
+// Saves keep working: masterwork still rewrites affixes from it.mwBase like the Occultist did, and new tempers
+// live in it.temper (counted in it.tempers too). Pure rules are exported as GBQTemperMasterwork for tests.
+
+const TM_SLOTS = 2, TM_DURABILITY = 5, MW_RANKS = 100, MW_STEP = 0.01, MW_CRIT = 0.25, TL_MAX = 100, TL_STEP = 0.03;
+const TM_GEAR = ['weapon', 'armor', 'wondrous'];
+// recipe: family, display name, [stat, low, high] (values before item-level scaling), gear kinds, hero level
+const TEMPER_RECIPES = {
+  weapon_mastery: { fam: 'OFFENSIVE', name: 'WEAPON MASTERY', stats: [['dmg', 3, 7], ['critdmg', 6, 14], ['hit', 1, 2]], kinds: ['weapon'], lvl: 1 },
+  precision: { fam: 'OFFENSIVE', name: 'PRECISION', stats: [['crit', 1, 4], ['critdmg', 5, 12]], kinds: ['weapon', 'wondrous'], lvl: 1 },
+  tempo: { fam: 'OFFENSIVE', name: 'TEMPO', stats: [['haste', 2, 5], ['dmg', 2, 5]], kinds: ['weapon', 'wondrous'], lvl: 15 },
+  bulwark: { fam: 'DEFENSIVE', name: 'BULWARK', stats: [['hp', 10, 24], ['acb', 1, 1], ['block', 1, 4]], kinds: ['armor'], lvl: 1 },
+  evasion: { fam: 'DEFENSIVE', name: 'EVASION', stats: [['dodge', 1, 4], ['resist', 2, 5]], kinds: ['armor', 'wondrous'], lvl: 1 },
+  fortitude: { fam: 'DEFENSIVE', name: 'FORTITUDE', stats: [['hp', 14, 30], ['resist', 3, 6]], kinds: ['armor', 'wondrous'], lvl: 20 },
+  fortune: { fam: 'UTILITY', name: 'FORTUNE', stats: [['mf', 4, 10], ['gf', 4, 10]], kinds: ['wondrous', 'armor'], lvl: 1 },
+  vitality: { fam: 'UTILITY', name: 'VITALITY', stats: [['leech', 1, 2], ['heal', 3, 7]], kinds: TM_GEAR, lvl: 10 },
+  scholar: { fam: 'UTILITY', name: 'SCHOLAR', stats: [['xp', 3, 6], ['heal', 2, 5]], kinds: ['wondrous'], lvl: 1 },
+  inferno: { fam: 'ELEMENTAL', name: 'INFERNO', stats: [['fire', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 10 },
+  tempest: { fam: 'ELEMENTAL', name: 'TEMPEST', stats: [['lightning', 5, 11], ['cold', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 25 },
+  umbral: { fam: 'ELEMENTAL', name: 'UMBRAL', stats: [['necrotic', 5, 11], ['radiant', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 40 },
+};
+const TEMPER_FAMILIES = ['OFFENSIVE', 'DEFENSIVE', 'UTILITY', 'ELEMENTAL'];
+const MW_TIER_NAMES = ['BRONZE', 'IRON', 'STEEL', 'SILVER', 'GOLD', 'PLATINUM', 'MITHRIL', 'ADAMANT', 'CELESTIAL', 'DIVINE'];
+const MW_TIER_LEVEL = [1, 10, 20, 30, 40, 55, 70, 85, 100, 120];
+const MW_TIERS = MW_TIER_NAMES.map((name, i) => ({ name, from: i * 10 + 1, to: i * 10 + 10, lvl: MW_TIER_LEVEL[i] }));
+
+const tmIsGear = it => !!it && TM_GEAR.includes(it.kind);
+const tmScale = it => 1 + Math.max(1, Number(it && it.ilvl) || 1) / 60;
+const tmTempers = it => Array.isArray(it && it.temper) ? it.temper.filter(t => t && TEMPER_RECIPES[t.r]) : [];
+// tempers made by the old Occultist menu were merged into affixes; they still use up slots
+const tmLegacy = it => Math.max(0, Math.min(TM_SLOTS, Math.floor(Number(it && it.tempers) || 0) - tmTempers(it).length));
+const tmFreeSlots = it => Math.max(0, TM_SLOTS - tmLegacy(it) - tmTempers(it).length);
+const tmDurability = it => it && it.temperDur != null ? Math.max(0, Math.min(TM_DURABILITY, Math.floor(Number(it.temperDur) || 0))) : TM_DURABILITY;
+const tmRecipesFor = (it, heroLvl = 9999) => Object.entries(TEMPER_RECIPES).filter(([, r]) => tmIsGear(it) && r.kinds.includes(it.kind) && heroLvl >= r.lvl).map(([id]) => id);
+// value of one recipe stat at roll quality q in [0, 1] (60%..100% of the range, scaled by item level)
+function tmValue(it, recipeId, stat, q) {
+  const line = (TEMPER_RECIPES[recipeId] || { stats: [] }).stats.find(s => s[0] === stat);
+  if (!line) return 0;
+  const [, lo, hi] = line, quality = 0.6 + 0.4 * Math.max(0, Math.min(1, q));
+  const raw = (lo + (hi - lo) * quality) * (stat === 'acb' ? 1 : tmScale(it));
+  return Math.max(1, Math.round(raw));
+}
+// roll a temper line: r1 picks the stat, r2 the quality
+function tmRoll(it, recipeId, r1, r2) {
+  const rec = TEMPER_RECIPES[recipeId]; if (!rec) throw new Error('unknown recipe');
+  const [stat] = rec.stats[Math.min(rec.stats.length - 1, Math.floor(r1 * rec.stats.length))];
+  return { r: recipeId, s: stat, v: tmValue(it, recipeId, stat, r2) };
+}
+const tmCost = (it, reroll = false, recipeId = null) => {
+  const lv = Math.max(1, Number(it && it.ilvl) || 1), elemental = recipeId && TEMPER_RECIPES[recipeId] && TEMPER_RECIPES[recipeId].fam === 'ELEMENTAL';
+  return { gold: Math.round((100 + lv * 5) * (reroll ? 0.6 : 1)), scrap: 4, shard: elemental ? 1 : 0 };
+};
+// why a temper (slot === null) or a reroll of slot n can't happen; null when it can
+function tmBlock(it, recipeId, slot, heroLvl, inv, gold) {
+  if (!tmIsGear(it)) return 'Only gear can be tempered.';
+  const rec = TEMPER_RECIPES[recipeId]; if (!rec) return 'Unknown recipe.';
+  if (!rec.kinds.includes(it.kind)) return `${rec.name} does not fit this item.`;
+  if ((heroLvl || 0) < rec.lvl) return `${rec.name} needs hero level ${rec.lvl}.`;
+  if (slot == null && !tmFreeSlots(it)) return 'Both temper slots are used. Reroll one instead.';
+  if (slot != null) { if (!tmTempers(it)[slot]) return 'That slot has no temper to reroll.'; if (!tmDurability(it)) return 'No temper durability left: these tempers are final.'; }
+  const c = tmCost(it, slot != null, recipeId), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shard.`;
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// temper stats as [[stat, value]], boosted by the item's masterwork rank
+// masterwork rank 0-100; items from the old 12-rank rule (no mwv marker) read as rank x 5
+const mwLegacy = it => !!it && Number(it.mw) > 0 && it.mwv !== 2;
+const tmRank = it => { const r = Math.floor(Number(it && it.mw) || 0); return Math.max(0, Math.min(MW_RANKS, mwLegacy(it) ? r * 5 : r)); };
+const tlLevel = it => tmTempers(it).length ? Math.max(1, Math.min(TL_MAX, Math.floor(Number(it && it.tl) || 1))) : 0;
+const tlFactor = it => 1 + TL_STEP * Math.max(0, tlLevel(it) - 1);
+function tmStats(it) {
+  const m = (1 + MW_STEP * tmRank(it)) * tlFactor(it), out = {};
+  for (const t of tmTempers(it)) out[t.s] = (out[t.s] || 0) + Math.max(1, Math.round(t.v * m));
+  return Object.entries(out);
+}
+
+// ---------------- masterwork
+const mwTier = rank => MW_TIERS[Math.max(0, Math.min(9, Math.ceil(Math.max(1, rank) / 10) - 1))];
+function mwCost(it, rank) { // cost of reaching `rank` (defaults to the next one)
+  const k = rank == null ? tmRank(it) + 1 : rank, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round((60 + lv * 3) * Math.pow(1.055, k - 1)),
+    scrap: 2 + Math.ceil(k / 4),
+    shard: k > 30 ? Math.ceil((k - 30) / 10) : 0,
+    ember: k > 60 && k % 5 === 0 ? 1 : 0,
+    star: k > 90 ? 1 : 0
+  };
+}
+function mwBlock(it, heroLvl, inv, gold) {
+  if (!tmIsGear(it)) return 'Only gear can be masterworked.';
+  const base = it.mwBase || it.affixes || [];
+  if (!base.length && !tmTempers(it).length) return 'This item has no affixes to improve.';
+  const k = tmRank(it) + 1;
+  if (k > MW_RANKS) return 'Fully masterworked (100).';
+  const t = mwTier(k);
+  if ((heroLvl || 0) < t.lvl) return `${t.name} ranks (${t.from}-${t.to}) need hero level ${t.lvl}.`;
+  const c = mwCost(it, k), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
+  if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
+  if ((have.star_shard || 0) < c.star) return 'Needs 1 star shard.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// affixes at a rank: base * (1 + 1% per rank + 25% per critical roll on that affix)
+function mwAffixes(base, rank, crit) {
+  return (base || []).map(([k, v], i) => [k, Math.max(1, Math.round(v * (1 + MW_STEP * rank + MW_CRIT * (crit || []).filter(c => c === i).length)))]);
+}
+// apply one rank (pure): returns { mw, mwv, mwBase, mwCrit, affixes, critIndex }
+function mwApply(it, roll) {
+  const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice());
+  const rank = tmRank(it) + 1, crit = (it.mwCrit || []).slice();
+  let critIndex = null;
+  if (rank % 10 === 0 && base.length) { critIndex = Math.min(base.length - 1, Math.floor(roll * base.length)); crit.push(critIndex); }
+  return { mw: rank, mwv: 2, mwBase: base, mwCrit: crit, affixes: mwAffixes(base, rank, crit), critIndex };
+}
+const mwResetCost = it => Math.round(120 * Math.max(1, Math.ceil(tmRank(it) / 5)) * (1 + Math.max(1, Number(it && it.ilvl) || 1) / 20));
+function mwReset(it) { const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice()); return { mw: 0, mwv: 2, mwBase: null, mwCrit: [], affixes: base }; }
+
+// ---------------- temper level
+function tlCost(it, level) { // cost of reaching temper level `level` (defaults to the next one)
+  const n = level == null ? tlLevel(it) + 1 : level, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round(40 * Math.pow(n, 1.4) * (1 + lv / 40)),
+    scrap: Math.ceil(n / 5),
+    shard: n > 50 ? Math.ceil((n - 50) / 10) : 0,
+    ember: n > 80 && n % 10 === 0 ? 1 : 0
+  };
+}
+function tlBlock(it, heroLvl, inv, gold) {
+  if (!tmTempers(it).length) return 'Temper this item first (TEMPER LEVEL raises its temper lines).';
+  const n = tlLevel(it) + 1;
+  if (n > TL_MAX) return 'Temper level is maxed (100).';
+  const t = mwTier(n);
+  if ((heroLvl || 0) < t.lvl) return `Temper levels ${t.from}-${t.to} need hero level ${t.lvl}.`;
+  const c = tlCost(it, n), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
+  if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// raise one temper level (pure): new level and durability (every 25 levels restores one point)
+function tlApply(it) {
+  const n = tlLevel(it) + 1, dur = tmDurability(it);
+  return { tl: n, temperDur: n % 25 === 0 ? Math.min(TM_DURABILITY, dur + 1) : dur };
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQTemperMasterwork = {
+  TM_SLOTS, TM_DURABILITY, MW_RANKS, MW_STEP, MW_CRIT, TL_MAX, TL_STEP, TEMPER_RECIPES, TEMPER_FAMILIES, MW_TIERS,
+  tmIsGear, tmTempers, tmLegacy, tmFreeSlots, tmDurability, tmRecipesFor, tmValue, tmRoll, tmCost, tmBlock, tmStats,
+  tmRank, mwLegacy, mwTier, mwCost, mwBlock, mwAffixes, mwApply, mwResetCost, mwReset,
+  tlLevel, tlFactor, tlCost, tlBlock, tlApply,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof ITEMS === 'undefined' || typeof SUBSTATS === 'undefined') return;
+
+window.temperAffixes = it => tmStats(it);
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) {
+    const s = g0.apply(this, arguments);
+    for (const slot of SLOTS) { const it = c && c.eq && c.eq[slot]; if (!it || !tmTempers(it).length) continue; for (const [k, v] of tmStats(it)) s[k] = (s[k] || 0) + v; }
+    return s;
+  };
+}
+if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + tmTempers(it).length * 6 + tlLevel(it) * 0.5 + tmRank(it) * 0.5; }; }
+
+const statName = k => (SUBSTATS[k] ? SUBSTATS[k].name : k.toUpperCase());
+const statLine = ([k, v]) => `${statName(k)} +${v}${SUBSTATS[k] && SUBSTATS[k].unit === '%' ? '%' : ''}`;
+const recipeLine = id => { const r = TEMPER_RECIPES[id]; return `${r.name}: ${r.stats.map(([k]) => statName(k)).join(' / ')}`; };
+function gearPieces() {
+  const out = [];
+  for (const slot of SLOTS) { const it = G.eq[slot]; if (tmIsGear(it)) out.push({ it, eq: slot }); }
+  for (const it of G.bag || []) if (tmIsGear(it)) out.push({ it, eq: null });
+  return out;
+}
+function payFor(c) {
+  G.gold -= c.gold; G.inv.scrap -= c.scrap || 0;
+  if (c.shard) G.inv.shard -= c.shard;
+  if (c.ember) G.inv.ember -= c.ember;
+  if (c.star) G.inv.star_shard -= c.star;
+}
+const refresh = () => { const D = derive(G); G.hp = Math.min(G.hp, D.hpMax); saveGame(); };
+const roll = () => (typeof R === 'function' ? R() : Math.random());
+
+function temperInto(it, recipeId, slot) {
+  const why = tmBlock(it, recipeId, slot, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+  payFor(tmCost(it, slot != null, recipeId));
+  const line = tmRoll(it, recipeId, roll(), roll()), list = tmTempers(it).slice();
+  if (slot == null) list.push(line); else { list[slot] = line; it.temperDur = tmDurability(it) - 1; }
+  it.temper = list; it.tempers = tmLegacy(it) + list.length;
+  if (it.temperDur == null) it.temperDur = TM_DURABILITY;
+  if (!it.tl) it.tl = 1;
+  refresh(); SFX.temper();
+  toast(slot == null ? 'TEMPERED' : 'REROLLED', statLine([line.s, line.v]), itemIcon(it), 'buff');
+}
+
+function raiseTemperLevel(it) {
+  const why = tlBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+  payFor(tlCost(it));
+  const before = tmDurability(it), r = tlApply(it);
+  it.tl = r.tl; it.temperDur = r.temperDur;
+  refresh(); SFX.temper();
+  toast(`TEMPER LV ${r.tl}`, `TEMPERS +${Math.round(TL_STEP * (r.tl - 1) * 100)}%`, itemIcon(it), 'buff');
+  if (r.temperDur > before) say([`TEMPER LEVEL ${r.tl}!`, 'One point of temper durability restored.']);
+}
+class TemperingScene extends ListScene {
+  constructor() { super(6); }
+  items() { return gearPieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    const it = row.it;
+    if (P('select')) return say(tmRecipesFor(it).map(id => `${recipeLine(id)}${G.lvl < TEMPER_RECIPES[id].lvl ? ` (LV${TEMPER_RECIPES[id].lvl})` : ''}`));
+    if (!P('a')) return;
+    const tempers = tmTempers(it), opts = [], acts = [];
+    if (tmFreeSlots(it)) { opts.push('ADD TEMPER'); acts.push(['add']); }
+    tempers.forEach((t, i) => { opts.push(`REROLL ${i + 1}: ${statName(t.s).slice(0, 10)}`); acts.push(['reroll', i]); });
+    if (tempers.length && tlLevel(it) < TL_MAX) { opts.push(`TEMPER LEVEL ${tlLevel(it) + 1}`); acts.push(['level']); }
+    if (!opts.length) { SFX.error(); return say(tmLegacy(it) ? 'Both slots hold older tempers, which cannot be rerolled.' : 'Nothing to temper.'); }
+    opts.push('CANCEL');
+    choose(opts, k => {
+      const act = acts[k]; if (!act) return;
+      if (act[0] === 'level') return raiseTemperLevel(it);
+      if (act[0] === 'reroll') {
+        const t = tempers[act[1]], c = tmCost(it, true, t.r);
+        return choose([`REROLL (${c.gold}G ${c.scrap}SCRAP${c.shard ? ' 1SH' : ''})`, 'BACK'], j => { if (j === 0) temperInto(it, t.r, act[1]); }, `${recipeLine(t.r)}. Durability ${tmDurability(it)}/${TM_DURABILITY}.`);
+      }
+      const fams = TEMPER_FAMILIES.filter(f => tmRecipesFor(it).some(id => TEMPER_RECIPES[id].fam === f));
+      choose(fams.concat('CANCEL'), j => {
+        if (j < 0 || j >= fams.length) return;
+        const ids = tmRecipesFor(it).filter(id => TEMPER_RECIPES[id].fam === fams[j]);
+        choose(ids.map(id => `${TEMPER_RECIPES[id].name}${G.lvl < TEMPER_RECIPES[id].lvl ? ` (LV${TEMPER_RECIPES[id].lvl})` : ''}`).concat('CANCEL'), q => {
+          if (q < 0 || q >= ids.length) return;
+          const id = ids[q], c = tmCost(it, false, id), rec = TEMPER_RECIPES[id];
+          const ranges = rec.stats.map(([s]) => `${statName(s)} ${tmValue(it, id, s, 0)}-${tmValue(it, id, s, 1)}`).join(', ');
+          choose([`TEMPER (${c.gold}G ${c.scrap}SCRAP${c.shard ? ' 1SH' : ''})`, 'BACK'], z => { if (z === 0) temperInto(it, id, null); }, `${rec.name} rolls one of: ${ranges}.`);
+        }, `${fams[j]} RECIPES`);
+      }, 'CHOOSE A RECIPE FAMILY');
+    }, `TEMPER ${it.name.slice(0, 18)}`);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('TEMPERING', 4, 13, 'gold'); textR(`SCRAP ${G.inv.scrap || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO TEMPER.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, used = TM_SLOTS - tmFreeSlots(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 118);
+      for (let s = 0; s < TM_SLOTS; s++) fill(140 + s * 7, y + 2, 5, 5, s < used ? 'gold' : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    frame(2, 84, 156, 50);
+    text(`LV ${tlLevel(it)}/${TL_MAX}  SLOTS ${TM_SLOTS - tmFreeSlots(it)}/${TM_SLOTS}  DUR ${tmDurability(it)}/${TM_DURABILITY}`, 6, 87, 'gold', 1, 150);
+    const tempers = tmTempers(it), m = (1 + MW_STEP * tmRank(it)) * tlFactor(it);
+    for (let s = 0; s < TM_SLOTS; s++) {
+      const t = tempers[s], y = 97 + s * 9;
+      if (t) text(`${s + 1} ${statLine([t.s, Math.max(1, Math.round(t.v * m))])} ${TEMPER_RECIPES[t.r].name}`, 6, y, 3, 1, 150);
+      else text(s < tempers.length + tmLegacy(it) ? `${s + 1} OLDER TEMPER (IN AFFIXES)` : `${s + 1} EMPTY`, 6, y, 2, 1, 150);
+    }
+    if (tempers.length && tlLevel(it) < TL_MAX) {
+      const c = tlCost(it), t = mwTier(tlLevel(it) + 1);
+      text(G.lvl >= t.lvl ? `NEXT LV ${c.gold}G ${c.scrap}SCRAP${c.shard ? ` ${c.shard}SH` : ''}${c.ember ? ' 1EM' : ''}` : `LV ${t.from}+ NEEDS HERO LV ${t.lvl}`, 6, 118, G.lvl >= t.lvl ? 2 : 'red', 1, 150);
+    } else { const c = tmCost(it); text(`COST ${c.gold}G ${c.scrap}SCRAP, REROLL ${tmCost(it, true).gold}G`, 6, 118, 2, 1, 150); }
+    fill(0, 135, W, 9, 0);
+    text('A:TEMPER', 3, 136, 'gold'); textR('SEL:RECIPES', 157, 136, 2);
+  }
+}
+
+class MasterworkScene extends ListScene {
+  constructor() { super(6); }
+  items() { return gearPieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    const it = row.it;
+    if (P('select') && tmRank(it)) {
+      const cost = mwResetCost(it);
+      return choose([`RESET (${cost}G)`, 'CANCEL'], k => {
+        if (k !== 0) return;
+        if (G.gold < cost) { SFX.error(); return say(`Resetting costs ${cost} G.`); }
+        G.gold -= cost; Object.assign(it, mwReset(it)); refresh(); SFX.reforge();
+        toast('MASTERWORK RESET', it.name, itemIcon(it), 'confirm');
+      }, 'Return this item to rank 0? Materials are not refunded.');
+    }
+    if (!P('a')) return;
+    const why = mwBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+    payFor(mwCost(it));
+    const r = mwApply(it, roll());
+    it.mw = r.mw; it.mwv = r.mwv; it.mwBase = r.mwBase; it.mwCrit = r.mwCrit; it.affixes = r.affixes;
+    refresh();
+    if (r.critIndex != null) { SFX.levelup(); say([`CRITICAL MASTERWORK! RANK ${r.mw}`, `${statName(r.mwBase[r.critIndex][0])} +25%.`, r.mw >= MW_RANKS ? 'FULLY MASTERWORKED.' : `${mwTier(r.mw + 1).name} TIER NEXT.`]); }
+    else { SFX.craft(); toast(`MASTERWORK ${r.mw}/${MW_RANKS}`, it.name, itemIcon(it), 'buff'); }
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('MASTERWORK', 4, 13, 'gold'); textR(`SH ${G.inv.shard || 0} EM ${G.inv.ember || 0} ST ${G.inv.star_shard || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO MASTERWORK.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, rank = tmRank(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 112);
+      textR(`${rank}/${MW_RANKS}`, 152, y, rank >= MW_RANKS ? 'gold' : rank ? 3 : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    const rank = tmRank(it), next = rank < MW_RANKS ? rank + 1 : 0;
+    frame(2, 84, 156, 50);
+    // twelve pips, critical ranks taller
+    // progress to 100, with a tick at every critical rank
+    fill(6, 88, 100, 4, 2); fill(6, 88, rank, 4, 'gold');
+    for (let k = 10; k < MW_RANKS; k += 10) fill(5 + k, 87, 1, 6, 0);
+    text(rank ? mwTier(rank).name.slice(0, 9) : '-', 110, 86, 'gold');
+    const now = (it.affixes || []).slice(0, 2);
+    text(now.length ? now.map(statLine).join('  ') : 'NO AFFIXES', 6, 96, 3, 1, 150);
+    if (next) {
+      const base = it.mwBase || it.affixes || [], after = mwAffixes(base, next, it.mwCrit || []).slice(0, 2);
+      text(`NEXT ${next}: ${after.map(statLine).join('  ')}`, 6, 105, 2, 1, 150);
+      const c = mwCost(it, next), t = mwTier(next), lvlOk = G.lvl >= t.lvl;
+      const parts = [`${c.scrap}SCRAP`, c.shard ? `${c.shard}SH` : '', c.ember ? '1EM' : '', c.star ? '1STAR' : '', `${c.gold}G`].filter(Boolean).join(' ');
+      text(lvlOk ? parts : `${t.name} NEEDS HERO LV ${t.lvl}`, 6, 114, lvlOk ? 3 : 'red', 1, 150);
+      text(next % 10 === 0 ? 'CRITICAL RANK: +25% TO ONE AFFIX' : `RANK ${next}/${MW_RANKS}  ${t.name}`, 6, 123, next % 10 === 0 ? 'gold' : 2, 1, 150);
+    } else text('FULLY MASTERWORKED', 6, 110, 'gold');
+    fill(0, 135, W, 9, 0);
+    text('A:UPGRADE', 3, 136, 'gold'); textR(rank ? 'SEL:RESET' : '', 157, 136, 2);
+  }
+}
+Object.assign(window, { TemperingScene, MasterworkScene });
+
+// main menu: TEMPERING and MASTERWORK after GEAR ENHANCE (or the OCCULTIST)
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('TEMPERING')) {
+      const anchor = ['GEAR ENHANCE', 'GEAR AWAKENING', 'OCCULTIST'].map(n => L.indexOf(n)).find(i => i >= 0);
+      L.splice(anchor >= 0 ? anchor + 1 : L.length, 0, 'TEMPERING', 'MASTERWORK');
+    }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () {
+    const o = P('a') && this.items()[this.i];
+    if (o === 'TEMPERING') { SFX.select(); return push(new TemperingScene()); }
+    if (o === 'MASTERWORK') { SFX.select(); return push(new MasterworkScene()); }
+    return u0.apply(this, arguments);
+  };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, {
+  TEMPERING: 'Up to 2 temper lines from 12 recipes, rerolls, and temper level 1-100 (+3% per level).',
+  MASTERWORK: 'Masterwork 1-100 in ten tiers: +1% affixes per rank, critical +25% every tenth rank.',
+});
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ SPELL SCHOOL MASTERY 1-100 (MAIN MENU > SPELL SCHOOLS)
+// Every character masters each of the 8 spell schools from level 1 to 100 by casting that school's spells.
+//   * RANKS: ten named ranks of ten levels (INITIATE ... ASCENDANT).
+//   * SCHOOL STAT & SUB-SCHOOLS: each school has its own stat (EVOCATION, NECROMANCY ...) and three SUB-SCHOOLS
+//     (STORM: FIRE / FROST / LIGHTNING ...). Every spell belongs to one sub-school, worked out from its data.
+//   * CATEGORIES: every spell has a CATEGORY and SUB-CATEGORY (DAMAGE > AREA, CONTROL > BIND ...), and each category
+//     scales with mastery in its own way:
+//       DAMAGE   +0.5% spell power per level                 HEALING  +0.6% healing per level
+//       CONTROL  +1 save DC per 20 levels, +1 round per 34    WARD     +1 round per 20 levels
+//       CONJURE  +0.5% kill / summon threshold per level      UTILITY  +1 save DC per 25 levels
+//     Damaging spells that force a save also get the CONTROL save DC bonus.
+//   * CLASS AFFINITY: a class's PRIMARY school is where most of its spells are (1.5x mastery XP, +10% potency there),
+//     its SECONDARY school the next (1.25x XP). Non-casting classes have no affinity.
+//   * SUBCLASS SPECIALISATION: each subclass of a casting class specialises in one sub-school of its primary school,
+//     chosen among the sub-schools the class actually has spells in (most spells first; the class's subclasses take
+//     different ones when there are two or more): +15% potency and +1 save DC on those spells.
+//   * XP per cast: 10 + 5 x spell level, x (1 + hero level / 100), x affinity. Level n needs round(20 x n^1.2) XP.
+// Pure rules are exported as GBQSpellSchools for tests; the game wiring runs only inside the game.
+
+const SS_MAX = 100;
+const SS_RANKS = ['INITIATE', 'APPRENTICE', 'ADEPT', 'SCHOLAR', 'MAGUS', 'SAVANT', 'MASTER', 'GRANDMASTER', 'ARCHMAGE', 'ASCENDANT'];
+// per school: its stat and three sub-schools; a sub-school claims spells by damage type, condition, buff or effect
+const SS_SCHOOLS = {
+  aegis: { stat: 'WARDING', subs: [
+    { id: 'bulwark', name: 'BULWARK', buffs: ['ac', 'barrier', 'mirror'] },
+    { id: 'banishment', name: 'BANISHMENT', conds: ['banished', 'silenced'], effs: ['kill'] },
+    { id: 'sanctum', name: 'SANCTUM', dts: ['radiant', 'force'], effs: ['cleanse', 'heal'] }] },
+  calling: { stat: 'CONJURATION', subs: [
+    { id: 'light', name: 'LIGHT', effs: ['heal', 'cleanse'], dts: ['radiant'] },
+    { id: 'summoning', name: 'SUMMONING', effs: ['summon', 'revive'], buffs: ['host'] },
+    { id: 'tempest', name: 'TEMPEST', dts: ['lightning', 'thunder', 'piercing', 'fire', 'cold'] }] },
+  omen: { stat: 'DIVINATION', subs: [
+    { id: 'foresight', name: 'FORESIGHT', buffs: ['bless', 'foresight'] },
+    { id: 'marking', name: 'MARKING', conds: ['marked', 'outlined'] },
+    { id: 'revelation', name: 'REVELATION', dts: ['psychic', 'radiant', 'force'], effs: ['cleanse'] }] },
+  thrall: { stat: 'ENCHANTMENT', subs: [
+    { id: 'charm', name: 'CHARM', conds: ['charmed', 'dominated', 'beast'] },
+    { id: 'slumber', name: 'SLUMBER', effs: ['sleep'], conds: ['asleep', 'paralyzed', 'stunned'] },
+    { id: 'mindlash', name: 'MINDLASH', dts: ['psychic', 'thunder'], conds: ['frightened'] }] },
+  storm: { stat: 'EVOCATION', subs: [
+    { id: 'fire', name: 'FIRE', dts: ['fire', 'radiant'] },
+    { id: 'frost', name: 'FROST', dts: ['cold'] },
+    { id: 'lightning', name: 'LIGHTNING', dts: ['lightning', 'thunder', 'force', 'psychic'] }] },
+  veil: { stat: 'ILLUSION', subs: [
+    { id: 'fear', name: 'FEAR', conds: ['frightened'] },
+    { id: 'shadow', name: 'SHADOW', conds: ['invisible'], buffs: ['trueveil', 'mirror', 'invisible'] },
+    { id: 'phantasm', name: 'PHANTASM', dts: ['psychic', 'necrotic'], conds: ['blinded'] }] },
+  grave: { stat: 'NECROMANCY', subs: [
+    { id: 'death', name: 'DEATH', dts: ['necrotic'], effs: ['kill'] },
+    { id: 'blight', name: 'BLIGHT', conds: ['cursed', 'poisoned', 'blinded'], dts: ['poison', 'acid'] },
+    { id: 'renewal', name: 'RENEWAL', effs: ['heal', 'revive'] }] },
+  flux: { stat: 'TRANSMUTATION', subs: [
+    { id: 'shape', name: 'SHAPE', conds: ['beast'], buffs: ['wildshape'] },
+    { id: 'tempo', name: 'TEMPO', buffs: ['haste'], conds: ['restrained', 'paralyzed', 'stunned'] },
+    { id: 'earth', name: 'EARTH', dts: ['piercing', 'bludgeoning', 'slashing', 'acid', 'poison', 'fire', 'cold'] }] },
+};
+const SS_IDS = Object.keys(SS_SCHOOLS);
+// effect categories and how each one scales with mastery level L
+const SS_CATEGORIES = {
+  DAMAGE: { subs: ['BOLT', 'BLAST', 'BARRAGE', 'AREA'], bonus: L => ({ power: L * 0.5 }) },
+  HEALING: { subs: ['MEND', 'MASS', 'RENEWAL'], bonus: L => ({ heal: L * 0.6 }) },
+  CONTROL: { subs: ['HEX', 'BIND', 'CHARM', 'SLUMBER'], bonus: L => ({ dc: Math.floor(L / 20), dur: Math.floor(L / 34) }) },
+  WARD: { subs: ['SHIELD', 'EMPOWER'], bonus: L => ({ dur: Math.floor(L / 20) }) },
+  CONJURE: { subs: ['SUMMON', 'RAISE', 'DOOM'], bonus: L => ({ doom: L * 0.5 }) },
+  UTILITY: { subs: ['CLEANSE'], bonus: L => ({ dc: Math.floor(L / 25) }) },
+};
+const SS_HEX = ['frightened', 'cursed', 'marked', 'outlined', 'blinded', 'silenced', 'poisoned'];
+const SS_BIND = ['restrained', 'paralyzed', 'stunned', 'banished'];
+const SS_SHIELD = ['ac', 'barrier', 'mirror'];
+
+// category and sub-category of a spell, from its data
+function spellCategory(sp) {
+  const e = sp && sp.eff, many = sp && (sp.t === 'enemies' || sp.t === 'allies');
+  if (e === 'dmg') return { cat: 'DAMAGE', sub: sp.beams || sp.rays ? 'BARRAGE' : many ? 'AREA' : sp.atk ? 'BOLT' : 'BLAST' };
+  if (e === 'heal') return { cat: 'HEALING', sub: sp.regen || sp.cleanse ? 'RENEWAL' : many ? 'MASS' : 'MEND' };
+  if (e === 'sleep') return { cat: 'CONTROL', sub: 'SLUMBER' };
+  if (e === 'cond') return { cat: 'CONTROL', sub: SS_BIND.includes(sp.cond) ? 'BIND' : SS_HEX.includes(sp.cond) ? 'HEX' : 'CHARM' };
+  if (e === 'buff') return { cat: 'WARD', sub: SS_SHIELD.includes(sp.buff) ? 'SHIELD' : 'EMPOWER' };
+  if (e === 'summon') return { cat: 'CONJURE', sub: 'SUMMON' };
+  if (e === 'revive') return { cat: 'CONJURE', sub: 'RAISE' };
+  if (e === 'kill') return { cat: 'CONJURE', sub: 'DOOM' };
+  return { cat: 'UTILITY', sub: 'CLEANSE' };
+}
+// sub-school of a spell inside its school: the first sub-school whose damage type, condition, buff or effect matches
+function spellSubSchool(sp) {
+  const S = sp && SS_SCHOOLS[sp.school]; if (!S) return null;
+  const hit = sub => (sub.dts || []).includes(sp.dt) || (sub.conds || []).includes(sp.cond) || (sub.buffs || []).includes(sp.buff) || (sub.effs || []).includes(sp.eff);
+  const order = sp.eff === 'dmg' ? ['dts', 'conds', 'effs', 'buffs'] : ['conds', 'buffs', 'effs', 'dts'];
+  for (const key of order) { const s = S.subs.find(x => (x[key] || []).includes(key === 'dts' ? sp.dt : key === 'conds' ? sp.cond : key === 'buffs' ? sp.buff : sp.eff)); if (s) return s.id; }
+  return (S.subs.find(hit) || S.subs[0]).id;
+}
+const ssNeed = n => Math.round(20 * Math.pow(Math.max(1, n), 1.2)); // XP from level n to n + 1
+const ssRank = L => SS_RANKS[Math.max(0, Math.min(9, Math.ceil(Math.max(1, L) / 10) - 1))];
+const ssState = (c, school) => { const s = c && c.schools && c.schools[school]; return { lvl: Math.max(1, Math.min(SS_MAX, Math.floor(Number(s && s.lvl) || 1))), xp: Math.max(0, Math.floor(Number(s && s.xp) || 0)) }; };
+// class affinity from the class's spell list: primary = school with most spells, secondary = next (ties by name)
+function classAffinity(clsId, spells) {
+  const n = {};
+  for (const sp of spells || []) if ((sp.cls || []).includes(clsId) && SS_SCHOOLS[sp.school]) n[sp.school] = (n[sp.school] || 0) + 1;
+  const order = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  return { primary: order[0] || null, secondary: order[1] || null, counts: n };
+}
+// subclass specialisation: a sub-school of the class's primary school that the class has spells in (most first)
+function subclassSpecialty(clsId, subIndex, primary, spells) {
+  if (!primary || !SS_SCHOOLS[primary] || subIndex < 0) return null;
+  const n = {};
+  for (const sp of spells || []) if (sp.school === primary && (sp.cls || []).includes(clsId)) { const id = spellSubSchool(sp); n[id] = (n[id] || 0) + 1; }
+  const order = SS_SCHOOLS[primary].subs.map(s => s.id).filter(id => n[id]).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  const pool = order.length ? order : SS_SCHOOLS[primary].subs.map(s => s.id);
+  return pool[subIndex % pool.length];
+}
+const ssXpMult = (school, aff) => school === aff.primary ? 1.5 : school === aff.secondary ? 1.25 : 1;
+const ssCastXp = (sp, heroLvl, mult = 1) => Math.round((10 + 5 * Math.max(0, Number(sp && sp.lvl) || 0)) * (1 + Math.max(1, heroLvl || 1) / 100) * mult);
+// add XP to one school state (pure): returns { lvl, xp, gained } with levels gained
+function ssAddXp(state, amount) {
+  let { lvl, xp } = state, gained = 0;
+  xp += Math.max(0, Math.round(amount));
+  while (lvl < SS_MAX && xp >= ssNeed(lvl)) { xp -= ssNeed(lvl); lvl++; gained++; }
+  if (lvl >= SS_MAX) xp = 0;
+  return { lvl, xp, gained };
+}
+// every bonus a cast gets from mastery, its school affinity and the caster's subclass specialisation
+function ssCastBonus(level, sp, opts = {}) {
+  const { cat, sub } = spellCategory(sp), b = { power: 0, heal: 0, dc: 0, dur: 0, doom: 0, ...SS_CATEGORIES[cat].bonus(level) };
+  if (cat === 'DAMAGE' && sp.save) b.dc += Math.floor(level / 20);
+  let potency = 0;
+  if (opts.primary) potency += 10;
+  if (opts.specialty && opts.specialty === spellSubSchool(sp)) { potency += 15; b.dc += 1; }
+  b.power += potency; b.heal += potency;
+  return { cat, sub, ...b };
+}
+// school stat value and substats shown on the school page (all derived from the level)
+function ssStats(level, school) {
+  const L = Math.max(1, Math.min(SS_MAX, level));
+  return {
+    stat: SS_SCHOOLS[school] ? SS_SCHOOLS[school].stat : school.toUpperCase(), statValue: L * 10,
+    sub: { POWER: L * 0.5, HEALING: L * 0.6, FOCUS: Math.floor(L / 20), PERSISTENCE: Math.floor(L / 20), DOOM: L * 0.5 }
+  };
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQSpellSchools = {
+  SS_MAX, SS_RANKS, SS_SCHOOLS, SS_IDS, SS_CATEGORIES, spellCategory, spellSubSchool, ssNeed, ssRank, ssState, classAffinity, subclassSpecialty,
+  ssXpMult, ssCastXp, ssAddXp, ssCastBonus, ssStats,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof SPELLS === 'undefined' || typeof CLASSES === 'undefined') return;
+
+const affinityOf = c => classAffinity(c && c.cls, SPELLS);
+function specialtyOf(c) {
+  const cls = c && CLASSES[c.cls]; if (!cls || !c.sub) return null;
+  return subclassSpecialty(c.cls, (cls.subs || []).findIndex(s => s.id === c.sub), affinityOf(c).primary, SPELLS);
+}
+const subName = (school, id) => ((SS_SCHOOLS[school] || { subs: [] }).subs.find(s => s.id === id) || { name: '-' }).name;
+// battle hook (src/combat.js castSpell): bonuses for this cast
+window.schoolCastBonus = (c, sp) => {
+  if (!c || !sp || !SS_SCHOOLS[sp.school]) return null;
+  const aff = affinityOf(c);
+  return ssCastBonus(ssState(c, sp.school).lvl, sp, { primary: aff.primary === sp.school, specialty: specialtyOf(c) });
+};
+// battle hook: mastery XP for a cast; announces new levels and ranks
+window.schoolGainXp = (c, sp) => {
+  if (!c || !sp || !SS_SCHOOLS[sp.school] || sp.id && String(sp.id).startsWith('skill_')) return null;
+  const school = sp.school, before = ssState(c, school), aff = affinityOf(c);
+  const r = ssAddXp(before, ssCastXp(sp, c.lvl, ssXpMult(school, aff)));
+  c.schools = c.schools || {}; c.schools[school] = { lvl: r.lvl, xp: r.xp };
+  if (r.gained && c === G && typeof toast === 'function') {
+    const rankUp = ssRank(r.lvl) !== ssRank(before.lvl);
+    toast(`${SCHOOLS[school].name} ${r.lvl}`, rankUp ? `RANK: ${ssRank(r.lvl)}` : `${SS_SCHOOLS[school].stat} MASTERY`, null, 'buff');
+  }
+  return r;
+};
+window.spellCategory = spellCategory;
+window.spellSubSchool = spellSubSchool;
+
+const statText = (k, v) => `${k} ${k === 'FOCUS' || k === 'PERSISTENCE' ? '+' + v : '+' + (Math.round(v * 10) / 10) + '%'}`;
+class SpellSchoolsScene extends ListScene {
+  constructor(c) { super(8); this.c = c || G; this.school = null; this.page = 0; }
+  items() { return this.school ? SPELLS.filter(sp => sp.school === this.school) : SS_IDS; }
+  update() {
+    this.navList();
+    if (this.school && (P('left') || P('right'))) { // move between schools while inside one
+      const k = SS_IDS.indexOf(this.school) + (P('right') ? 1 : SS_IDS.length - 1);
+      this.school = SS_IDS[k % SS_IDS.length]; this.i = 0; this.top = 0; SFX.cursor(); return;
+    }
+    if (P('b')) { SFX.back(); if (this.school) { this.i = SS_IDS.indexOf(this.school); this.top = 0; this.school = null; return; } removeScene(this); return; }
+    if (P('select') && this.school) { this.page = (this.page + 1) % 2; SFX.select(); return; }
+    if (!P('a')) return;
+    if (!this.school) { SFX.select(); this.school = SS_IDS[this.i]; this.i = 0; this.top = 0; this.page = 0; return; }
+    const sp = this.items()[this.i]; if (!sp) return;
+    const { cat, sub } = spellCategory(sp), b = window.schoolCastBonus(this.c, sp);
+    const lines = [`${sp.name}: ${cat} > ${sub}`, `SUB-SCHOOL ${subName(sp.school, spellSubSchool(sp))}${sp.lvl ? `  LEVEL ${sp.lvl}` : '  CANTRIP'}`];
+    const bonus = [b.power ? `POWER +${Math.round(b.power)}%` : '', b.heal && cat === 'HEALING' ? `HEAL +${Math.round(b.heal)}%` : '', b.dc ? `DC +${b.dc}` : '', b.dur ? `+${b.dur} ROUNDS` : '', b.doom && cat === 'CONJURE' ? `THRESHOLD +${Math.round(b.doom)}%` : ''].filter(x => x && !(x.startsWith('POWER') && cat !== 'DAMAGE'));
+    lines.push(bonus.length ? 'MASTERY: ' + bonus.join(', ') : 'MASTERY: NO BONUS YET');
+    say(lines);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const c = this.c, aff = affinityOf(c), spec = specialtyOf(c);
+    if (!this.school) {
+      text('SPELL SCHOOLS', 4, 13, 'gold'); textR(c.name || '', 156, 13, 2, 1, 70);
+      SS_IDS.forEach((id, k) => {
+        const y = 23 + k * 11, st = ssState(c, id), sel = k === this.i;
+        if (sel) fill(2, y - 2, 154, 10, 1);
+        text(SCHOOLS[id].name, 6, y, id === aff.primary ? 'gold' : 3);
+        text(id === aff.primary ? 'P' : id === aff.secondary ? 'S' : '', 58, y, 'gold');
+        text(`${st.lvl}`, 70, y, 3); text(ssRank(st.lvl).slice(0, 11), 88, y, 2, 1, 66);
+        fill(70, y + 7, 84, 1, 2); fill(70, y + 7, Math.round(84 * st.lvl / SS_MAX), 1, 'gold');
+      });
+      fill(0, 111, W, 33, 0);
+      text(aff.primary ? `PRIMARY ${SCHOOLS[aff.primary].name}  2ND ${aff.secondary ? SCHOOLS[aff.secondary].name : '-'}` : 'NO SPELL AFFINITY', 4, 114, 2, 1, 152);
+      text(spec ? `SPECIALTY ${subName(aff.primary, spec)}` : 'NO SUBCLASS SPECIALTY', 4, 123, 2, 1, 152);
+      text('A:OPEN', 3, 136, 'gold'); textR('B:BACK', 157, 136, 2);
+      return;
+    }
+    const id = this.school, st = ssState(c, id), S = SS_SCHOOLS[id], stats = ssStats(st.lvl, id);
+    text(SCHOOLS[id].name, 4, 13, 'gold'); textR(`${st.lvl}/${SS_MAX} ${ssRank(st.lvl)}`, 156, 13, 3, 1, 96);
+    fill(4, 21, 152, 2, 2); fill(4, 21, st.lvl >= SS_MAX ? 152 : Math.round(152 * st.xp / ssNeed(st.lvl)), 2, 'gold');
+    if (this.page === 1) {
+      text(`${stats.stat} ${stats.statValue}`, 6, 27, 'gold');
+      Object.entries(stats.sub).forEach(([k, v], i) => text(statText(k, v), 6, 37 + i * 9, 3));
+      text('SUB-SCHOOLS', 6, 85, 'gold');
+      S.subs.forEach((s, i) => { const n = SPELLS.filter(sp => sp.school === id && spellSubSchool(sp) === s.id).length; text(`${s.name} ${n}${spec === s.id ? ' *' : ''}`, 6 + (i % 2) * 76, 94 + Math.floor(i / 2) * 9, spec === s.id ? 'gold' : 2); });
+      text(id === aff.primary ? 'PRIMARY: 1.5X XP, +10%' : id === aff.secondary ? 'SECONDARY: 1.25X XP' : 'NO CLASS AFFINITY', 6, 116, 2, 1, 150);
+    } else {
+      const L = this.items();
+      if (!L.length) textC('NO SPELLS IN THIS SCHOOL.', 80, 60, 2);
+      for (let r = 0; r < this.rows; r++) {
+        const k = this.top + r, sp = L[k]; if (!sp) break;
+        const y = 27 + r * 11, sel = k === this.i, { cat, sub } = spellCategory(sp);
+        if (sel) fill(2, y - 2, 152, 11, 1);
+        text(sp.name, 6, y, (sp.cls || []).includes(c.cls) ? 3 : 2, 1, 88);
+        text(sub, 96, y, spellSubSchool(sp) === spec ? 'gold' : 2, 1, 58);
+      }
+      this.scrollbar(155, 27, 86);
+    }
+    fill(0, 135, W, 9, 0);
+    text(this.page === 1 ? 'SEL:SPELLS' : 'A:INFO SEL:STATS', 3, 136, 'gold'); textR('<>:SCHOOL', 157, 136, 2);
+  }
+}
+window.SpellSchoolsScene = SpellSchoolsScene;
+
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('SPELL SCHOOLS')) { const at = ['SPELLBOOK', 'SPELLS', 'SKILLS'].map(n => L.indexOf(n)).find(i => i >= 0); L.splice(at >= 0 ? at + 1 : Math.min(3, L.length), 0, 'SPELL SCHOOLS'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'SPELL SCHOOLS') { SFX.select(); return push(new SpellSchoolsScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'SPELL SCHOOLS': 'Master the 8 schools from 1 to 100: ranks, sub-schools, spell categories and class affinity.' });
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ CLASS GEAR: 23 UNIQUE AND SET ITEMS FOR EVERY CLASS (MAIN MENU > CLASS GEAR)
+// Every one of the 27 classes gets 23 named items across all 9 rarities, built from the class's theme, role,
+// weapons and armour:
+//   POOR 1 · COMMON 2 · UNCOMMON 3 · RARE 3 · VERY RARE 3 · LEGENDARY 4 · MYTHIC 3 · ANCESTRAL 3 · DIVINE 1
+//   * Weapons use the class's own starting weapon, body armour its own armour, the rest are jewellery and
+//     wondrous pieces (heavy-armour classes get helms, gauntlets and sabatons; others circlets, gloves, boots).
+//   * SUBCLASS ITEMS: one very rare and one legendary item for each of the class's two subclasses.
+//   * CLASS SET: the 3 mythic and 3 ancestral items form the class set, with 2-, 3- and 6-piece bonuses.
+//   * DIVINE: one godforged weapon per class.
+//   * CLASS BONUS: worn by its own class, every class item adds an extra line; subclass items add another line
+//     when worn by that subclass.
+//   * DROPS: any foe can drop class gear (bosses most often, elites and champions sometimes), usually for your own
+//     class; the rarity follows the normal rarity roll and its level gates. CLASS GEAR shows the catalogue for
+//     every class and which pieces you have found.
+// The catalogue is built by a pure function and exported as GBQClassItems for tests.
+
+const CI_PER_CLASS = 23;
+// rarity of each of the 23 items, in order
+const CI_RARITY = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8];
+// class themes: a motif word and an element for damage classes
+const CI_THEMES = {
+  warden: ['IRONVOW', null], berserker: ['BLOODHOWL', 'fire'], vanguard: ['OATHBRAND', 'radiant'], strider: ['WINDTRACK', 'lightning'],
+  shade: ['NIGHTSTEP', 'necrotic'], ascetic: ['STILLPALM', 'lightning'], arcanist: ['STARWEAVE', 'lightning'], wildblood: ['WYRMSPARK', 'fire'],
+  pactbound: ['HEXBOUND', 'necrotic'], cantor: ['SILVERSONG', 'radiant'], chaplain: ['DAWNPRAYER', 'radiant'], verdant: ['THORNGROVE', 'cold'],
+  necromancer: ['GRAVEBLOOM', 'necrotic'], summoner: ['SPIRITCALL', 'radiant'], sunwarden: ['SUNCREST', 'radiant'], runeblade: ['RUNEFROST', 'cold'],
+  ronin: ['DRIFTSTEEL', null], shinobi: ['SMOKEVEIL', 'necrotic'], bladedancer: ['SILKEDGE', null], wyrmlancer: ['SKYFANG', 'lightning'],
+  corsair: ['SALTFIRE', 'fire'], beastcaller: ['WILDHEART', null], puppeteer: ['STRINGWORK', null], dreadknight: ['DREADMARCH', 'necrotic'],
+  voidhunter: ['VOIDMARK', 'necrotic'], scalesage: ['DRAKESCALE', 'fire'], stormcaller: ['TIDESTORM', 'lightning'],
+};
+const CI_ROLE_STATS = {
+  tank: ['hp', 'acb', 'block', 'resist', 'thorns'],
+  healer: ['heal', 'hp', 'resist', 'leech', 'haste'],
+  dps: ['dmg', 'crit', 'critdmg', 'haste', 'hit'],
+};
+// base value per stat for a rarity-1 item; flat stats (armour, accuracy) grow slowly instead
+const CI_BASE = { hp: 22, block: 2, resist: 2, thorns: 4, dmg: 4, crit: 1.5, critdmg: 8, haste: 2, heal: 3, leech: 1, fire: 4, cold: 4, lightning: 4, necrotic: 4, radiant: 4 };
+const CI_MULT = [0.5, 0.8, 1.2, 1.7, 2.4, 3.3, 4.4, 5.6, 7.2];
+const CI_AFFIXES = [1, 1, 2, 2, 3, 3, 4, 4, 5];
+const CI_ADJ = ['WORN', 'PLAIN', 'KEEN', 'GILDED', 'RUNED'];
+const CI_SET_BONUS = (stats, m) => ({ two: [[stats[0], m(stats[0], 4)]], three: [[stats[1], m(stats[1], 4)], [stats[2], m(stats[2], 3)]], six: [[stats[0], m(stats[0], 8)], [stats[3], m(stats[3], 6)]] });
+
+function statValue(stat, rarity, weight = 1) {
+  if (stat === 'acb' || stat === 'hit') return Math.max(1, Math.round((rarity + 1) / 3 * weight));
+  return Math.max(1, Math.round((CI_BASE[stat] || 2) * CI_MULT[rarity] * weight));
+}
+const statsFor = (cls, theme) => {
+  const base = CI_ROLE_STATS[cls.role] || CI_ROLE_STATS.dps;
+  if (cls.role === 'dps' && theme[1] && cls.caster) return ['dmg', theme[1], 'crit', 'critdmg', 'haste'];
+  if (cls.role === 'dps' && theme[1]) return ['dmg', 'crit', theme[1], 'critdmg', 'haste'];
+  return base;
+};
+// heavy or light jewellery and armour pieces by the class's armour training
+const piecesFor = cls => (cls.armor || []).includes('heavy')
+  ? { head: 'helm', hands: 'gauntlets', feet: 'sabatons', legs: 'greaves', waist: 'girdle', back: 'mantle' }
+  : { head: (cls.armor || []).length ? 'circlet' : 'mask', hands: 'gloves', feet: 'boots', legs: 'leggings', waist: 'belt', back: 'cloak' };
+
+// the 23 items of one class (pure). names: (kind, base) -> display noun; returns { items, set }
+function buildClassItems(clsId, cls, names) {
+  const theme = CI_THEMES[clsId] || [String(clsId).toUpperCase(), null], M = theme[0];
+  const stats = statsFor(cls, theme), P = piecesFor(cls), gear = cls.gear || [];
+  const weapon = gear[0], armor = gear.find((g, i) => i > 0 && names('armor', g)) || null;
+  const body = armor ? ['armor', armor] : ['wondrous', 'mantle'];
+  const subs = (cls.subs || []).slice(0, 2);
+  // [kind, base, owner] for each item in CI_RARITY order; owner: 'class', 'sub0', 'sub1', 'set'
+  const plan = [
+    ['weapon', weapon], body, ['wondrous', 'ring'],
+    ['weapon', weapon], ['wondrous', P.hands], ['wondrous', P.feet],
+    ['wondrous', P.head], ['wondrous', 'amulet'], ['wondrous', P.waist],
+    ['weapon', weapon], ['wondrous', P.back, 'sub0'], ['wondrous', 'charm', 'sub1'],
+    ['weapon', weapon], ['wondrous', 'pendant'], ['wondrous', P.hands, 'sub0'], ['wondrous', 'band', 'sub1'],
+    ['wondrous', P.head, 'set'], ['wondrous', P.hands, 'set'], ['wondrous', P.feet, 'set'],
+    [...body, 'set'], ['wondrous', P.legs, 'set'], ['wondrous', 'ring', 'set'],
+    ['weapon', weapon],
+  ];
+  const setId = 'cls_' + clsId, setName = `${M} REGALIA`;
+  const items = plan.map(([kind, base, owner], i) => {
+    const r = CI_RARITY[i], noun = names(kind, base) || String(base).toUpperCase();
+    const sub = owner === 'sub0' ? subs[0] : owner === 'sub1' ? subs[1] : null;
+    const name = r === 8 ? `GODFORGED ${M}`
+      : owner === 'set' ? `${M} ${noun}`
+      : sub ? (r >= 5 ? `${sub.name}'S ${noun}` : `${sub.name} ${noun}`)
+      : r >= 5 ? `${M} ${r === 5 && kind === 'weapon' ? 'LEGEND' : noun}`
+      : `${CI_ADJ[r] || 'FINE'} ${M} ${noun}`;
+    const n = CI_AFFIXES[r], picks = [];
+    for (let k = 0; k < n; k++) picks.push(stats[(k + i) % stats.length]);
+    const affixes = [...new Set(picks)].map(s => [s, statValue(s, r)]);
+    const lead = stats[i % stats.length];
+    const item = {
+      id: `ci_${clsId}_${String(i + 1).padStart(2, '0')}`, name: name.slice(0, 26), kind, base, rarity: r, affixes,
+      forCls: clsId, clsBonus: [[lead, statValue(lead, r, 0.5)]],
+      lore: r === 8 ? `The ${cls.name.toLowerCase()} weapon the gods forged first.` : owner === 'set' ? `Part of the ${setName.toLowerCase()}.` : sub ? `Made for the ${sub.name.toLowerCase()} way.` : `${cls.name} gear, marked with the ${M.toLowerCase()} sign.`,
+      src: { cat: 'class', cls: clsId }
+    };
+    if (sub) { const s2 = stats[(i + 2) % stats.length]; item.forSub = sub.id; item.subBonus = [[s2, statValue(s2, r, 0.75)]]; }
+    if (owner === 'set') item.setId = setId;
+    return item;
+  });
+  const m = (s, w) => statValue(s, 6, w / 4);
+  const set = { id: setId, name: setName, pieces: items.filter(it => it.setId).map(it => it.id), ...CI_SET_BONUS(stats, m) };
+  return { items, set };
+}
+function buildCatalogue(classes, names) {
+  const items = [], sets = {}, seen = new Set();
+  for (const [id, cls] of Object.entries(classes || {})) {
+    const r = buildClassItems(id, cls, names), M = (CI_THEMES[id] || [String(id).toUpperCase()])[0];
+    // subclass names are shared by some classes (two VENGEANCE subclasses): give a clashing item the class motif
+    for (const it of r.items) { if (seen.has(it.name)) it.name = `${M} ${it.name}`.slice(0, 26); seen.add(it.name); }
+    items.push(...r.items); sets[r.set.id] = r.set;
+  }
+  return { items, sets };
+}
+// extra stat lines an equipped class item gives this character (class bonus, subclass bonus)
+function classItemBonus(c, it) {
+  const out = [];
+  if (!it || !it.forCls || !c || c.cls !== it.forCls) return out;
+  out.push(...(it.clsBonus || []));
+  if (it.forSub && c.sub === it.forSub) out.push(...(it.subBonus || []));
+  return out;
+}
+// drop chance by foe type; most drops are for the hero's own class
+const classDropChance = (f, isBoss) => (isBoss ? 0.12 : f && (f.elite || f.champion) ? 0.03 : 0.004);
+// the item of a class closest to (at or below) a rarity
+function pickClassItem(items, clsId, rarity, roll) {
+  const own = items.filter(it => it.forCls === clsId);
+  for (let r = rarity; r >= 0; r--) { const at = own.filter(it => it.rarity === r); if (at.length) return at[Math.min(at.length - 1, Math.floor(roll * at.length))]; }
+  return null;
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQClassItems = {
+  CI_PER_CLASS, CI_RARITY, CI_THEMES, buildClassItems, buildCatalogue, classItemBonus, classDropChance, pickClassItem, statValue,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof NAMED_ITEMS === 'undefined' || typeof CLASSES === 'undefined' || typeof LEGENDARY_SET_DEFS === 'undefined') return;
+
+const nounOf = (kind, base) => {
+  const src = kind === 'weapon' ? WEAPONS[base] : kind === 'armor' ? ARMORS[base] : WONDROUS.find(w => w.id === base);
+  return src ? String(src.name).split(' ').slice(-1)[0] : null;
+};
+const CAT = buildCatalogue(CLASSES, nounOf);
+for (const it of CAT.items) { NAMED_ITEMS.push(it); NAMED_BY_ID[it.id] = it; }
+Object.assign(LEGENDARY_SET_DEFS, CAT.sets);
+window.CLASS_ITEMS = CAT.items;
+
+// named items keep their class data, scaled with item level like their affixes
+if (typeof makeNamed === 'function') {
+  const m0 = makeNamed;
+  makeNamed = function (id, lvl) {
+    const it = m0.apply(this, arguments), n = NAMED_BY_ID[id];
+    if (it && n && n.forCls) {
+      const scale = 1 + Math.max(0, it.ilvl - 20) / 60, flat = ['acb', 'hit'];
+      const sc = list => (list || []).map(([k, v]) => [k, flat.includes(k) ? v : SUBSTATS[k] ? Math.min(SUBSTATS[k].max, Math.round(v * scale)) : v]).filter(([k]) => SUBSTATS[k]); // flat armour/accuracy do not grow with item level
+      it.rarity = n.rarity; // wondrous items are normally forced to uncommon+; class items keep their designed rarity
+      it.forCls = n.forCls; it.clsBonus = sc(n.clsBonus);
+      if (n.forSub) { it.forSub = n.forSub; it.subBonus = sc(n.subBonus); }
+    }
+    return it;
+  };
+}
+// stats: class and subclass bonuses of equipped class items
+window.classItemAffixes = c => { const out = []; for (const slot of SLOTS) out.push(...classItemBonus(c, c && c.eq && c.eq[slot])); return out; };
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) { const s = g0.apply(this, arguments); for (const [k, v] of window.classItemAffixes(c)) s[k] = (s[k] || 0) + v; return s; };
+}
+// drops: any foe can drop class gear
+if (typeof rollDrops === 'function') {
+  const d0 = rollDrops;
+  rollDrops = function (f, ctx = {}) {
+    const out = d0.apply(this, arguments), c = ctx.hero || G, B = f && f.bossId && typeof BOSS_BY_ID !== 'undefined' && BOSS_BY_ID[f.bossId];
+    if (c && R() < classDropChance(f, !!B) * (ctx.loot || 1)) {
+      const ids = Object.keys(CLASSES), cls = R() < 0.85 && CLASSES[c.cls] ? c.cls : ids[Math.floor(R() * ids.length)];
+      const D = derive(c), r = rollRarity(f.lvl || 1, D.mf, !!B, ctx.loot || 1);
+      const pickIt = pickClassItem(CAT.items, cls, r, R());
+      if (pickIt) { out.items.push(makeNamed(pickIt.id, f.lvl || 1)); (c.classGear ||= {})[pickIt.id] = 1; }
+    }
+    return out;
+  };
+}
+// item text: who it is for
+if (typeof itemDesc === 'function') {
+  const d0 = itemDesc;
+  itemDesc = function (it) {
+    const s = d0.apply(this, arguments); if (!it || !it.forCls || !CLASSES[it.forCls]) return s;
+    const cls = CLASSES[it.forCls], sub = it.forSub && (cls.subs || []).find(x => x.id === it.forSub);
+    const line = l => (l || []).map(([k, v]) => `+${v} ${(SUBSTATS[k] || { name: k }).name}`).join(', ');
+    return `${cls.name} GEAR: ${line(it.clsBonus)} for ${cls.name}S.${sub ? ` ${sub.name}: ${line(it.subBonus)}.` : ''} ${s}`;
+  };
+}
+
+const RN = r => (RARITY[r] ? RARITY[r].name : String(r));
+class ClassGearScene extends ListScene {
+  constructor(clsId) { super(8); const ids = Object.keys(CLASSES); this.ci = Math.max(0, ids.indexOf(clsId || (G && G.cls))); }
+  cls() { return Object.keys(CLASSES)[this.ci]; }
+  items() { return CAT.items.filter(it => it.forCls === this.cls()); }
+  update() {
+    this.navList();
+    if (P('left') || P('right')) { const n = Object.keys(CLASSES).length; this.ci = (this.ci + (P('right') ? 1 : n - 1)) % n; this.i = 0; this.top = 0; SFX.cursor(); return; }
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (!P('a')) return;
+    const it = this.items()[this.i]; if (!it) return;
+    const cls = CLASSES[it.forCls], sub = it.forSub && (cls.subs || []).find(x => x.id === it.forSub), set = it.setId && LEGENDARY_SET_DEFS[it.setId];
+    const line = l => (l || []).map(([k, v]) => `${(SUBSTATS[k] || { name: k }).name} +${v}`).join(', ');
+    SFX.select();
+    say([`${it.name}`, `${RN(it.rarity)} ${it.kind === 'weapon' ? 'WEAPON' : it.kind === 'armor' ? 'ARMOUR' : 'GEAR'}${sub ? ` · ${sub.name}` : ''}`, line(it.affixes),
+      `AS ${cls.name}: ${line(it.clsBonus)}`, sub ? `AS ${sub.name}: ${line(it.subBonus)}` : '', set ? `SET ${set.name}: 2 ${line(set.two)}; 3 ${line(set.three)}; 6 ${line(set.six)}` : '', it.lore].filter(Boolean));
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const id = this.cls(), L = this.items(), found = (G && G.classGear) || {}, have = L.filter(it => found[it.id]).length;
+    text(CLASSES[id].name, 4, 13, id === (G && G.cls) ? 'gold' : 3); textR(`FOUND ${have}/${L.length}`, 156, 13, 2);
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, it = L[k]; if (!it) break;
+      const y = 23 + r * 12, sel = k === this.i;
+      if (sel) fill(2, y - 2, 152, 11, 1);
+      fill(5, y + 1, 5, 5, rarityCol(it.rarity));
+      text(found[it.id] ? it.name : '?????', 13, y, found[it.id] ? (it.setId || it.forSub ? 'gold' : 3) : 2, 1, 112);
+      textR(RN(it.rarity).slice(0, 4), 152, y, 2);
+    }
+    this.scrollbar(155, 23, 94);
+    fill(0, 120, W, 24, 0);
+    const it = L[this.i];
+    if (it) text(`${RN(it.rarity)}${it.forSub ? ' · ' + ((CLASSES[id].subs || []).find(s => s.id === it.forSub) || {}).name : it.setId ? ' · CLASS SET' : ''}`, 4, 123, 2, 1, 152);
+    text('A:DETAILS', 3, 136, 'gold'); textR('<>:CLASS', 157, 136, 2);
+  }
+}
+window.ClassGearScene = ClassGearScene;
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('CLASS GEAR')) { const at = ['MASTERWORK', 'GEAR ENHANCE', 'GEAR AWAKENING', 'ARMOURY'].map(n => L.indexOf(n)).find(i => i >= 0); L.splice(at >= 0 ? at + 1 : L.length, 0, 'CLASS GEAR'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'CLASS GEAR') { SFX.select(); return push(new ClassGearScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'CLASS GEAR': '23 unique and set items for every class, poor to divine, with class and subclass bonuses.' });
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ COMBAT EFFECTS: ACTION-RPG AILMENTS AND STATES (both combat modes)
+// One effect layer for every hit in battle: weapon attacks, skills, abilities and spells, by heroes, companions
+// and monsters alike, in turn-based and real-time combat. In the spirit of modern action RPGs:
+//   * TAGS: every hit is tagged by delivery (ATTACK, SPELL), damage family (PHYSICAL, FIRE, COLD, LIGHTNING,
+//     POISON, SHADOW, HOLY, PSYCHIC, FORCE) and CRITICAL; tags decide which ailment it can apply and how likely.
+//   * AILMENTS by damage family, stacking up to their cap and lasting 3 rounds:
+//       PHYSICAL  BLEEDING   (15%, 50% on crits)   damage over time, 5 stacks
+//       FIRE      BURNING    (25%)                  damage over time, 5 stacks
+//       POISON    ENVENOMED  (30%)                  damage over time, 5 stacks
+//       COLD      CHILLED    (always)               slower and easier to hit; 3 stacks FREEZE the foe for a round
+//       LIGHTNING SHOCKED    (25%)                  takes 10% more damage per stack, 5 stacks
+//       SHADOW    DOOMED     (20%)                  worse attacks and saves
+//       HOLY      VULNERABLE (12%)                  takes 25% more damage
+//       PSYCHIC   WEAKENED   (20%)                  deals 25% less damage
+//       FORCE     SUNDERED   (20%)                  lower armour, 3 stacks
+//     Spells apply ailments at full chance, weapon attacks at 80%. Bosses take half the chance and cannot be frozen
+//     or stunned (a freeze makes them VULNERABLE instead).
+//   * OVERPOWER: every 8th direct hit a unit lands is OVERPOWERED: +50% damage, and it stuns a non-boss for a round.
+//   * MOMENTUM: critical hits give the attacker a MOMENTUM stack (+2% crit chance and +2% damage, up to 10, 3 rounds).
+//   * CONTROL spells that land a condition also make the target VULNERABLE for 2 rounds.
+// Damage over time, reflected damage and aura ticks never trigger these effects. Pure rules are exported as
+// GBQCombatEffects for tests; the game wiring wraps Battle.applyDamage and Battle.spellCond.
+
+const CE_ROUNDS = 3, CE_OVERPOWER_EVERY = 8, CE_OVERPOWER_MULT = 1.5, CE_FREEZE_AT = 3, CE_ATTACK_FACTOR = 0.8;
+const CE_FAMILY = {
+  slashing: 'PHYSICAL', piercing: 'PHYSICAL', bludgeoning: 'PHYSICAL', fire: 'FIRE', cold: 'COLD', lightning: 'LIGHTNING', thunder: 'LIGHTNING',
+  poison: 'POISON', acid: 'POISON', necrotic: 'SHADOW', radiant: 'HOLY', psychic: 'PSYCHIC', force: 'FORCE',
+};
+// family -> [effect id, base chance, crit chance]
+const CE_AILMENTS = {
+  PHYSICAL: ['bleeding', 0.15, 0.5], FIRE: ['burning', 0.25, 0.25], POISON: ['venom', 0.3, 0.3], COLD: ['chilled', 1, 1],
+  LIGHTNING: ['shocked', 0.25, 0.25], SHADOW: ['doomed', 0.2, 0.2], HOLY: ['vulnerable', 0.12, 0.12], PSYCHIC: ['weakened', 0.2, 0.2], FORCE: ['sundered', 0.2, 0.2],
+};
+const CE_NAMES = { bleeding: 'BLEED', burning: 'BURN', venom: 'POISON', chilled: 'CHILL', shocked: 'SHOCK', doomed: 'DOOM', vulnerable: 'VULNERABLE', weakened: 'WEAKEN', sundered: 'SUNDER' };
+
+const damageFamily = type => CE_FAMILY[type] || 'PHYSICAL';
+// tags of one hit, from its damage type and options ({ magic, crit, attack })
+function hitTags(type, opt = {}) {
+  const tags = [opt.magic && !opt.attack ? 'SPELL' : 'ATTACK', damageFamily(type)];
+  if (opt.crit) tags.push('CRITICAL');
+  return tags;
+}
+// chance (0-1) that a hit applies its family's ailment
+function ailmentChance(type, opt = {}, boss = false) {
+  const [, base, crit] = CE_AILMENTS[damageFamily(type)];
+  let p = opt.crit ? crit : base;
+  if (!(opt.magic && !opt.attack)) p *= CE_ATTACK_FACTOR;
+  if (boss) p *= 0.5;
+  return Math.min(1, p);
+}
+// what a hit does (pure): roll in [0, 1) decides the ailment; returns the effects to apply
+// state: { stacks: current stacks of that ailment on the target, hits: the attacker's direct-hit count so far }
+function resolveHit(type, opt, boss, state, roll) {
+  const out = { tags: hitTags(type, opt), ailment: null, freeze: false, vulnerable: false, overpower: false, stun: false, momentum: !!opt.crit };
+  const hits = (state.hits || 0) + 1;
+  out.overpower = hits % CE_OVERPOWER_EVERY === 0;
+  if (out.overpower && !boss) out.stun = true;
+  if (roll < ailmentChance(type, opt, boss)) {
+    const [id] = CE_AILMENTS[damageFamily(type)];
+    out.ailment = id;
+    if (id === 'chilled' && (state.stacks || 0) + 1 >= CE_FREEZE_AT) { out.ailment = null; if (boss) out.vulnerable = true; else out.freeze = true; }
+  }
+  return out;
+}
+const overpowerDamage = amt => Math.round(amt * CE_OVERPOWER_MULT);
+
+if (typeof globalThis !== 'undefined') globalThis.GBQCombatEffects = {
+  CE_ROUNDS, CE_OVERPOWER_EVERY, CE_OVERPOWER_MULT, CE_FREEZE_AT, CE_ATTACK_FACTOR, CE_FAMILY, CE_AILMENTS,
+  damageFamily, hitTags, ailmentChance, resolveHit, overpowerDamage,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof BUFFS === 'undefined' || typeof Battle === 'undefined') return;
+
+// new and stacking effects
+Object.assign(BUFFS, {
+  chilled: { name: 'CHILLED', mods: { haste: -10, dodge: -5 }, stack: CE_FREEZE_AT - 1, desc: 'Slowed by cold: -10% haste, -5% dodge per stack. A third stack freezes.' },
+  momentum: { name: 'MOMENTUM', good: true, mods: { crit: 2, dmg: 2 }, stack: 10, desc: 'Each critical hit: +2% crit chance and +2% damage, up to 10 stacks.' },
+});
+if (BUFFS.shocked && !BUFFS.shocked.stack) BUFFS.shocked.stack = 5;
+
+const isBoss = u => !!(u && (u.boss || u.bossId));
+const unitAlive = u => (typeof alive === 'function' ? alive(u) : true);
+const P0 = Battle.prototype;
+const apply0 = P0.applyDamage;
+P0.applyDamage = function (src, tgt, amt, type, opt = {}) {
+  if (!src || !tgt || amt <= 0 || opt.tick || opt.reflect || opt.aura || opt.ceSkip) return apply0.call(this, src, tgt, amt, type, opt);
+  const boss = isBoss(tgt), current = (tgt.effects || []).find(e => e.id === 'chilled');
+  const r = resolveHit(type, opt, boss, { stacks: current ? current.stacks || 1 : 0, hits: src.ceHits || 0 }, R());
+  src.ceHits = (src.ceHits || 0) + 1;
+  const dealt = apply0.call(this, src, tgt, r.overpower ? overpowerDamage(amt) : amt, type, opt);
+  const notes = [];
+  if (r.overpower && dealt > 0) notes.push('OVERPOWER');
+  if (dealt > 0 && unitAlive(tgt)) {
+    if (r.ailment) { addEffect(tgt, { id: r.ailment, rounds: CE_ROUNDS, src: src.id, lvl: (src.ch ? src.ch.lvl : src.lvl) || 1 }); notes.push(CE_NAMES[r.ailment] || r.ailment.toUpperCase()); }
+    if (r.freeze) { removeEffect(tgt, 'chilled'); addEffect(tgt, { id: 'stunned', rounds: 1, src: src.id }); notes.push('FROZEN'); }
+    if (r.vulnerable) { removeEffect(tgt, 'chilled'); addEffect(tgt, { id: 'vulnerable', rounds: 2, src: src.id }); notes.push('VULNERABLE'); }
+    if (r.stun && !r.freeze) addEffect(tgt, { id: 'stunned', rounds: 1, src: src.id });
+  }
+  if (r.momentum && dealt > 0 && unitAlive(src)) addEffect(src, { id: 'momentum', rounds: CE_ROUNDS });
+  // one floating word per hit, the biggest event first
+  const shown = ['FROZEN', 'OVERPOWER', 'VULNERABLE'].find(n => notes.includes(n)) || notes[notes.length - 1];
+  if (shown && typeof this.note === 'function') { try { this.note(tgt, shown); } catch (_) {} }
+  return dealt;
+};
+const cond0 = P0.spellCond;
+if (cond0) P0.spellCond = function (u, sp, t, dc, fromDmg) {
+  const before = (t.effects || []).some(e => sp && e.id === sp.cond);
+  const out = cond0.apply(this, arguments);
+  if (sp && sp.cond && !before && (t.effects || []).some(e => e.id === sp.cond) && unitAlive(t)) addEffect(t, { id: 'vulnerable', rounds: 2, src: u && u.id });
+  return out;
+};
+
+// battle panel pip: the unit's most-stacked ailment or momentum, as a colour and a stack count
+const CE_COLOURS = { bleeding: '#b02020', burning: '#e06010', venom: '#40a030', chilled: '#60b0f0', shocked: '#e0d040', doomed: '#7a4a9a', vulnerable: '#d070a0', weakened: '#909090', sundered: '#a08060', momentum: '#f0c040' };
+window.ailmentPip = u => {
+  const list = ((u && u.effects) || []).filter(e => CE_COLOURS[e.id]);
+  if (!list.length) return null;
+  const e = list.slice().sort((a, b) => (b.stacks || 1) - (a.stacks || 1))[0];
+  return { id: e.id, colour: CE_COLOURS[e.id], n: Math.min(9, e.stacks || 1) };
+};
+
+// codex page (Character Details > COMBAT EFFECTS)
+const CODEX = [
+  ['TAGS', 'Every hit is an ATTACK or a SPELL, has a damage family (PHYSICAL, FIRE, COLD, LIGHTNING, POISON, SHADOW, HOLY, PSYCHIC, FORCE) and may be CRITICAL.'],
+  ...Object.entries(CE_AILMENTS).map(([fam, [id, base, crit]]) => [`${fam}: ${(BUFFS[id] || { name: id }).name}`,
+    `${Math.round(base * 100)}% chance per spell hit${crit !== base ? ` (${Math.round(crit * 100)}% on crits)` : ''}, 80% of that for weapon hits, half on bosses. ${(BUFFS[id] && BUFFS[id].desc) || ''}`.trim()]),
+  ['FREEZE', `${CE_FREEZE_AT} cold hits freeze a foe for a round. Bosses become VULNERABLE instead.`],
+  ['OVERPOWER', `Every ${CE_OVERPOWER_EVERY}th direct hit deals +${Math.round((CE_OVERPOWER_MULT - 1) * 100)}% damage and stuns non-bosses for a round.`],
+  ['MOMENTUM', 'Critical hits stack +2% crit and +2% damage, up to 10, for 3 rounds.'],
+  ['VULNERABLE', 'Takes 25% more damage. Control spells that land make their target vulnerable for 2 rounds.'],
+];
+class CombatEffectsScene extends ListScene {
+  constructor() { super(9); }
+  items() { return CODEX; }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (P('a')) { const e = CODEX[this.i]; SFX.select(); say([e[0], e[1]]); }
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    text('COMBAT EFFECTS', 4, 13, 'gold'); textR(`${CODEX.length}`, 156, 13, 2);
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, e = CODEX[k]; if (!e) break;
+      const y = 23 + r * 11; if (k === this.i) fill(2, y - 2, 152, 10, 1);
+      text(e[0], 6, y, k === this.i ? 'gold' : 3, 1, 146);
+    }
+    this.scrollbar(155, 23, 98);
+    text('A:READ', 3, 136, 'gold'); textR('B:BACK', 157, 136, 2);
+  }
+}
+window.CombatEffectsScene = CombatEffectsScene;
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'COMBAT EFFECTS': 'Ailments, freeze, overpower, momentum and vulnerable: how hits work in battle.' });
+})();
+
+</script>
+<script>
+'use strict';
 // GENERATED by tools/patch-notes.cjs from patch-notes.json. Edit that file, not this one.
 window.GBQ_PATCH_NOTES = {
  "repo": "ArkansasIo/GB-Quest",
@@ -25286,7 +26348,7 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'SKILL RU
 // Pure helpers are exported as GBQDetails for tests; the game wiring runs only inside the game.
 
 const SOURCE_ORDER = ['affix', 'gem', 'rune', 'tier', 'awaken', 'set', 'ascension', 'bond', 'talent', 'boon', 'buff', 'other'];
-const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
+const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', temper: 'TEMPERING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
 // merge [{source, stat, value}] into { stat: { total, parts: [[source, value]] } }, adding 'other' so parts sum to the real total
 function breakdown(rows, totals) {
   const out = {};
@@ -25320,6 +26382,7 @@ function statRows(c) {
     if (typeof tierImplicit === 'function') add('tier', tierImplicit(it));
     if (typeof awakenAffixes === 'function') add('awaken', awakenAffixes(it));
     if (typeof enhanceAffixes === 'function') add('enhance', enhanceAffixes(it));
+    if (typeof temperAffixes === 'function') add('temper', temperAffixes(it));
   }
   if (typeof armorSetBonus === 'function') add('set', armorSetBonus(c));
   for (const k in c.ascSub || {}) rows.push({ source: 'ascension', stat: k, value: c.ascSub[k] * ((typeof AFFIX_K !== 'undefined' && AFFIX_K[k]) || 1) });
@@ -25464,6 +26527,8 @@ class ItemDetailScene {
       if (n && typeof awakenAffixes === 'function') for (const [k, v] of awakenAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
       const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
       if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      if (typeof temperAffixes === 'function') { const t = temperAffixes(it); out.push([t.length ? `TEMPERED (${(it.temper || []).length} OF 2)` : 'NOT TEMPERED', t.length ? 'gold' : 2]); for (const [k, v] of t) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]); }
+      { const raw = Math.max(0, Math.floor(Number(it.mw) || 0)), m = Math.min(100, it.mwv === 2 ? raw : raw * 5), tl = it.tl || (Array.isArray(it.temper) && it.temper.length ? 1 : 0); out.push([m ? `MASTERWORK ${m}/100` : 'NO MASTERWORK', m ? 'gold' : 2]); if (tl) out.push([`TEMPER LEVEL ${tl}/100`, 'gold']); }
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
@@ -25515,7 +26580,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.'], ['TEMPERING', 'Temper recipes on any gear.'], ['MASTERWORK', 'Masterwork gear to rank 100.'], ['SPELL SCHOOLS', 'Spell school mastery 1-100.'], ['COMBAT EFFECTS', 'Ailments, overpower, momentum.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -25529,6 +26594,10 @@ class DetailHubScene extends ListScene {
     else if (o === 'ARTIFACTS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('artifact'));
     else if (o === 'GEAR AWAKENING' && typeof GearAwakenScene === 'function') push(new GearAwakenScene());
     else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
+    else if (o === 'TEMPERING' && typeof TemperingScene === 'function') push(new TemperingScene());
+    else if (o === 'MASTERWORK' && typeof MasterworkScene === 'function') push(new MasterworkScene());
+    else if (o === 'SPELL SCHOOLS' && typeof SpellSchoolsScene === 'function') push(new SpellSchoolsScene());
+    else if (o === 'COMBAT EFFECTS' && typeof CombatEffectsScene === 'function') push(new CombatEffectsScene());
   }
   draw() {
     const L = this.items();
