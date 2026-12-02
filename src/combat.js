@@ -515,13 +515,20 @@ class Battle {
       if (!slot) return [this.say(`No spell slots left for ${sp.name}!`, () => SFX.error())];
       if (sp.lvl === 9 && !u.ch.ai) G.stats.spell9++;
     }
+    // spell school mastery (src/spell_schools.js): XP for the cast, then this cast's bonuses
+    const SM = isChar(u) && typeof schoolCastBonus === 'function' ? schoolCastBonus(u.ch, sp) : null;
+    if (isChar(u) && typeof schoolGainXp === 'function') schoolGainXp(u.ch, sp);
+    if (SM && (SM.dur || SM.doom)) sp = Object.assign({}, sp, {
+      dur: sp.eff === 'buff' || sp.eff === 'cond' ? (sp.dur || (sp.eff === 'buff' ? 10 : 1)) + SM.dur : sp.dur,
+      maxHp: sp.maxHp ? Math.round(sp.maxHp * (1 + SM.doom / 100)) : sp.maxHp
+    });
     if (sp.conc) { this.dropConc(u); u.conc = sp.id; }
     const up = Math.max(0, slot - sp.lvl);
     const lvlOf = isChar(u) ? u.ch.lvl : u.lvl;
     const tier = sp.lvl === 0 ? (lvlOf >= 17 ? 4 : lvlOf >= 11 ? 3 : lvlOf >= 5 ? 2 : 1) + Math.floor(Math.max(0, lvlOf - 20) / 50) : 1;
     const D = isChar(u) ? derive(u.ch) : null;
-    const dc = this.spellDC(u), atk = this.spellAtk(u);
-    const powerScale = isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30;
+    const dc = this.spellDC(u) + (SM ? SM.dc : 0), atk = this.spellAtk(u);
+    const powerScale = (isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30) * (SM ? 1 + SM.power / 100 : 1);
     const schoolSfx = sp.school + '_cast';
     steps.push(this.say(`${u.name} casts ${sp.name}!${slot ? ` (L${slot})` : ''}`, () => { SFX[schoolSfx](); this.anim.lunge = u.id; this.anim.pose = { id: u.id, state: 'cast', until: frameN + 20 }; this.anim.fx = { name: spellArt(sp) || (sp.dt === 'fire' ? 'fx_burst' : 'fx_sparkle'), t: 20, on: targets.map(t => t.id) }; }, 6));
     const dmgRoll = (crit = false) => {
@@ -566,7 +573,7 @@ class Battle {
           if (up && sp.scale) for (let i = 0; i < up; i++) h += roll(sp.scale).total;
           if (sp.mod) h += isChar(u) ? D.spell.mod : 3;
           if (isChar(u) && subKey(u.ch, 'lifedomain')) h += 2 + slot;
-          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40));
+          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40) * (SM ? 1 + SM.heal / 100 : 1));
           return { text: `${t.name} recovers ${h} HP.`, act: () => { SFX.heal(); this.heal(t, h); if (sp.cleanse) t.effects = t.effects.filter(e => (BUFFS[e.id] && BUFFS[e.id].good) || e.id === 'rage'); if (sp.regen) addEffect(t, { id: 'regen', rounds: 5 }); } };
         } });
       } else if (sp.eff === 'cond') {
@@ -1028,7 +1035,7 @@ class Battle {
       text(u.name.slice(0, 6), 2, y, isChar(u) && u.ch.hp <= 0 ? 1 : 3);
       bar(40, y + 1, 30, 4, Math.max(0, hpOf(u)), maxHpOf(u), hpOf(u) < maxHpOf(u) * 0.3 ? 'red' : 'hp');
       if (u.temp) fill(40, y + 5, Math.min(30, u.temp), 1, 'blue');
-      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); }
+      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(u); if (p) { fill(71, y, 7, 7, p.colour); text(String(p.n), 72, y, 0); } } }
     });
     // foe panel
     this.foes.slice(0, 4).forEach((f, i) => {
@@ -1039,7 +1046,7 @@ class Battle {
       }
       textR(f.name.slice(0, 6), 118, y, f.hp <= 0 ? 1 : f.boss ? 'red' : 3);
       bar(128, y + 1, 30, 4, Math.max(0, f.hp), f.maxhp, f.boss ? 'red' : 2);
-      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); }
+      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(f); if (p) { fill(120, y, 7, 7, p.colour); text(String(p.n), 121, y, 0); } } }
     });
     if (this.foes.length > 4) textR(`+${this.foes.length - 4}`, 158, 37, 2);
     // sprites

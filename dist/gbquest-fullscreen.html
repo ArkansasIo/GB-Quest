@@ -1136,6 +1136,64 @@ body.chat-on .gbq-player-hud { right:300px; }
 .gbq-trade-filterbar button[aria-pressed="true"]{border-color:#d2ad6e;background:#554126;color:#fff0c9}
 
 </style>
+<style>
+.gbq-lobby-overlay{position:fixed;inset:0;z-index:221;display:grid;place-items:center;padding:16px;background:#030609d9;color:#f3ead6;font:13px/1.45 Inter,Arial,sans-serif}
+.gbq-lobby-window{width:min(860px,100%);max-height:min(90dvh,860px);overflow:auto;border:1px solid #a48650;background:linear-gradient(145deg,#121b24,#080c12);box-shadow:0 20px 70px #000c,inset 0 0 0 3px #241b12;border-radius:7px}
+.gbq-lobby-header{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid #66502e;background:linear-gradient(90deg,#202a35,#0a0f16)}
+.gbq-lobby-header small,.gbq-lobby-header span,.gbq-lobby-window footer{color:#c4a66c;font-size:10px;letter-spacing:.12em}
+.gbq-lobby-header h2{margin:3px 0;color:#ffe1a0;font:700 22px Cinzel,Georgia,serif;letter-spacing:.08em}
+.gbq-lobby-header [data-close]{width:34px;height:34px;padding:0;font-size:24px}
+.gbq-lobby-window footer{padding:12px 20px;border-top:1px solid #3b3122}
+.gbq-lobby-body{padding:18px;display:grid;gap:14px}
+.gbq-lobby-message{margin:14px 18px 0;padding:10px 12px;border:1px solid #6d8a5a;background:#13210f;color:#d9f2c4}
+.gbq-lobby-message.is-error{border-color:#9a4a3c;background:#2a0f0b;color:#ffd2c7}
+.gbq-lobby-card{display:grid;gap:11px;align-content:start;padding:15px;border:1px solid #51432f;background:#0a1119;border-radius:4px}
+.gbq-lobby-card h3{margin:0;color:#ffe1a0;font:700 14px Cinzel,Georgia,serif;letter-spacing:.08em}
+.gbq-lobby-card h4{display:flex;align-items:center;gap:8px;margin:4px 0 0;color:#e6d4ad;font-size:11px;letter-spacing:.1em}
+.gbq-lobby-card h4 small,.gbq-lobby-who small{color:#9fb0b8;font-size:10px}
+.gbq-lobby-window label{display:grid;gap:5px;color:#e6d4ad;font-size:11px;letter-spacing:.04em}
+.gbq-lobby-window input,.gbq-lobby-window select{min-width:0;width:100%;box-sizing:border-box;padding:9px;border:1px solid #65563f;border-radius:3px;background:#080e15;color:#fff4dd;font:13px Inter,Arial,sans-serif}
+.gbq-lobby-window button{padding:9px 12px;border:1px solid #927448;border-radius:3px;background:linear-gradient(#34414d,#151d26);color:#fff0c9;font:700 11px Inter,Arial,sans-serif;letter-spacing:.06em;cursor:pointer}
+.gbq-lobby-window button:hover:not(:disabled),.gbq-lobby-window button:focus-visible{border-color:#e0bd7b;outline:none;box-shadow:0 0 0 2px #e0bd7b55}
+.gbq-lobby-window button:disabled{opacity:.55;cursor:default}
+.gbq-lobby-window .gbq-lobby-primary{background:linear-gradient(#8a6526,#4f3714);border-color:#e0bd7b;color:#fff6dd}
+.gbq-lobby-window .gbq-lobby-quiet{background:#0f151c;border-color:#4d4231;color:#d8c7a4;font-weight:600}
+.gbq-lobby-actions,.gbq-lobby-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.gbq-lobby-controls label{flex:1 1 180px}
+.gbq-lobby-row{display:flex;gap:8px}.gbq-lobby-row input{flex:1}
+.gbq-lobby-bar{display:flex;justify-content:space-between;align-items:end;gap:10px}.gbq-lobby-bar label{flex:0 1 320px}
+.gbq-lobby-home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.gbq-lobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.gbq-lobby-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.gbq-lobby-tabs button{padding:7px 9px;font-size:10px}
+.gbq-lobby-tabs button[aria-selected="true"]{border-color:#e0bd7b;background:#554126;color:#fff0c9}
+.gbq-lobby-note{margin:0;color:#9fb0b8;font-size:11px}
+.gbq-lobby-invite{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #5d4c33;background:#111a23}
+.gbq-lobby-invite div:first-child{display:grid;gap:3px}.gbq-lobby-invite span{color:#9fb0b8;font-size:10px;letter-spacing:.06em}
+.gbq-lobby-room-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.gbq-lobby-room-head small{color:#c4a66c;font-size:10px;letter-spacing:.12em}
+.gbq-lobby-room-head h3{margin:2px 0;font-size:18px}.gbq-lobby-room-head span{color:#b8c7cf;font-size:11px}
+.gbq-lobby-window .gbq-lobby-code{display:grid;gap:2px;text-align:center;font-size:9px}
+.gbq-lobby-code b{color:#ffe1a0;font:700 18px "Courier New",monospace;letter-spacing:.18em}
+.gbq-lobby-room ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.gbq-lobby-member{display:grid;grid-template-columns:minmax(0,1.6fr) 90px 90px 190px;align-items:center;gap:8px;padding:8px 10px;border:1px solid #3e3426;border-left:3px solid #6b5a3f;background:#0d141c}
+.gbq-lobby-member.is-ready{border-left-color:#7fc36a}
+.gbq-lobby-who{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.gbq-lobby-who em{color:#ffd36b;font-style:normal}
+.gbq-lobby-role{color:#cfe0ea;font-size:11px;letter-spacing:.06em}
+.gbq-lobby-ready{color:#c9a06b;font-size:10px;letter-spacing:.08em}.is-ready .gbq-lobby-ready{color:#9be083}
+.gbq-lobby-member-actions{display:flex;gap:5px}.gbq-lobby-member-actions button{padding:5px 7px;font-size:9px}
+.gbq-lobby-team{display:grid;gap:6px}.gbq-lobby-team h4 button{padding:4px 7px;font-size:9px}
+.gbq-lobby-launched{display:grid;gap:3px;padding:11px 12px;border:1px solid #7fc36a;background:#12210f}
+.gbq-lobby-launched b{color:#b9f0a6;letter-spacing:.12em}
+.gbq-lobby-chat{display:grid;gap:8px}
+.gbq-lobby-chatlog{height:130px;overflow:auto;padding:9px;border:1px solid #3e3426;background:#070b10}
+.gbq-lobby-chatlog p{margin:0 0 4px;overflow-wrap:anywhere}.gbq-lobby-chatlog b{color:#ffd99a}
+.gbq-lobby-footer-actions{justify-content:flex-end}
+@media(max-width:700px){.gbq-lobby-home{grid-template-columns:1fr}.gbq-lobby-member{grid-template-columns:minmax(0,1fr) auto auto}.gbq-lobby-member-actions{grid-column:1/-1}}
+@media(max-width:560px){.gbq-lobby-overlay{padding:5px}.gbq-lobby-window{max-height:96dvh}.gbq-lobby-body{padding:12px}.gbq-lobby-header{padding:12px}.gbq-lobby-header h2{font-size:17px}.gbq-lobby-bar{flex-direction:column;align-items:stretch}.gbq-lobby-bar label{flex:none}}
+
+</style>
 
 <section id="gbq-boot-screen" role="status" aria-live="polite" aria-label="GB Quest startup">
 <div class="gbq-boot-inner">
@@ -2118,7 +2176,7 @@ const TRIALS = [
   { id: 'tr_horde', name: 'TRIAL OF THE HORDE', rule: 'waves', desc: '10 waves of foes.', lvl: 20 },
   { id: 'tr_mirror', name: 'TRIAL OF MIRRORS', rule: 'mirror', desc: 'Fight copies of heroes.', lvl: 25 },
 ];
-const TOWER = { name: 'SPIRE OF A HUNDRED', floors: 100, bossEvery: 10, miniEvery: 5, baseLvl: 3, perFloor: 7 };
+const TOWER = { name: 'AINCRAD TOWER', floors: 100, bossEvery: 10, miniEvery: 5, baseLvl: 3, perFloor: 7 };
 const WORLD_EVENTS = [
   { id: 'lantern-watch', name: 'LANTERN WATCH', desc: 'Defend the road lanterns from a raiding force.', zone: 'elderwood', lvl: 2, boss: 'goblinking', periodMinutes: 180, offsetMinutes: 20, durationMinutes: 35, rewardGold: 50 },
   { id: 'mire-bloom', name: 'MIRE BLOOM', desc: 'Stop the mire from swallowing the old causeway.', zone: 'hollowmere', lvl: 6, boss: 'troll', periodMinutes: 240, offsetMinutes: 65, durationMinutes: 40, rewardGold: 90 },
@@ -2327,7 +2385,7 @@ const ITEMS = {
   coinpurse: { name: 'COIN PURSE', icon: 'item_coin', type: 'junk', price: 15, desc: 'Sells well.' },
   idol_shard: { name: 'IDOL SHARD', icon: 'px_gem', type: 'junk', price: 10, desc: 'Glowing stone.' },
   codex_page: { name: 'CODEX PAGE', icon: 'item_spellbook', type: 'key', desc: 'A page of the Ember Codex.' },
-  tower_key: { name: 'SPIRE SIGIL', icon: 'px_tower', type: 'key', desc: 'Opens the Spire of a Hundred.' },
+  tower_key: { name: 'SPIRE SIGIL', icon: 'px_tower', type: 'key', desc: 'Opens the floors of Aincrad.' },
 };
 const RECIPES = [
   { id: 'healing_draught', prof: 'alch', name: 'HEALING DRAUGHT', skill: 1, needs: { peacebloom: 2 }, makes: 'potion' },
@@ -2473,7 +2531,7 @@ EXPANSIONS.forEach(x => {
   );
 })();
 // 18 towers: the SPIRE OF A HUNDRED (TOWER, progress in G.towerBest) and 17 more (progress in G.towerBests[id])
-const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'lava', 'ice', 'temple'], desc: '100 floors from level 3 to 703.' })];
+const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'lava', 'ice', 'temple'], desc: 'The 100 floors of the floating castle, level 3 to 696.' })];
 [['t_ossuary', 'OSSUARY STAIR', 30, 20, 3, ['crypt']], ['t_ember', 'EMBER CHIMNEY', 30, 60, 3, ['lava']], ['t_glacier', 'GLACIER NEEDLE', 30, 100, 3, ['ice']],
  ['t_sunspire', 'SUNSPIRE', 40, 140, 3, ['temple']], ['t_obelisk', 'HOLLOW OBELISK', 40, 180, 3, ['void']], ['t_belfry', 'CLOCKWORK BELFRY', 50, 220, 3, ['dungeon', 'temple']],
  ['t_thorn', 'THORNSPIRE', 50, 260, 3, ['temple', 'dungeon']], ['t_lighthouse', 'TIDEWATCH LIGHTHOUSE', 50, 300, 3, ['dungeon', 'ice']],
@@ -2487,7 +2545,8 @@ const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'l
 const TOWER_BY_ID = Object.fromEntries(TOWERS.map(t => [t.id, t]));
 // the tower an instance def belongs to (defs carry towerId; the Spire's def id is 'tower')
 const towerSpec = def => TOWER_BY_ID[def && (def.towerId || def.id)] || TOWER;
-const towerTheme = (tw, floor) => tw.themes[Math.floor(floor / 20) % tw.themes.length];
+// Aincrad's floors follow its ten regions (src/aincrad_city.js); the other towers cycle their themes
+const towerTheme = (tw, floor) => (tw.id === 'tower' && typeof aincradFloorTheme === 'function') ? aincradFloorTheme(floor) : tw.themes[Math.floor(floor / 20) % tw.themes.length];
 
 // ================================================================ expansion wave 4: expansions 14-20 (v: 4)
 // Seven more worlds, each with its own painted map (assets/gm_x<N>.png), three regions (8 zones), four dungeons
@@ -6580,13 +6639,20 @@ class Battle {
       if (!slot) return [this.say(`No spell slots left for ${sp.name}!`, () => SFX.error())];
       if (sp.lvl === 9 && !u.ch.ai) G.stats.spell9++;
     }
+    // spell school mastery (src/spell_schools.js): XP for the cast, then this cast's bonuses
+    const SM = isChar(u) && typeof schoolCastBonus === 'function' ? schoolCastBonus(u.ch, sp) : null;
+    if (isChar(u) && typeof schoolGainXp === 'function') schoolGainXp(u.ch, sp);
+    if (SM && (SM.dur || SM.doom)) sp = Object.assign({}, sp, {
+      dur: sp.eff === 'buff' || sp.eff === 'cond' ? (sp.dur || (sp.eff === 'buff' ? 10 : 1)) + SM.dur : sp.dur,
+      maxHp: sp.maxHp ? Math.round(sp.maxHp * (1 + SM.doom / 100)) : sp.maxHp
+    });
     if (sp.conc) { this.dropConc(u); u.conc = sp.id; }
     const up = Math.max(0, slot - sp.lvl);
     const lvlOf = isChar(u) ? u.ch.lvl : u.lvl;
     const tier = sp.lvl === 0 ? (lvlOf >= 17 ? 4 : lvlOf >= 11 ? 3 : lvlOf >= 5 ? 2 : 1) + Math.floor(Math.max(0, lvlOf - 20) / 50) : 1;
     const D = isChar(u) ? derive(u.ch) : null;
-    const dc = this.spellDC(u), atk = this.spellAtk(u);
-    const powerScale = isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30;
+    const dc = this.spellDC(u) + (SM ? SM.dc : 0), atk = this.spellAtk(u);
+    const powerScale = (isChar(u) ? 1 + (D.dmgPct + (D.elem[sp.dt] || 0)) / 100 + Math.max(0, lvlOf - 20) / 40 : 1 + Math.max(0, lvlOf - 20) / 30) * (SM ? 1 + SM.power / 100 : 1);
     const schoolSfx = sp.school + '_cast';
     steps.push(this.say(`${u.name} casts ${sp.name}!${slot ? ` (L${slot})` : ''}`, () => { SFX[schoolSfx](); this.anim.lunge = u.id; this.anim.pose = { id: u.id, state: 'cast', until: frameN + 20 }; this.anim.fx = { name: spellArt(sp) || (sp.dt === 'fire' ? 'fx_burst' : 'fx_sparkle'), t: 20, on: targets.map(t => t.id) }; }, 6));
     const dmgRoll = (crit = false) => {
@@ -6631,7 +6697,7 @@ class Battle {
           if (up && sp.scale) for (let i = 0; i < up; i++) h += roll(sp.scale).total;
           if (sp.mod) h += isChar(u) ? D.spell.mod : 3;
           if (isChar(u) && subKey(u.ch, 'lifedomain')) h += 2 + slot;
-          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40));
+          if (D) h = Math.round(h * (1 + D.healPct / 100) * (1 + Math.max(0, lvlOf - 20) / 40) * (SM ? 1 + SM.heal / 100 : 1));
           return { text: `${t.name} recovers ${h} HP.`, act: () => { SFX.heal(); this.heal(t, h); if (sp.cleanse) t.effects = t.effects.filter(e => (BUFFS[e.id] && BUFFS[e.id].good) || e.id === 'rage'); if (sp.regen) addEffect(t, { id: 'regen', rounds: 5 }); } };
         } });
       } else if (sp.eff === 'cond') {
@@ -7093,7 +7159,7 @@ class Battle {
       text(u.name.slice(0, 6), 2, y, isChar(u) && u.ch.hp <= 0 ? 1 : 3);
       bar(40, y + 1, 30, 4, Math.max(0, hpOf(u)), maxHpOf(u), hpOf(u) < maxHpOf(u) * 0.3 ? 'red' : 'hp');
       if (u.temp) fill(40, y + 5, Math.min(30, u.temp), 1, 'blue');
-      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); }
+      { const ic = u.effects.map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 71, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(u); if (p) { fill(71, y, 7, 7, p.colour); text(String(p.n), 72, y, 0); } } }
     });
     // foe panel
     this.foes.slice(0, 4).forEach((f, i) => {
@@ -7104,7 +7170,7 @@ class Battle {
       }
       textR(f.name.slice(0, 6), 118, y, f.hp <= 0 ? 1 : f.boss ? 'red' : 3);
       bar(128, y + 1, 30, 4, Math.max(0, f.hp), f.maxhp, f.boss ? 'red' : 2);
-      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); }
+      { const ic = (f.effects || []).map(e => effectIcon(e.id)).filter(Boolean); if (ic.length) blit(spr(ic[Math.floor(frameN / 40) % ic.length], 7, 7), 120, y); else if (typeof ailmentPip === 'function') { const p = ailmentPip(f); if (p) { fill(120, y, 7, 7, p.colour); text(String(p.n), 121, y, 0); } } }
     });
     if (this.foes.length > 4) textR(`+${this.foes.length - 4}`, 158, 37, 2);
     // sprites
@@ -8318,7 +8384,7 @@ class CollectionMenuScene extends ListScene {
 class MainMenu extends ListScene {
   constructor() { super(11); }
   pointerClick(x, y) { if (x < 60 || y < 13 || y >= 13 + this.rows * 12) return false; const row = Math.floor((y - 13) / 12); const index = this.top + row; if (index >= this.items().length) return false; this.i = index; return true; }
-  items() { const base = ['CHARACTER', 'SPELLBOOK', 'GROWTH' + (G.pending.asi || G.pending.sub || G.pending.boon || G.ascPts || G.subPts || G.talentPts ? ' (!)' : ''), 'COMBAT ARTS', 'ARMOURY', 'HEIRLOOMS', 'COLLECTIONS', 'WARDROBE', 'LOADOUTS', 'JOBS', 'CHALLENGES', 'MOUNTS', 'QUEST LOG', 'CRAFTING', 'REST', 'ACTIVITY FINDER', 'RAID MAP', 'BESTIARY', 'BOSS JOURNAL', 'ACHIEVEMENTS', 'REPUTATION', 'SOCIAL', 'GUILD', 'TITLES', 'WORLD MAP', 'ART GALLERY', 'EXPANSION MAPS', 'HEARTHSTONE', 'SETTINGS', 'SAVE', 'SAVE & QUIT']; if (globalThis.GBQEasterEggs && globalThis.GBQEasterEggs.summary(G).discovered > 0) base.splice(base.indexOf('ACHIEVEMENTS'), 0, 'SECRET ARCHIVE'); if (globalThis.GBQSecretWorld && globalThis.GBQSecretWorld.summary(G).discovered > 0) base.splice(base.indexOf('ACHIEVEMENTS'), 0, 'HIDDEN WORLD'); return base; }
+  items() { const base = ['CHARACTER', 'SPELLBOOK', 'GROWTH' + (G.pending.asi || G.pending.sub || G.pending.boon || G.ascPts || G.subPts || G.talentPts ? ' (!)' : ''), 'COMBAT ARTS', 'ARMOURY', 'HEIRLOOMS', 'COLLECTIONS', 'WARDROBE', 'LOADOUTS', 'JOBS', 'CHALLENGES', 'MOUNTS', 'QUEST LOG', 'CRAFTING', 'REST', 'ACTIVITY FINDER', 'RAID MAP', 'BESTIARY', 'BOSS JOURNAL', 'ACHIEVEMENTS', 'REPUTATION', 'SOCIAL', 'GUILD', 'TITLES', 'WORLD MAP', 'AINCRAD FORTRESS', 'ART GALLERY', 'EXPANSION MAPS', 'HEARTHSTONE', 'SETTINGS', 'SAVE', 'SAVE & QUIT']; if (globalThis.GBQEasterEggs && globalThis.GBQEasterEggs.summary(G).discovered > 0) base.splice(base.indexOf('ACHIEVEMENTS'), 0, 'SECRET ARCHIVE'); if (globalThis.GBQSecretWorld && globalThis.GBQSecretWorld.summary(G).discovered > 0) base.splice(base.indexOf('ACHIEVEMENTS'), 0, 'HIDDEN WORLD'); return base; }
   update() {
     this.navList();
     if (P('b') || P('start')) { SFX.close(); removeScene(this); return; }
@@ -8327,7 +8393,7 @@ class MainMenu extends ListScene {
     const o = this.items()[this.i].replace(' (!)', '');
     const map = { CHARACTER: () => new CharacterMenu(), SPELLBOOK: () => new Spellbook(), GROWTH: () => new GrowthScene(),
       'COMBAT ARTS': () => new ArtsScene(), ARMOURY: () => new ArmoryScene(), HEIRLOOMS: () => new HeirloomScene(), MOUNTS: () => new MountScene(), 'QUEST LOG': () => new QuestLog(), CRAFTING: () => new CraftScene(), 'ACTIVITY FINDER': () => new ActivityFinderScene(), 'RAID MAP': () => new WowRaidMapScene(), BESTIARY: () => new BestiaryScene(), 'BOSS JOURNAL': () => new BossJournalScene(), 'SECRET ARCHIVE': () => new EasterEggArchiveScene(), 'HIDDEN WORLD': () => new SecretWorldJournalScene(), ACHIEVEMENTS: () => new AchievementScene(), REPUTATION: () => new RepScene(),
-      SOCIAL: () => new SocialScene(), GUILD: () => new GuildMenuScene(), TITLES: () => new TitleScene(), 'WORLD MAP': () => new WorldMap(), 'ART GALLERY': () => new ArtGalleryScene(), 'EXPANSION MAPS': () => new ExpansionMapsScene(), SETTINGS: () => new SettingsScene() };
+      SOCIAL: () => new SocialScene(), GUILD: () => new GuildMenuScene(), TITLES: () => new TitleScene(), 'WORLD MAP': () => new WorldMap(), 'AINCRAD FORTRESS': () => new AincradCityScene(), 'ART GALLERY': () => new ArtGalleryScene(), 'EXPANSION MAPS': () => new ExpansionMapsScene(), SETTINGS: () => new SettingsScene() };
     if (map[o]) return push(map[o]());
     if (o === 'REST') return restMenu();
     if (o === 'CHALLENGES' && typeof challengesMenu === 'function') return challengesMenu();
@@ -9530,13 +9596,14 @@ class RealmStoreScene extends ListScene {
 }
 class SocialScene extends ListScene {
   constructor() { super(8); this.lb = null; this.loading = false; }
-  items() { return ['PARTY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
+  items() { return ['PARTY', 'GROUP LOBBY', 'FRIENDS', 'CREATE INVITE CODE', 'JOIN WITH CODE', 'TRADE', 'TRADING HUB', 'SERVER / MULTIPLAYER', 'LEADERBOARD', 'WHO (ONLINE)', 'GUILD', 'PET', 'REALM STORE', 'CHAT HELP']; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
     if (!P('a')) return;
     const o = this.items()[this.i]; SFX.select();
     if (o === 'PARTY') push(new CompanionScene());
+    if (o === 'GROUP LOBBY') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else say('The group lobby is still loading.'); }
     if (o === 'FRIENDS') this.openFriends();
     if (o === 'CREATE INVITE CODE') this.createInvite();
     if (o === 'JOIN WITH CODE') this.joinInvite();
@@ -10972,9 +11039,12 @@ const TILE_SVC = { H: 'auction', J: 'inn', r: 'mail', q: 'trainer', a: 'bank' };
 let FIELD = null;
 const currentField = () => FIELD;
 const WOODS_SPRITES = new Map();
+// Tree sprites on assets/woods_pixels.png as [x, y, w, h]. Only the three trees on the sheet: the other pieces
+// there are ground patches and a cliff island set on opaque water, which drew as blue-edged squares in forests.
 const WOODS_CROPS = {
-  broad: [264, 0, 88, 88], round: [128, 0, 88, 88], leafy: [8, 8, 88, 88], rooted: [128, 96, 96, 88], pine: [308, 84, 44, 56],
+  broad: [274, 8, 62, 74], oak: [273, 90, 32, 40], pine: [306, 95, 29, 35],
 };
+const WOODS_HEIGHT = { broad: 38, oak: 30, pine: 30 }; // drawn height in pixels; width keeps the crop's proportions
 const WOODS_PALETTES = {
   meadow: ['#20513a', '#317a3d', '#48a84b', '#80c959', '#cae07a'], coast: ['#1f4f58', '#267a6c', '#429e7b', '#82bd85', '#c9d995'],
   marsh: ['#233d2d', '#356534', '#4e8537', '#7e9e49', '#bbc16b'], jungle: ['#154b36', '#1e773d', '#319d43', '#58c95a', '#a4e66b'],
@@ -11006,7 +11076,7 @@ function woodsSprite(name, biome = 'meadow') {
 function woodsVariant(tile, x, y, map) {
   let hash = 2166136261;
   for (const ch of `${map}:${x}:${y}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
-  const variants = tile === 'F' ? ['pine', 'pine', 'broad'] : tile === 'D' ? ['broad', 'rooted', 'round'] : ['leafy', 'round', 'rooted', 'broad'];
+  const variants = tile === 'F' ? ['pine', 'pine', 'oak'] : tile === 'D' ? ['broad', 'oak', 'broad'] : ['oak', 'broad', 'oak'];
   return variants[(hash >>> 0) % variants.length];
 }
 window.GBQWorldMapMini = () => {
@@ -11254,8 +11324,8 @@ class Field {
       else if (e.kind === 'woods') {
         const tree = woodsSprite(e.variant, e.biome);
         if (tree) {
-          const pine = e.variant === 'pine', w = pine ? 22 : 34, h = pine ? 30 : 36;
-          ctx.drawImage(tree, ex + (T - w) / 2, ey + T - h, w, h);
+          const h = WOODS_HEIGHT[e.variant] || 30, w = Math.round(h * tree.width / tree.height);
+          ctx.drawImage(tree, Math.round(ex + (T - w) / 2), ey + T - h, w, h);
         }
       }
       else if (e.kind === 'npc') {
@@ -11961,9 +12031,11 @@ function towerMenu(towerId) {
   }
   const best = towerBestOf(tw.id), cps = [1];
   for (let f = 10; f <= Math.min(tw.floors, best + 1); f += 10) cps.push(f);
-  choose(cps.map(f => `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
+  const aincrad = tw.id === 'tower' && typeof aincradFloor === 'function';
+  choose(cps.map(f => aincrad ? `F${f} ${aincradFloor(f).region}` : `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
     if (i < 0 || i >= cps.length) return;
     enterInstance('tower', towerDef(tw, cps[i]), cps[i], Math.max(1, Math.min(4, fieldPartySize())));
+    if (aincrad && typeof aincradFloorBanner === 'function') aincradFloorBanner(cps[i]);
   }, `${tw.name}: ${tw.desc} Boss every ${tw.bossEvery}th.`);
 }
 function towerNext() {
@@ -11973,6 +12045,7 @@ function towerNext() {
   setTowerBest(tw.id, inst.floor);
   if (inst.floor >= tw.floors) { checkAchievements(); return say([`You stand atop the ${tw.name}.`, tw.id === 'tower' ? 'The whole of AELMOOR glitters below. LEGEND.' : `${tw.floors} floors conquered.`]); }
   enterInstance('tower', Object.assign({}, inst.def, { theme: towerTheme(tw, inst.floor + 1) }), inst.floor + 1, inst.size);
+  if (tw.id === 'tower' && typeof aincradFloorBanner === 'function') aincradFloorBanner(inst.floor + 1);
 }
 
 // ================================================================ trials (boss rush etc)
@@ -12291,6 +12364,16 @@ class WorldMap {
     }
     if (S.palette === 'dmg' || S.palette === 'gameboy') applyGameBoyWorldPalette(0, 12, W, 97);
     fill(0, 0, W, 12, 3); textC(this.zoom === 2 ? z.name.slice(0, 24) : [worldName(worldOf(z)), worldOf(z) ? worldName(worldOf(z)) : 'VALENDRIA - ' + continentOf(z)][this.zoom].slice(0, 25), 80, 2, 0);
+    if (this.zoom === 0) {
+      // Aincrad is the fixed world-center capital, independent of the currently selected region.
+      ctx.save();
+      ctx.fillStyle = '#201a18'; ctx.fillRect(74, 49, 13, 16);
+      ctx.fillStyle = '#f0ca72'; ctx.fillRect(77, 45, 7, 20);
+      ctx.fillRect(72, 51, 17, 3); ctx.fillRect(75, 43, 2, 5); ctx.fillRect(84, 43, 2, 5);
+      ctx.fillStyle = '#5c3e2a'; ctx.fillRect(79, 56, 3, 9);
+      ctx.restore();
+      textC('AINCRAD', 80, 66, 'gold', 1);
+    }
     frame(2, 109, 156, 33);
     if (this.legend) {
       const L = [[0, 'red', 'TOWN'], [1, 'blue', 'WAYPT'], [2, 0, 'VISITED'], [3, 1, 'UNSEEN'], [4, 'gold', 'STORY'], [5, 'red', 'YOU']]; // labels fit their 50px columns
@@ -12440,6 +12523,316 @@ function safeSpot() {
     return r;
   };
 }
+
+</script>
+<script>
+// Aincrad Fortress — playable floating capital scene.
+'use strict';
+
+// The 100 floors of Aincrad in ten regions of ten floors (matches world/hubs/aincrad-fortress.json). Each region has
+// its own dungeon theme; floor n is recommended for level 3 + 7 x (n - 1); a guardian holds every tenth floor (and
+// its checkpoint), a mini-boss every fifth, and the final guardian floor 100.
+const AINCRAD_REGIONS = Object.freeze([
+  { name: 'VERDANT DAWN', env: 'meadows, lakes and ancient woodland', theme: 'temple' },
+  { name: 'AMBER COAST', env: 'sunlit harbours, cliffs and sea caverns', theme: 'dungeon' },
+  { name: 'SILVERPINE REACH', env: 'deep forests, ruins and moonlit rivers', theme: 'crypt' },
+  { name: 'DRAGONSPINE CROWN', env: 'alpine peaks, glaciers and wyvern nests', theme: 'ice' },
+  { name: 'EMBERFALL MARCH', env: 'volcanic ridges, ashlands and fire temples', theme: 'lava' },
+  { name: 'ECLIPSE VALE', env: 'haunted moors, cursed villages and shadow keeps', theme: 'void' },
+  { name: 'ASTRAL GARDENS', env: 'floating isles, crystal groves and star temples', theme: 'temple' },
+  { name: 'STORMWALL EXPANSE', env: 'thunder plains, sky bridges and storm citadels', theme: 'dungeon' },
+  { name: 'FROSTVEIL DOMINION', env: 'frozen lakes, ice palaces and aurora fields', theme: 'ice' },
+  { name: 'APEX OF AETHER', env: 'celestial halls, shattered heavens and the final throne', theme: 'void' },
+]);
+function aincradFloor(n) {
+  const floor = Math.max(1, Math.min(100, Math.floor(Number(n) || 1))), r = AINCRAD_REGIONS[Math.floor((floor - 1) / 10)];
+  return { floor, region: r.name, env: r.env, theme: r.theme, level: 3 + 7 * (floor - 1),
+    boss: floor % 10 === 0, miniBoss: floor % 5 === 0 && floor % 10 !== 0, finalBoss: floor === 100, checkpoint: floor % 10 === 0 };
+}
+function aincradFloorTheme(n) { return aincradFloor(n).theme; }
+function aincradFloorBanner(n) {
+  const f = aincradFloor(n);
+  if (typeof toast === 'function') toast(`AINCRAD FLOOR ${f.floor}`, `${f.region}${f.finalBoss ? ' · FINAL GUARDIAN' : f.boss ? ' · GUARDIAN' : f.miniBoss ? ' · MINI-BOSS' : ''}`, null, 'buff');
+}
+// FLOOR ARCHIVE: one page per region with its floors, levels, guardians and your progress
+function aincradArchive() {
+  const best = typeof towerBestOf === 'function' ? towerBestOf('tower') : (G.towerBest || 0);
+  const label = (r, i) => `${best >= (i + 1) * 10 ? '* ' : best >= i * 10 + 1 ? '> ' : '  '}${r.name}`.slice(0, 20);
+  choose(AINCRAD_REGIONS.map(label), i => {
+    if (i < 0 || i >= AINCRAD_REGIONS.length) return;
+    const r = AINCRAD_REGIONS[i], first = i * 10 + 1, last = first + 9, cleared = Math.max(0, Math.min(10, best - i * 10));
+    say([`${r.name}: FLOORS ${first}-${last}`, `${r.env.toUpperCase()}.`, `LEVELS ${aincradFloor(first).level}-${aincradFloor(last).level}. MINI-BOSS F${first + 4}, ${last === 100 ? 'FINAL GUARDIAN' : 'GUARDIAN'} F${last}.`, `CLEARED ${cleared}/10${cleared >= 10 ? ' - REGION CONQUERED' : ''}.`], () => aincradArchive());
+  }, `AINCRAD FLOOR ARCHIVE: BEST FLOOR ${best}/100. * CONQUERED  > IN PROGRESS`);
+}
+
+const AINCRAD_CITY = Object.freeze({
+  id: 'aincrad-fortress',
+  width: 128, height: 128, tile: 16,
+  spawn: { x: 64, y: 66, dir: 'down' },
+  districts: [
+    { id: 'crownward', name: 'CROWNWARD', x: 48, y: 48, w: 32, h: 24, cx: 64, cy: 60, tone: '#b9a98a' },
+    { id: 'merchant-ring', name: 'MERCHANT RING', x: 12, y: 42, w: 28, h: 34, cx: 26, cy: 59, tone: '#b88c54' },
+    { id: 'guildspire', name: 'GUILDSPIRE', x: 88, y: 42, w: 28, h: 34, cx: 102, cy: 59, tone: '#9d8a70' },
+    { id: 'artisan-terrace', name: 'ARTISAN TERRACE', x: 12, y: 82, w: 30, h: 30, cx: 27, cy: 97, tone: '#a36e4c' },
+    { id: 'sanctum-gardens', name: 'SANCTUM GARDENS', x: 86, y: 82, w: 30, h: 30, cx: 101, cy: 97, tone: '#769b65' },
+    { id: 'sky-docks', name: 'SKY DOCKS', x: 45, y: 8, w: 38, h: 24, cx: 64, cy: 20, tone: '#9baeb7' },
+    { id: 'hundred-floor-gate', name: 'HUNDRED-FLOOR GATE', x: 48, y: 84, w: 32, h: 28, cx: 64, cy: 98, tone: '#c3a85d' },
+  ],
+  nodes: [
+    ['world-map-hall','WORLD MAP HALL','crownward','world_map',56,55],
+    ['city-notice-board','NOTICE BOARD','crownward','quest_board',58,64],
+    ['central-inn','CROWNWARD INN','sanctum-gardens','inn',95,93],
+    ['bank-vault','ROYAL BANK','merchant-ring','bank',20,55],
+    ['auction-house','GILDED AUCTION','merchant-ring','auction_house',31,60],
+    ['market-stalls','MERCHANT MARKET','merchant-ring','market',22,68],
+    ['guild-hall','HALL OF BANNERS','guildspire','guild_hall',96,53],
+    ['party-finder','PARTY FINDER','guildspire','party_finder',107,65],
+    ['raid-registration','RAID MARSHAL','guildspire','raid_registration',96,72],
+    ['grand-forge','GRAND FORGE','artisan-terrace','blacksmith',21,96],
+    ['crafting-hall','ARTISAN REGISTRY','artisan-terrace','crafting_hall',32,102],
+    ['relic-forge','RELIC & RUNE FORGE','artisan-terrace','relic_forge',22,108],
+    ['class-sanctum','CLASS TRAINERS','sanctum-gardens','class_trainers',103,90],
+    ['healing-sanctuary','HEALING SANCTUARY','sanctum-gardens','healing',93,104],
+    ['aether-harbour','AETHER HARBOUR','sky-docks','flight_master',64,15],
+    ['continent-portals','SEVENFOLD PORTALS','sky-docks','portal_hub',73,24],
+    ['mount-stable','CLOUDMANE STABLES','sky-docks','stable',53,24],
+    ['ascension-lift','ASCENSION LIFT','hundred-floor-gate','tower_lobby',64,96],
+    ['floor-archive','FLOOR ARCHIVE','hundred-floor-gate','tower_archive',55,103],
+  ].map(([id,name,districtId,service,x,y]) => ({ id,name,districtId,service,x,y })),
+  bridges: [[64,60,26,59],[64,60,102,59],[64,60,64,20],[64,60,27,97],[64,60,101,97],[64,60,64,98]],
+  residents: [{"id":"captain-lyra","name":"CAPTAIN LYRA","title":"CROWNWARD SKY MARSHAL","districtId":"crownward","x":68,"y":64,"service":"world_map","greeting":"The skies are calm for now. Keep your eyes on the horizon, adventurer."},{"id":"mira-ledger","name":"MIRA LEDGER","title":"ROYAL BANKER","districtId":"merchant-ring","x":18,"y":58,"service":"bank","greeting":"Every coin has a story. I keep the important ones safe."},{"id":"orin-gilt","name":"ORIN GILT","title":"AUCTIONEER","districtId":"merchant-ring","x":29,"y":63,"service":"auction","greeting":"Rare finds change hands here. Browse carefully and bid wisely."},{"id":"pella-quickstep","name":"PELLA QUICKSTEP","title":"MARKET PROPRIETOR","districtId":"merchant-ring","x":24,"y":71,"service":"vendor","greeting":"Potions, provisions and a little luck. What can I get you?"},{"id":"thane-banners","name":"THANE OF BANNERS","title":"GUILD REGISTRAR","districtId":"guildspire","x":94,"y":56,"service":"guild","greeting":"A banner is more than cloth. It is a promise to stand together."},{"id":"seren-call","name":"SEREN CALL","title":"PARTY COORDINATOR","districtId":"guildspire","x":109,"y":68,"service":"lfg","greeting":"Looking for a group? Tell me what challenge calls to you."},{"id":"marshal-voss","name":"MARSHAL VOSS","title":"RAID REGISTRAR","districtId":"guildspire","x":94,"y":75,"service":"lfg","greeting":"Raid groups assemble here. Come prepared and know your role."},{"id":"brunna-iron","name":"BRUNNA IRONVEIN","title":"MASTER SMITH","districtId":"artisan-terrace","x":19,"y":99,"service":"blacksmith","greeting":"Bring me sound materials and I will make something worthy of legends."},{"id":"tovin-craft","name":"TOVIN ASHMARK","title":"ARTISAN REGISTRAR","districtId":"artisan-terrace","x":34,"y":105,"service":"crafting","greeting":"Every craft begins with patience, a pattern and the right materials."},{"id":"vesper-rune","name":"VESPER RUNEBINDER","title":"RELIC KEEPER","districtId":"artisan-terrace","x":20,"y":111,"service":"relic_forge","greeting":"Relics remember the hands that shaped history. Treat them with care."},{"id":"sister-elowen","name":"SISTER ELOWEN","title":"SANCTUM HEALER","districtId":"sanctum-gardens","x":91,"y":107,"service":"healing","greeting":"Rest here. Even the strongest hero must mend."},{"id":"master-kael","name":"MASTER KAEL","title":"CLASS MENTOR","districtId":"sanctum-gardens","x":106,"y":93,"service":"trainer","greeting":"Discipline gives power its direction. What would you learn?"},{"id":"pilot-aeris","name":"AERIS CLOUDWING","title":"AETHER PILOT","districtId":"sky-docks","x":62,"y":12,"service":"portal","greeting":"The currents are favourable. Which horizon shall we seek?"},{"id":"stablemaster-ryn","name":"RYN CLOUDMANE","title":"SKY STABLEMASTER","districtId":"sky-docks","x":50,"y":26,"service":"stable","greeting":"Your mount is ready when you are. The clouds are wide open."},{"id":"liftwarden-ash","name":"WARDEN ASH","title":"ASCENSION LIFT KEEPER","districtId":"hundred-floor-gate","x":67,"y":99,"service":"tower","greeting":"One hundred floors rise above us. Each step tests a different part of a hero."}],
+});
+
+class AincradCityScene {
+  constructor() {
+    this.opaque = true;
+    const saved = G.aincradPosition || AINCRAD_CITY.spawn;
+    this.x = Math.max(1, Math.min(126, Number(saved.x) || 64));
+    this.y = Math.max(1, Math.min(126, Number(saved.y) || 66));
+    this.dir = saved.dir || 'down';
+    this.camX = this.x * 16 - 72;
+    this.camY = this.y * 16 - 64;
+    this.step = 0;
+    this.moveCooldown = 0;
+    this.message = 'THE FLOATING CAPITAL';
+    this.near = null;
+  }
+  districtAt(x, y) {
+    return AINCRAD_CITY.districts.find(d => x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h) || null;
+  }
+  onBridge(x, y) {
+    return AINCRAD_CITY.bridges.some(([x0,y0,x1,y1]) => {
+      const midX=x1, midY=y0;
+      const horizontal=Math.abs(y-y0)<=1 && x>=Math.min(x0,midX) && x<=Math.max(x0,midX);
+      const vertical=Math.abs(x-midX)<=1 && y>=Math.min(midY,y1) && y<=Math.max(midY,y1);
+      return horizontal || vertical;
+    });
+  }
+  blocked(x, y) {
+    if (x < 1 || y < 1 || x >= AINCRAD_CITY.width - 1 || y >= AINCRAD_CITY.height - 1) return true;
+    const district=this.districtAt(x,y);
+    if (!district && !this.onBridge(x,y)) return true;
+    const edge=district && (x===district.x || y===district.y || x===district.x+district.w-1 || y===district.y+district.h-1);
+    if (edge && !this.onBridge(x,y)) return true;
+    if (x >= 61 && x <= 67 && y >= 53 && y <= 59) return true; // central Crown Spire footprint
+    if (AINCRAD_CITY.residents.some(n => n.x===x && n.y===y)) return true;
+    return AINCRAD_CITY.nodes.some(n => Math.abs(n.x-x) <= 1 && Math.abs(n.y-y) <= 1);
+  }
+  nearestNode() {
+    let best = null, distance = Infinity;
+    for (const node of AINCRAD_CITY.nodes) {
+      const d = Math.abs(node.x-this.x) + Math.abs(node.y-this.y);
+      if (d <= 3 && d < distance) { best=node; distance=d; }
+    }
+    return best ? { ...best, distance } : null;
+  }
+  update() {
+    if (P('b') || P('start')) {
+      G.aincradPosition = { x:this.x, y:this.y, dir:this.dir };
+      SFX.back(); removeScene(this); return;
+    }
+    if (P('select')) { push(new WorldMap()); return; }
+    if (P('a')) {
+      const node = this.near || this.nearestResident() || this.nearestNode();
+      if (!node) { say('There is no service close enough to interact with.'); return; }
+      if(node.title) return this.interactResident(node);
+      return this.interactNode(node);
+    }
+    if (this.moveCooldown > 0) this.moveCooldown--;
+    let dx=0,dy=0;
+    for (const d of ['up','down','left','right']) if (held[d] && this.moveCooldown === 0) {
+      this.dir=d;
+      if(d==='up')dy=-1; else if(d==='down')dy=1; else if(d==='left')dx=-1; else dx=1;
+      break;
+    }
+    if (dx || dy) {
+      const nx=this.x+dx,ny=this.y+dy;
+      if (!this.blocked(nx,ny)) { this.x=nx;this.y=ny;this.step++; this.moveCooldown=7; }
+      else if (P(this.dir)) SFX.cursor();
+    }
+    this.near=this.nearestResident() || this.nearestNode();
+    this.camX += (Math.max(0,Math.min(AINCRAD_CITY.width*16-W,this.x*16-72))-this.camX)*0.35;
+    this.camY += (Math.max(0,Math.min(AINCRAD_CITY.height*16-H,this.y*16-64))-this.camY)*0.35;
+    G.aincradPosition={x:this.x,y:this.y,dir:this.dir};
+  }
+  nearestResident() {
+    let best=null,distance=Infinity;
+    for(const resident of AINCRAD_CITY.residents){
+      const d=Math.abs(resident.x-this.x)+Math.abs(resident.y-this.y);
+      if(d<=2 && d<distance){best=resident;distance=d;}
+    }
+    return best?{...best,distance}:null;
+  }
+  interactNode(node) { SFX.open(); push(new AincradInteriorScene(node,false)); }
+  interactResident(resident) { G.aincradLastResident=resident.id; SFX.open(); push(new AincradInteriorScene(resident,true)); }
+  drawTile(x,y,sx,sy) {
+    const d=this.districtAt(x,y), bridge=this.onBridge(x,y);
+    if (!d && !bridge) return;
+    const x0=Math.round(sx),y0=Math.round(sy);
+    ctx.fillStyle=bridge?'#8c765c':d.tone;ctx.fillRect(x0,y0,16,16);
+    ctx.fillStyle=bridge?'#c0a77d':'rgba(255,235,190,.17)';
+    if ((x+y)%3===0) ctx.fillRect(x0+3,y0+4,2,2);
+    if ((x+y)%4===0) ctx.fillRect(x0+10,y0+11,3,1);
+    if ((x===d?.x || y===d?.y || x===d?.x+d?.w-1 || y===d?.y+d?.h-1) && !bridge) {
+      ctx.fillStyle='#4b3e37';ctx.fillRect(x0,y0,16,3);ctx.fillStyle='#e0c18a';ctx.fillRect(x0,y0+3,16,2);
+    }
+  }
+  drawCrownSpire() {
+    const x=Math.round(64*16-this.camX),y=Math.round(55*16-this.camY);
+    ctx.fillStyle='#3d3030';ctx.fillRect(x-29,y-2,58,43);
+    ctx.fillStyle='#a99a82';ctx.fillRect(x-25,y-10,50,48);
+    ctx.fillStyle='#d4b76d';ctx.fillRect(x-31,y-14,62,7);
+    ctx.fillStyle='#6c4d38';ctx.fillRect(x-20,y-28,40,20);
+    ctx.fillStyle='#c6a85e';ctx.fillRect(x-24,y-32,48,6);
+    ctx.fillStyle='#5b3e39';ctx.fillRect(x-13,y-45,26,19);
+    ctx.fillStyle='#e5c77a';ctx.fillRect(x-16,y-49,32,5);
+    ctx.fillStyle='#4b3540';ctx.fillRect(x-5,y-63,10,16);
+    ctx.fillStyle='#f2d78b';ctx.fillRect(x-7,y-66,14,4);
+    ctx.fillStyle='#f6d77d';ctx.fillRect(x,y-79,2,13);ctx.fillRect(x+2,y-78,10,5);
+    ctx.fillStyle='#3a2b2c';ctx.fillRect(x-5,y+17,10,21);
+    ctx.fillStyle='#f2d18a';ctx.fillRect(x-17,y-8,5,8);ctx.fillRect(x+12,y-8,5,8);
+  }
+  drawResident(resident) {
+    const x=Math.round(resident.x*16-this.camX),y=Math.round(resident.y*16-this.camY);
+    ctx.fillStyle='#332a32';ctx.fillRect(x+3,y+5,9,10);
+    ctx.fillStyle='#d6b18a';ctx.fillRect(x+4,y,7,7);
+    ctx.fillStyle='#5b3941';ctx.fillRect(x+3,y-2,9,4);
+    ctx.fillStyle='#e6c77f';ctx.fillRect(x+1,y+7,2,5);ctx.fillRect(x+12,y+7,2,5);
+    ctx.fillStyle='#fff0b2';ctx.fillRect(x+6,y+2,1,1);
+  }
+  drawBuilding(node) {
+    const x=Math.round(node.x*16-this.camX),y=Math.round(node.y*16-this.camY);
+    const colors={bank:['#e7cf91','#80603a'],auction_house:['#c99c58','#6c482f'],market:['#b87c49','#5e3929'],guild_hall:['#a8a08d','#45404a'],party_finder:['#a8a08d','#45404a'],raid_registration:['#9b876d','#403a37'],blacksmith:['#ba6b3d','#573026'],crafting_hall:['#b77d55','#553629'],relic_forge:['#8e72aa','#382f4c'],class_trainers:['#a5a3c2','#46415c'],healing:['#8ebf99','#365b48'],inn:['#bd8b57','#583b2b'],flight_master:['#93b4c4','#394e62'],portal_hub:['#9c8bd1','#433b72'],stable:['#a37d55','#513c2b'],tower_lobby:['#d7bc6d','#6c4e25'],tower_archive:['#c7b48c','#63513d'],world_map:['#c7b48c','#63513d'],quest_board:['#b78b5b','#533a29']};
+    const [roof,wall]=colors[node.service]||['#b99b6c','#574331'];
+    ctx.fillStyle='#3c3028';ctx.fillRect(x-8,y-5,32,27);
+    ctx.fillStyle=wall;ctx.fillRect(x-7,y-7,30,25);
+    ctx.fillStyle=roof;ctx.fillRect(x-9,y-11,34,9);
+    ctx.fillStyle='#e9d49b';ctx.fillRect(x-7,y-12,30,2);
+    ctx.fillStyle='#3b2c27';ctx.fillRect(x+4,y+7,7,11);
+    ctx.fillStyle='#f6d78a';ctx.fillRect(x-2,y-4,5,5);ctx.fillRect(x+13,y-4,5,5);
+    ctx.fillStyle='#30241f';ctx.fillRect(x+6,y-18,4,7);ctx.fillRect(x+15,y-16,3,5);
+  }
+  draw() {
+    fill(0,0,W,H,'#8fc1d9');
+    ctx.save();
+    for(let i=0;i<8;i++){const x=((i*47-frameN*0.15)%220+220)%220-30,y=14+(i*23)%112;ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(x,y,22,3);ctx.fillRect(x+6,y-2,11,2);}
+    for(let ty=Math.floor(this.camY/16);ty<=Math.floor((this.camY+H)/16);ty++)
+      for(let tx=Math.floor(this.camX/16);tx<=Math.floor((this.camX+W)/16);tx++) this.drawTile(tx,ty,tx*16-this.camX,ty*16-this.camY);
+    this.drawCrownSpire();
+    for(const node of AINCRAD_CITY.nodes) this.drawBuilding(node);
+    for(const resident of AINCRAD_CITY.residents) this.drawResident(resident);
+    const player=typeof worldPortrait==='function'?worldPortrait(G,this.dir,false):null;
+    if(player) blit(player,this.x*16-this.camX,this.y*16-this.camY-5);
+    else { fill(this.x*16-this.camX+4,this.y*16-this.camY+3,8,10,'#f1d6a5');fill(this.x*16-this.camX+3,this.y*16-this.camY+2,10,4,'#44313a'); }
+    const district=this.districtAt(this.x,this.y);
+    fill(2,2,156,13,'#171a20');textC('AINCRAD FORTRESS',5,4,'#f4d38b');
+    textC(district?district.name:'SKYBRIDGE',154,4,'#e9e1d0',1);
+    if(this.near){fill(2,126,156,15,'#171a20');textC('A: '+this.near.name,5,129,'#f4d38b');}
+    else {fill(2,126,156,15,'#171a20');textC('D-PAD MOVE  A INTERACT  B EXIT',5,129,'#e9e1d0');}
+    ctx.restore();
+  }
+}
+
+class AincradInteriorScene {
+  constructor(place,resident=false){this.opaque=true;this.place=place;this.resident=resident;this.pulse=0;}
+  update(){
+    if(P('b')||P('start')){SFX.back();removeScene(this);return;}
+    if(!P('a'))return;
+    if(this.resident){
+      return say([this.place.name+': '+this.place.greeting],()=>{
+        const svc=this.place.service;
+        if(svc==='tower')return towerMenu('tower');
+        if(svc==='relic_forge')return say(['The old forge is dormant. Its restoration requires a recovered aether core.','Return when you have recovered one.']);
+        return npcService({svc,name:this.place.name});
+      },{who:this.place.name});
+    }
+    const service=this.place.service;
+    if(service==='tower_lobby')return towerMenu('tower');
+    if(service==='tower_archive')return aincradArchive();
+    if(service==='relic_forge')return say(['THE RELIC & RUNE FORGE','The forge is waiting for an aether core.','Speak with Vesper Runebinder after recovering one.']);
+    if(service==='world_map')return push(new WorldMap());
+    if(service==='quest_board')return push(new SideQuestBoard(G.map,'CROWNWARD NOTICE BOARD'));
+    if(service==='crafting_hall')return push(new CraftScene());
+    const svc={bank:'bank',auction_house:'auction',market:'vendor',guild_hall:'guild',party_finder:'lfg',raid_registration:'lfg',blacksmith:'blacksmith',inn:'inn',class_trainers:'trainer',healing:'healing',flight_master:'portal',portal_hub:'portal',stable:'stable'}[service];
+    if(service==='healing'){const D=derive(G);G.hp=D.hpMax;G.res=resMax(G,D);SFX.heal();saveGame();return say('The sanctuary restores your party.');}
+    if(svc)return npcService({svc,name:this.place.name});
+    return say(this.place.name);
+  }
+  draw(){
+    const kind=this.place.service;
+    const themes={
+      bank:['#aa936f','#e0c78d','#5b4936'],auction_house:['#a98b61','#d9b06c','#62432f'],
+      market:['#bd9665','#e0c17d','#6d4530'],guild_hall:['#756c68','#c6aa75','#423944'],
+      party_finder:['#756c68','#c6aa75','#423944'],raid_registration:['#756c68','#c6aa75','#423944'],
+      blacksmith:['#6f4b3c','#c9824e','#382a2b'],crafting_hall:['#9a7658','#d6b17a','#594333'],
+      relic_forge:['#544a6c','#b29bd7','#342d4b'],class_trainers:['#797b91','#d0c9a4','#3d4056'],
+      healing:['#76957c','#b9d6a7','#3e5c4b'],inn:['#a77d57','#d8b47c','#5b3c2c'],
+      flight_master:['#708c9e','#c4d8df','#3b5264'],portal_hub:['#71659b','#c1a9ef','#40365f'],
+      stable:['#9b7957','#c8a578','#503a2c'],tower_lobby:['#8a7958','#e1c77c','#55452c'],
+      tower_archive:['#91836d','#d7c69f','#514638'],world_map:['#91836d','#d7c69f','#514638'],
+      quest_board:['#9b7957','#d0a978','#503a2c']
+    };
+    const [floor,trim,shadow]=themes[kind]||['#9b7957','#d0a978','#503a2c'];
+    fill(0,0,W,H,'#171923');fill(8,8,144,128,shadow);fill(12,12,136,116,floor);
+    fill(18,18,124,10,shadow);fill(22,22,116,3,trim);
+    fill(18,104,124,15,shadow);fill(22,107,116,7,'#4b342c');
+    fill(22,38,28,55,shadow);fill(25,41,22,48,trim);
+    fill(110,38,28,55,shadow);fill(113,41,22,48,trim);
+    fill(65,30,30,30,shadow);fill(69,34,22,22,trim);
+    fill(69,81,22,25,shadow);fill(73,84,14,22,'#3c2b29');
+    for(let n=0;n<5;n++){const x=30+n*24;fill(x,30,3,7,trim);fill(x-2,28,7,2,shadow);}
+    if(kind==='bank'){fill(112,43,20,42,'#62533f');fill(116,48,12,32,'#d8c18a');fill(120,58,4,4,'#6c583a');}
+    else if(kind==='blacksmith'||kind==='relic_forge'){fill(104,78,24,12,'#3a3033');fill(109,73,14,8,trim);fill(113,67,6,7,'#f1a04d');fill(115,63,3,5,'#f7d17b');}
+    else if(kind==='guild_hall'||kind==='party_finder'||kind==='raid_registration'){for(let n=0;n<3;n++){const x=42+n*34;fill(x,39,11,26,shadow);fill(x+2,42,7,18,trim);fill(x+4,46,3,10,'#8c4246');}}
+    else if(kind==='inn'||kind==='market'){fill(35,75,25,6,shadow);fill(38,70,19,5,trim);fill(99,75,25,6,shadow);fill(102,70,19,5,trim);}
+    else if(kind==='portal_hub'||kind==='flight_master'){ctx.strokeStyle=trim;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(80,67,22,29,0,0,Math.PI*2);ctx.stroke();fill(77,43,6,46,'rgba(155,195,255,.22)');}
+    else if(kind==='tower_lobby'){fill(61,38,38,53,'#493c32');fill(67,43,26,43,'#d1b56e');fill(76,51,8,35,'#493b37');fill(69,42,22,4,'#f0d58b');}
+    else if(kind==='healing'){fill(67,45,26,34,'#9fc6a4');fill(74,51,12,22,'#e3f0d1');fill(78,47,4,30,'#e3f0d1');}
+    else if(kind==='class_trainers'){for(let n=0;n<3;n++){const x=35+n*45;fill(x,66,4,28,shadow);fill(x-5,63,14,4,trim);}}
+    else if(kind==='stable'){fill(35,48,28,42,'#6d5037');fill(40,53,18,32,'#c49a63');fill(100,48,28,42,'#6d5037');fill(105,53,18,32,'#c49a63');}
+    else if(kind==='tower_archive'||kind==='world_map'||kind==='quest_board'){fill(105,40,27,43,'#594936');for(let n=0;n<4;n++)fill(109,44+n*9,19,2,trim);}
+    fill(4,2,152,24,'#10131b');textC(this.place.name,80,5,'#f1d28b');
+    textC(this.resident?this.place.title:'AINCRAD CITY INTERIOR',80,15,'#e4d4b7');
+    if(this.resident){fill(57,42,46,34,'#44313a');fill(62,47,36,25,'#c29a68');fill(69,38,22,15,'#6a4c46');fill(75,52,10,18,'#352b32');}
+    else {fill(69,38,22,38,'#76533b');fill(74,44,12,32,'#3c2a28');}
+    fill(7,116,146,25,'#11151d');textC(this.resident?'A: SPEAK  B: RETURN':'A: USE SERVICE  B: EXIT',80,126,'#f1d28b',1);
+  }
+}
+
+// Entering a tower floor or dungeon from the city (the Ascension Lift, a resident) closes the city screens and the
+// menus they were opened from, so the floor is not left hidden underneath them.
+if (typeof enterInstance === 'function' && typeof scenes !== 'undefined') {
+  const enterInstance0 = enterInstance;
+  enterInstance = function () {
+    if (scenes.some(s => s instanceof AincradCityScene || s instanceof AincradInteriorScene)) {
+      const field = typeof Field === 'function' ? scenes.findIndex(s => s instanceof Field) : -1;
+      for (const s of scenes.slice(field + 1)) removeScene(s);
+    }
+    return enterInstance0.apply(this, arguments);
+  };
+}
+globalThis.GBQAincradCity = { definition: AINCRAD_CITY, Scene: AincradCityScene, InteriorScene: AincradInteriorScene, regions: AINCRAD_REGIONS, floor: aincradFloor, open: () => push(new AincradCityScene()) };
+Object.assign(globalThis, { aincradFloor, aincradFloorTheme, aincradFloorBanner, aincradArchive });
 
 </script>
 <script>
@@ -22622,8 +23015,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
       const bits = [];
       if (it.aspect && ASPECTS[it.aspect.id]) bits.push(`ASPECT OF ${ASPECTS[it.aspect.id].name}: ${ASPECTS[it.aspect.id].desc(it.aspect.val)}`);
       if (it.greater && it.greater.length) bits.push(`${it.greater.length} GREATER AFFIX${it.greater.length > 1 ? 'ES' : ''}.`);
-      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}.`);
-      if (it.mw) bits.push(`MASTERWORK ${it.mw}/${MW_MAX}.`);
+      if (it.tempers) bits.push(`TEMPERED ${it.tempers}/${TEMPER_MAX}${Array.isArray(it.temper) && it.temper.length ? `: ${it.temper.map(t => `+${t.v} ${(SUBSTATS[t.s] || { name: t.s }).name}`).join(', ')}` : ''}.`);
+      if (it.mw) bits.push(it.mwv === 2 ? `MASTERWORK ${it.mw}/100.` : `MASTERWORK ${it.mw * 5}/100.`);
       return bits.length ? `${bits.join(' ')} ${s}` : s;
     }; }
   // ------------------------------------------------ occultist
@@ -22648,6 +23041,8 @@ if (typeof window !== 'undefined' && typeof makeItem === 'function' && typeof Ba
           });
         }, 'Which aspect?');
       }
+      if (k === 2 && typeof TemperingScene === 'function') return push(new TemperingScene());
+      if (k === 3 && typeof MasterworkScene === 'function') return push(new MasterworkScene());
       if (k === 2) return pickItem('TEMPER which item?', o => (o.it.tempers || 0) < TEMPER_MAX, o => {
         const cats = Object.keys(TEMPER_POOLS);
         choose(cats, j => {
@@ -23896,6 +24291,1304 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR AWA
 </script>
 <script>
 'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ GEAR ENHANCEMENT +1 TO +100 (MAIN MENU > GEAR ENHANCE)
+// Every piece of gear (weapons, armour, shields and every wondrous slot: head, neck, ear, back, hands, waist,
+// legs, feet, rings, trinkets, artifacts and relics) can be ENHANCED one level at a time, from +0 to +100.
+//   * TIERS: ten tiers of ten levels (I = +1..+10 ... X = +91..+100). Each tier needs a hero level
+//     (1 / 5 / 10 / 20 / 30 / 45 / 60 / 80 / 100 / 120) and has its own base success chance
+//     (100 / 95 / 90 / 80 / 70 / 60 / 50 / 40 / 30 / 20 %).
+//   * FAILURE: up to +50 a failed attempt only costs the materials. Above +50 it also drops the item one level,
+//     unless a WARDING SCROLL is used (it is spent only when it saves the item).
+//   * PITY: every failure adds +5% to the next attempt on that item (up to +25%); a success resets it.
+//   * BONUSES: weapons gain +1% DAMAGE per level; armour and shields gain MAX HP per level and +1 ARMOUR at
+//     +25/+50/+75/+100; wondrous pieces gain MAX HP per level. Every tenth level adds a milestone bonus in the
+//     piece's own stat (crit on weapons, rings, necks and ears; resist on armour, heads and legs; and so on).
+//     HP scales with item level (x(1 + ilvl/60)), so a high-level piece stays relevant.
+//   * COST per attempt at level n: gold round(20 * n^1.5 * (1 + ilvl/40)), ENHANCEMENT STONES ceil(n/10),
+//     GLIMMER SHARDS ceil((n-50)/10) above +50, one STAR SHARD above +90.
+//   * STONES come from salvaging any gear (+1, +1 for rare+, +1 for legendary+, plus a third of the stones the
+//     item's enhancement cost), or TRANSMUTE: 5 scrap + 30 G -> 1 stone. WARDING SCROLLS: 5 stones + 2 shards + 500 G.
+// Pure rules are exported as GBQGearEnhance for tests; the game wiring runs only inside the game.
+
+const GE_MAX = 100;
+const GE_TIER_NAME = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const GE_TIER_LEVEL = [1, 5, 10, 20, 30, 45, 60, 80, 100, 120];   // hero level needed for tier t (index t-1)
+const GE_TIER_CHANCE = [100, 95, 90, 80, 70, 60, 50, 40, 30, 20]; // base success % for tier t
+const GE_SAFE_UNTIL = 50;          // failures at or below this level never lose a level
+const GE_PITY_STEP = 5, GE_PITY_MAX = 25;
+const GE_TRANSMUTE = { scrap: 5, gold: 30 };
+const GE_WARD_RECIPE = { stone: 5, shard: 2, gold: 500 };
+const GE_KINDS = ['weapon', 'armor', 'wondrous'];
+// milestone stat (every tenth level) for each kind of piece
+const GE_MILESTONE = {
+  weapon: ['crit', 1], shield: ['block', 1], armor: ['resist', 1],
+  head: ['resist', 1], neck: ['crit', 1], ear: ['crit', 1], back: ['dodge', 1], hands: ['haste', 1], waist: ['block', 1],
+  legs: ['resist', 1], feet: ['dodge', 1], ring: ['crit', 1], trinket: ['critdmg', 3], artifact: ['dmg', 2], relic: ['dmg', 2]
+};
+
+const geCanEnhance = it => !!it && GE_KINDS.includes(it.kind);
+const geLevel = it => Math.max(0, Math.min(GE_MAX, Math.floor(Number(it && it.enh) || 0)));
+const gePity = it => Math.max(0, Math.min(GE_PITY_MAX, Math.floor(Number(it && it.enhFail) || 0) * GE_PITY_STEP));
+const geTier = n => Math.max(1, Math.min(10, Math.ceil(Math.max(1, n) / 10)));   // tier of level n (1-10)
+const geScale = it => 1 + Math.max(1, Number(it && it.ilvl) || 1) / 60;
+// which milestone row a piece uses: weapons, shields, body armour, or the wondrous item's slot
+function gePieceType(it, slotOf) {
+  if (!it) return null;
+  if (it.kind === 'weapon') return 'weapon';
+  if (it.kind === 'armor') return (it.shield || (slotOf && slotOf(it) === 'offhand')) ? 'shield' : 'armor';
+  const s = String(it.slot || (slotOf && slotOf(it)) || '').replace(/[0-9]+$/, '');
+  return GE_MILESTONE[s] ? s : 'neck';
+}
+
+// All stats a piece gets from enhancement at level n (defaults to its current level), as [[stat, value]].
+function geStats(it, n, slotOf) {
+  if (!geCanEnhance(it)) return [];
+  const lv = n == null ? geLevel(it) : Math.max(0, Math.min(GE_MAX, Math.floor(n)));
+  if (!lv) return [];
+  const out = {}, add = (k, v) => { if (v) out[k] = (out[k] || 0) + v; };
+  const type = gePieceType(it, slotOf);
+  if (it.kind === 'weapon') add('dmg', lv);
+  else if (it.kind === 'armor') {
+    add('hp', Math.round(4 * lv * geScale(it)));
+    add('acb', Math.floor(lv / 25));
+  } else add('hp', Math.round(2 * lv * geScale(it)));
+  const [stat, per] = GE_MILESTONE[type] || GE_MILESTONE.neck;
+  add(stat, Math.floor(lv / 10) * per);
+  return Object.entries(out);
+}
+// Cost of an attempt to reach level n (defaults to the next level).
+function geCost(it, n) {
+  const k = n == null ? geLevel(it) + 1 : n, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round(20 * Math.pow(k, 1.5) * (1 + lv / 40)),
+    stone: Math.ceil(k / 10),
+    shard: k > GE_SAFE_UNTIL ? Math.ceil((k - GE_SAFE_UNTIL) / 10) : 0,
+    star: k > 90 ? 1 : 0
+  };
+}
+// Success chance (%) of the next attempt: the tier's base chance plus pity, never above 100.
+const geChance = (it, n) => Math.min(100, GE_TIER_CHANCE[geTier(n == null ? geLevel(it) + 1 : n) - 1] + gePity(it));
+// Stones an item's enhancement has cost so far (used by salvage refunds).
+function geSpentStones(it) { let s = 0; for (let k = 1; k <= geLevel(it); k++) s += geCost(it, k).stone; return s; }
+// Why the next attempt can't be made (null when it can). inv: { enh_stone, shard, star_shard }, gold, heroLvl.
+function geBlock(it, heroLvl, inv, gold) {
+  if (!geCanEnhance(it)) return 'Only gear can be enhanced.';
+  const lv = geLevel(it), n = lv + 1;
+  if (lv >= GE_MAX) return 'Fully enhanced (+100).';
+  const t = geTier(n);
+  if ((heroLvl || 0) < GE_TIER_LEVEL[t - 1]) return `Tier ${GE_TIER_NAME[t - 1]} (+${(t - 1) * 10 + 1}) needs hero level ${GE_TIER_LEVEL[t - 1]}.`;
+  const c = geCost(it, n), have = inv || {};
+  if ((have.enh_stone || 0) < c.stone) return `Needs ${c.stone} enhancement stone${c.stone > 1 ? 's' : ''} (you have ${have.enh_stone || 0}).`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shard${c.shard > 1 ? 's' : ''}.`;
+  if ((have.star_shard || 0) < c.star) return 'Needs 1 star shard.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// Resolve one attempt (pure). roll is a number in [0, 1); ward says a warding scroll is available.
+// Returns { success, level, fail, wardUsed, dropped, chance } — the item's new enh level and failure streak.
+function geAttempt(it, roll, ward = false) {
+  const lv = geLevel(it), n = lv + 1, chance = geChance(it, n);
+  if (lv >= GE_MAX) throw new Error('already at +100');
+  const success = roll * 100 < chance;
+  if (success) return { success: true, level: n, fail: 0, wardUsed: false, dropped: false, chance };
+  const fail = Math.min(GE_PITY_MAX / GE_PITY_STEP, Math.floor(Number(it.enhFail) || 0) + 1);
+  const risky = n > GE_SAFE_UNTIL && lv > 0;
+  if (risky && ward) return { success: false, level: lv, fail, wardUsed: true, dropped: false, chance };
+  return { success: false, level: risky ? lv - 1 : lv, fail, wardUsed: false, dropped: risky, chance };
+}
+const geTag = it => { const n = geLevel(it); return n ? `+${n}` : ''; };
+
+if (typeof globalThis !== 'undefined') globalThis.GBQGearEnhance = {
+  GE_MAX, GE_TIER_NAME, GE_TIER_LEVEL, GE_TIER_CHANCE, GE_SAFE_UNTIL, GE_PITY_STEP, GE_PITY_MAX, GE_TRANSMUTE, GE_WARD_RECIPE, GE_MILESTONE,
+  geCanEnhance, geLevel, geTier, gePieceType, geStats, geCost, geChance, geSpentStones, geBlock, geAttempt, geTag,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof ITEMS === 'undefined' || typeof SUBSTATS === 'undefined') return;
+
+ITEMS.enh_stone = { name: 'ENHANCEMENT STONE', icon: 'ne_gem_3', type: 'mat', price: 25, desc: 'Raises a piece of gear one enhancement level (+1 to +100).' };
+ITEMS.enh_ward = { name: 'WARDING SCROLL', icon: 'ne_relic_0', type: 'mat', price: 400, desc: 'Stops a failed enhancement above +50 from losing a level. Used up only when it saves the item.' };
+const slotOf = it => { try { return typeof itemSlot === 'function' ? itemSlot(it) : it.slot; } catch (_) { return it && it.slot; } };
+const stats = (it, n) => geStats(it, n, slotOf);
+window.enhanceAffixes = it => stats(it);
+window.geTag = geTag;
+
+// stats: fold enhancement into the gear affix totals
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) {
+    const s = g0.apply(this, arguments);
+    for (const slot of SLOTS) { const it = c && c.eq && c.eq[slot]; if (!it || !geLevel(it)) continue; for (const [k, v] of stats(it)) s[k] = (s[k] || 0) + v; }
+    return s;
+  };
+}
+// upgrade arrows and gear score see enhanced items as stronger
+if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + geLevel(it) * 3; }; }
+// salvage: stones from every piece of gear, plus a third of the stones its enhancement cost
+window.SALVAGE_EXTRAS = (window.SALVAGE_EXTRAS || []).concat(it => geCanEnhance(it) ? { enh_stone: 1 + ((it.rarity || 0) >= 3 ? 1 : 0) + ((it.rarity || 0) >= 5 ? 1 : 0) + Math.floor(geSpentStones(it) / 3) } : null);
+
+const statLine = ([k, v]) => `${(SUBSTATS[k] ? SUBSTATS[k].name : k.toUpperCase())} +${v}${SUBSTATS[k] && SUBSTATS[k].unit === '%' ? '%' : ''}`;
+// every piece of gear you carry: equipped first
+function gePieces() {
+  const out = [];
+  for (const slot of SLOTS) { const it = G.eq[slot]; if (geCanEnhance(it)) out.push({ it, eq: slot }); }
+  for (const it of G.bag || []) if (geCanEnhance(it)) out.push({ it, eq: null });
+  return out;
+}
+function enhanceOnce(it, useWard) {
+  const why = geBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); say(why); return null; }
+  const c = geCost(it);
+  G.gold -= c.gold; G.inv.enh_stone -= c.stone;
+  if (c.shard) G.inv.shard -= c.shard;
+  if (c.star) G.inv.star_shard -= c.star;
+  const roll = typeof R === 'function' ? R() : Math.random();
+  const r = geAttempt(it, roll, useWard && (G.inv.enh_ward || 0) > 0);
+  it.enh = r.level; it.enhFail = r.success ? 0 : r.fail;
+  if (r.wardUsed) G.inv.enh_ward -= 1;
+  const D = derive(G); G.hp = Math.min(G.hp, D.hpMax);
+  saveGame();
+  if (r.success) {
+    SFX.awaken();
+    toast(`ENHANCED +${r.level}`, it.name, itemIcon(it), 'buff');
+    if (r.level % 10 === 0) say([`${it.name} REACHED +${r.level}!`, r.level === GE_MAX ? 'FULLY ENHANCED.' : `TIER ${GE_TIER_NAME[geTier(r.level + 1) - 1]} IS NEXT.`, 'MILESTONE BONUS GAINED.']);
+  } else {
+    SFX.error();
+    toast(r.dropped ? `FAILED: DOWN TO +${r.level}` : 'ENHANCE FAILED', r.wardUsed ? 'WARDING SCROLL SAVED IT' : `NEXT TRY +${gePity(it)}% CHANCE`, itemIcon(it), 'close');
+  }
+  return r;
+}
+
+class GearEnhanceScene extends ListScene {
+  constructor() { super(6); this.ward = true; }
+  items() { return gePieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (P('select')) { // crafting: stones from scrap, warding scrolls from stones
+      const T = GE_TRANSMUTE, W = GE_WARD_RECIPE;
+      return choose([`STONE: ${T.scrap} SCRAP ${T.gold}G`, `WARD: ${W.stone}ST ${W.shard}SH ${W.gold}G`, 'CANCEL'], k => {
+        if (k === 0) {
+          if ((G.inv.scrap || 0) < T.scrap || G.gold < T.gold) { SFX.error(); return say([`${T.scrap} scrap + ${T.gold} G makes 1 stone.`, `You have ${G.inv.scrap || 0} scrap.`]); }
+          G.inv.scrap -= T.scrap; G.gold -= T.gold; addItem('enh_stone', 1); saveGame(); SFX.buy(); toast('TRANSMUTED', '+1 ENHANCEMENT STONE', ITEMS.enh_stone.icon, 'confirm');
+        } else if (k === 1) {
+          if ((G.inv.enh_stone || 0) < W.stone || (G.inv.shard || 0) < W.shard || G.gold < W.gold) { SFX.error(); return say([`A warding scroll needs ${W.stone} stones,`, `${W.shard} glimmer shards and ${W.gold} G.`]); }
+          G.inv.enh_stone -= W.stone; G.inv.shard -= W.shard; G.gold -= W.gold; addItem('enh_ward', 1); saveGame(); SFX.buy(); toast('CRAFTED', '+1 WARDING SCROLL', ITEMS.enh_ward.icon, 'confirm');
+        }
+      }, 'ENHANCEMENT CRAFTING');
+    }
+    if (P('start')) { this.ward = !this.ward; SFX.select(); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    if (P('a')) enhanceOnce(row.it, this.ward);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('GEAR ENHANCE', 4, 13, 'gold'); textR(`STONES ${G.inv.enh_stone || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO ENHANCE.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, lv = geLevel(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 112);
+      textR(lv ? `+${lv}` : '+0', 152, y, lv >= GE_MAX ? 'gold' : lv ? 3 : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    const lv = geLevel(it), next = lv < GE_MAX ? lv + 1 : 0;
+    frame(2, 84, 156, 50);
+    // progress bar to +100
+    fill(6, 88, 100, 4, 2); fill(6, 88, lv, 4, 'gold');
+    text(`+${lv}/${GE_MAX}`, 110, 86, 'gold');
+    const now = stats(it).slice(0, 2).map(statLine);
+    text(now.length ? now.join('  ') : 'NOT ENHANCED', 6, 96, 3, 1, 150);
+    if (next) {
+      const c = geCost(it, next), t = geTier(next), lvlOk = G.lvl >= GE_TIER_LEVEL[t - 1];
+      const before = Object.fromEntries(stats(it)), diff = stats(it, next).map(([k, v]) => [k, v - (before[k] || 0)]).filter(([, v]) => v > 0).slice(0, 2);
+      text(`NEXT +${next}: ${diff.map(statLine).join(' ') || '-'}`, 6, 105, 2, 1, 150);
+      const parts = [`${c.stone}ST`, c.shard ? `${c.shard}SH` : '', c.star ? `${c.star}STAR` : '', `${c.gold}G`].filter(Boolean).join(' ');
+      text(lvlOk ? `${geChance(it, next)}%  ${parts}` : `TIER ${GE_TIER_NAME[t - 1]} NEEDS HERO LV ${GE_TIER_LEVEL[t - 1]}`, 6, 114, lvlOk ? 3 : 'red', 1, 150);
+      const risky = next > GE_SAFE_UNTIL, wards = G.inv.enh_ward || 0, guarded = this.ward && wards > 0;
+      const line = !risky ? 'SAFE: FAIL KEEPS LEVEL' : guarded ? `WARD ON (${wards})  ST:OFF` : wards ? 'FAIL -1 LV  ST:WARD ON' : 'FAIL = -1 LEVEL';
+      text(line, 6, 123, risky && !guarded ? 'red' : 2, 1, 150);
+    } else text('FULLY ENHANCED', 6, 110, 'gold');
+    fill(0, 135, W, 9, 0);
+    text('A:ENHANCE', 3, 136, 'gold'); textR('SEL:CRAFT', 157, 136, 2);
+  }
+}
+window.GearEnhanceScene = GearEnhanceScene;
+
+// main-menu entry, right after GEAR AWAKENING
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('GEAR ENHANCE')) { const at = L.indexOf('GEAR AWAKENING') >= 0 ? L.indexOf('GEAR AWAKENING') : L.indexOf('ARMOURY'); L.splice(at >= 0 ? at + 1 : L.length, 0, 'GEAR ENHANCE'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'GEAR ENHANCE') { SFX.select(); return push(new GearEnhanceScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'GEAR ENHANCE': 'Enhance any gear from +1 to +100: ten tiers, milestone bonuses every 10 levels.' });
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ TEMPERING & MASTERWORK (MAIN MENU > TEMPERING / MASTERWORK)
+// Full screens for the two action-RPG crafting systems the OCCULTIST introduced (src/d4_gear.js).
+// TEMPERING
+//   * 12 RECIPES in four families (OFFENSIVE, DEFENSIVE, UTILITY, ELEMENTAL). Each recipe lists the stats it can
+//     roll and the gear it fits (weapons, armour, jewellery); some need a hero level.
+//   * Every item has 2 TEMPER SLOTS. Tempering an empty slot rolls one of the recipe's stats, with a value from
+//     60% to 100% of its range (scaled by item level).
+//   * REROLL a slot to roll its recipe again. Each item has 5 TEMPER DURABILITY; every reroll uses one, and at 0
+//     the tempers are locked in. Older tempers (from the Occultist) still count towards the 2 slots.
+//   * TEMPER LEVEL 1-100: a tempered item starts at level 1; each level adds 3% to its temper lines (x3.97 at 100),
+//     and every 25 levels restores one point of temper durability. Ten tiers of ten levels share the masterwork
+//     tier names and hero-level gates; levels cost gold and scrap, plus shards above 50 and an ember soul every
+//     tenth level above 80.
+//   * COST of a temper: gold 100 + 5 x ilvl (rerolls 60%) and 4 scrap; ELEMENTAL recipes also take 1 glimmer shard.
+// MASTERWORK 1-100
+//   * 100 RANKS in ten tiers of ten (BRONZE, IRON, STEEL, SILVER, GOLD, PLATINUM, MITHRIL, ADAMANT, CELESTIAL,
+//     DIVINE), each tier gated by hero level (1 / 10 / 20 / 30 / 40 / 55 / 70 / 85 / 100 / 120). Each rank adds 1% to
+//     the item's affixes and tempers; every tenth rank is CRITICAL and adds a further 25% to one affix.
+//   * COST: gold, scrap, glimmer shards from rank 31, an ember soul every fifth rank from 61, a star shard from 91.
+//   * RESET returns an item to rank 0 (its original affixes) for gold, to chase better critical rolls.
+//   * Items masterworked under the old 12-rank rule convert on sight: rank x 5 (old 5%/rank = new 1%/rank).
+// Saves keep working: masterwork still rewrites affixes from it.mwBase like the Occultist did, and new tempers
+// live in it.temper (counted in it.tempers too). Pure rules are exported as GBQTemperMasterwork for tests.
+
+const TM_SLOTS = 2, TM_DURABILITY = 5, MW_RANKS = 100, MW_STEP = 0.01, MW_CRIT = 0.25, TL_MAX = 100, TL_STEP = 0.03;
+const TM_GEAR = ['weapon', 'armor', 'wondrous'];
+// recipe: family, display name, [stat, low, high] (values before item-level scaling), gear kinds, hero level
+const TEMPER_RECIPES = {
+  weapon_mastery: { fam: 'OFFENSIVE', name: 'WEAPON MASTERY', stats: [['dmg', 3, 7], ['critdmg', 6, 14], ['hit', 1, 2]], kinds: ['weapon'], lvl: 1 },
+  precision: { fam: 'OFFENSIVE', name: 'PRECISION', stats: [['crit', 1, 4], ['critdmg', 5, 12]], kinds: ['weapon', 'wondrous'], lvl: 1 },
+  tempo: { fam: 'OFFENSIVE', name: 'TEMPO', stats: [['haste', 2, 5], ['dmg', 2, 5]], kinds: ['weapon', 'wondrous'], lvl: 15 },
+  bulwark: { fam: 'DEFENSIVE', name: 'BULWARK', stats: [['hp', 10, 24], ['acb', 1, 1], ['block', 1, 4]], kinds: ['armor'], lvl: 1 },
+  evasion: { fam: 'DEFENSIVE', name: 'EVASION', stats: [['dodge', 1, 4], ['resist', 2, 5]], kinds: ['armor', 'wondrous'], lvl: 1 },
+  fortitude: { fam: 'DEFENSIVE', name: 'FORTITUDE', stats: [['hp', 14, 30], ['resist', 3, 6]], kinds: ['armor', 'wondrous'], lvl: 20 },
+  fortune: { fam: 'UTILITY', name: 'FORTUNE', stats: [['mf', 4, 10], ['gf', 4, 10]], kinds: ['wondrous', 'armor'], lvl: 1 },
+  vitality: { fam: 'UTILITY', name: 'VITALITY', stats: [['leech', 1, 2], ['heal', 3, 7]], kinds: TM_GEAR, lvl: 10 },
+  scholar: { fam: 'UTILITY', name: 'SCHOLAR', stats: [['xp', 3, 6], ['heal', 2, 5]], kinds: ['wondrous'], lvl: 1 },
+  inferno: { fam: 'ELEMENTAL', name: 'INFERNO', stats: [['fire', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 10 },
+  tempest: { fam: 'ELEMENTAL', name: 'TEMPEST', stats: [['lightning', 5, 11], ['cold', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 25 },
+  umbral: { fam: 'ELEMENTAL', name: 'UMBRAL', stats: [['necrotic', 5, 11], ['radiant', 5, 11]], kinds: ['weapon', 'wondrous'], lvl: 40 },
+};
+const TEMPER_FAMILIES = ['OFFENSIVE', 'DEFENSIVE', 'UTILITY', 'ELEMENTAL'];
+const MW_TIER_NAMES = ['BRONZE', 'IRON', 'STEEL', 'SILVER', 'GOLD', 'PLATINUM', 'MITHRIL', 'ADAMANT', 'CELESTIAL', 'DIVINE'];
+const MW_TIER_LEVEL = [1, 10, 20, 30, 40, 55, 70, 85, 100, 120];
+const MW_TIERS = MW_TIER_NAMES.map((name, i) => ({ name, from: i * 10 + 1, to: i * 10 + 10, lvl: MW_TIER_LEVEL[i] }));
+
+const tmIsGear = it => !!it && TM_GEAR.includes(it.kind);
+const tmScale = it => 1 + Math.max(1, Number(it && it.ilvl) || 1) / 60;
+const tmTempers = it => Array.isArray(it && it.temper) ? it.temper.filter(t => t && TEMPER_RECIPES[t.r]) : [];
+// tempers made by the old Occultist menu were merged into affixes; they still use up slots
+const tmLegacy = it => Math.max(0, Math.min(TM_SLOTS, Math.floor(Number(it && it.tempers) || 0) - tmTempers(it).length));
+const tmFreeSlots = it => Math.max(0, TM_SLOTS - tmLegacy(it) - tmTempers(it).length);
+const tmDurability = it => it && it.temperDur != null ? Math.max(0, Math.min(TM_DURABILITY, Math.floor(Number(it.temperDur) || 0))) : TM_DURABILITY;
+const tmRecipesFor = (it, heroLvl = 9999) => Object.entries(TEMPER_RECIPES).filter(([, r]) => tmIsGear(it) && r.kinds.includes(it.kind) && heroLvl >= r.lvl).map(([id]) => id);
+// value of one recipe stat at roll quality q in [0, 1] (60%..100% of the range, scaled by item level)
+function tmValue(it, recipeId, stat, q) {
+  const line = (TEMPER_RECIPES[recipeId] || { stats: [] }).stats.find(s => s[0] === stat);
+  if (!line) return 0;
+  const [, lo, hi] = line, quality = 0.6 + 0.4 * Math.max(0, Math.min(1, q));
+  const raw = (lo + (hi - lo) * quality) * (stat === 'acb' ? 1 : tmScale(it));
+  return Math.max(1, Math.round(raw));
+}
+// roll a temper line: r1 picks the stat, r2 the quality
+function tmRoll(it, recipeId, r1, r2) {
+  const rec = TEMPER_RECIPES[recipeId]; if (!rec) throw new Error('unknown recipe');
+  const [stat] = rec.stats[Math.min(rec.stats.length - 1, Math.floor(r1 * rec.stats.length))];
+  return { r: recipeId, s: stat, v: tmValue(it, recipeId, stat, r2) };
+}
+const tmCost = (it, reroll = false, recipeId = null) => {
+  const lv = Math.max(1, Number(it && it.ilvl) || 1), elemental = recipeId && TEMPER_RECIPES[recipeId] && TEMPER_RECIPES[recipeId].fam === 'ELEMENTAL';
+  return { gold: Math.round((100 + lv * 5) * (reroll ? 0.6 : 1)), scrap: 4, shard: elemental ? 1 : 0 };
+};
+// why a temper (slot === null) or a reroll of slot n can't happen; null when it can
+function tmBlock(it, recipeId, slot, heroLvl, inv, gold) {
+  if (!tmIsGear(it)) return 'Only gear can be tempered.';
+  const rec = TEMPER_RECIPES[recipeId]; if (!rec) return 'Unknown recipe.';
+  if (!rec.kinds.includes(it.kind)) return `${rec.name} does not fit this item.`;
+  if ((heroLvl || 0) < rec.lvl) return `${rec.name} needs hero level ${rec.lvl}.`;
+  if (slot == null && !tmFreeSlots(it)) return 'Both temper slots are used. Reroll one instead.';
+  if (slot != null) { if (!tmTempers(it)[slot]) return 'That slot has no temper to reroll.'; if (!tmDurability(it)) return 'No temper durability left: these tempers are final.'; }
+  const c = tmCost(it, slot != null, recipeId), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shard.`;
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// temper stats as [[stat, value]], boosted by the item's masterwork rank
+// masterwork rank 0-100; items from the old 12-rank rule (no mwv marker) read as rank x 5
+const mwLegacy = it => !!it && Number(it.mw) > 0 && it.mwv !== 2;
+const tmRank = it => { const r = Math.floor(Number(it && it.mw) || 0); return Math.max(0, Math.min(MW_RANKS, mwLegacy(it) ? r * 5 : r)); };
+const tlLevel = it => tmTempers(it).length ? Math.max(1, Math.min(TL_MAX, Math.floor(Number(it && it.tl) || 1))) : 0;
+const tlFactor = it => 1 + TL_STEP * Math.max(0, tlLevel(it) - 1);
+function tmStats(it) {
+  const m = (1 + MW_STEP * tmRank(it)) * tlFactor(it), out = {};
+  for (const t of tmTempers(it)) out[t.s] = (out[t.s] || 0) + Math.max(1, Math.round(t.v * m));
+  return Object.entries(out);
+}
+
+// ---------------- masterwork
+const mwTier = rank => MW_TIERS[Math.max(0, Math.min(9, Math.ceil(Math.max(1, rank) / 10) - 1))];
+function mwCost(it, rank) { // cost of reaching `rank` (defaults to the next one)
+  const k = rank == null ? tmRank(it) + 1 : rank, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round((60 + lv * 3) * Math.pow(1.055, k - 1)),
+    scrap: 2 + Math.ceil(k / 4),
+    shard: k > 30 ? Math.ceil((k - 30) / 10) : 0,
+    ember: k > 60 && k % 5 === 0 ? 1 : 0,
+    star: k > 90 ? 1 : 0
+  };
+}
+function mwBlock(it, heroLvl, inv, gold) {
+  if (!tmIsGear(it)) return 'Only gear can be masterworked.';
+  const base = it.mwBase || it.affixes || [];
+  if (!base.length && !tmTempers(it).length) return 'This item has no affixes to improve.';
+  const k = tmRank(it) + 1;
+  if (k > MW_RANKS) return 'Fully masterworked (100).';
+  const t = mwTier(k);
+  if ((heroLvl || 0) < t.lvl) return `${t.name} ranks (${t.from}-${t.to}) need hero level ${t.lvl}.`;
+  const c = mwCost(it, k), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
+  if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
+  if ((have.star_shard || 0) < c.star) return 'Needs 1 star shard.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// affixes at a rank: base * (1 + 1% per rank + 25% per critical roll on that affix)
+function mwAffixes(base, rank, crit) {
+  return (base || []).map(([k, v], i) => [k, Math.max(1, Math.round(v * (1 + MW_STEP * rank + MW_CRIT * (crit || []).filter(c => c === i).length)))]);
+}
+// apply one rank (pure): returns { mw, mwv, mwBase, mwCrit, affixes, critIndex }
+function mwApply(it, roll) {
+  const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice());
+  const rank = tmRank(it) + 1, crit = (it.mwCrit || []).slice();
+  let critIndex = null;
+  if (rank % 10 === 0 && base.length) { critIndex = Math.min(base.length - 1, Math.floor(roll * base.length)); crit.push(critIndex); }
+  return { mw: rank, mwv: 2, mwBase: base, mwCrit: crit, affixes: mwAffixes(base, rank, crit), critIndex };
+}
+const mwResetCost = it => Math.round(120 * Math.max(1, Math.ceil(tmRank(it) / 5)) * (1 + Math.max(1, Number(it && it.ilvl) || 1) / 20));
+function mwReset(it) { const base = it.mwBase ? it.mwBase.map(a => a.slice()) : (it.affixes || []).map(a => a.slice()); return { mw: 0, mwv: 2, mwBase: null, mwCrit: [], affixes: base }; }
+
+// ---------------- temper level
+function tlCost(it, level) { // cost of reaching temper level `level` (defaults to the next one)
+  const n = level == null ? tlLevel(it) + 1 : level, lv = Math.max(1, Number(it && it.ilvl) || 1);
+  return {
+    gold: Math.round(40 * Math.pow(n, 1.4) * (1 + lv / 40)),
+    scrap: Math.ceil(n / 5),
+    shard: n > 50 ? Math.ceil((n - 50) / 10) : 0,
+    ember: n > 80 && n % 10 === 0 ? 1 : 0
+  };
+}
+function tlBlock(it, heroLvl, inv, gold) {
+  if (!tmTempers(it).length) return 'Temper this item first (TEMPER LEVEL raises its temper lines).';
+  const n = tlLevel(it) + 1;
+  if (n > TL_MAX) return 'Temper level is maxed (100).';
+  const t = mwTier(n);
+  if ((heroLvl || 0) < t.lvl) return `Temper levels ${t.from}-${t.to} need hero level ${t.lvl}.`;
+  const c = tlCost(it, n), have = inv || {};
+  if ((have.scrap || 0) < c.scrap) return `Needs ${c.scrap} scrap.`;
+  if ((have.shard || 0) < c.shard) return `Needs ${c.shard} glimmer shards.`;
+  if ((have.ember || 0) < c.ember) return 'Needs 1 ember soul.';
+  if ((gold || 0) < c.gold) return `Needs ${c.gold} G.`;
+  return null;
+}
+// raise one temper level (pure): new level and durability (every 25 levels restores one point)
+function tlApply(it) {
+  const n = tlLevel(it) + 1, dur = tmDurability(it);
+  return { tl: n, temperDur: n % 25 === 0 ? Math.min(TM_DURABILITY, dur + 1) : dur };
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQTemperMasterwork = {
+  TM_SLOTS, TM_DURABILITY, MW_RANKS, MW_STEP, MW_CRIT, TL_MAX, TL_STEP, TEMPER_RECIPES, TEMPER_FAMILIES, MW_TIERS,
+  tmIsGear, tmTempers, tmLegacy, tmFreeSlots, tmDurability, tmRecipesFor, tmValue, tmRoll, tmCost, tmBlock, tmStats,
+  tmRank, mwLegacy, mwTier, mwCost, mwBlock, mwAffixes, mwApply, mwResetCost, mwReset,
+  tlLevel, tlFactor, tlCost, tlBlock, tlApply,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof ITEMS === 'undefined' || typeof SUBSTATS === 'undefined') return;
+
+window.temperAffixes = it => tmStats(it);
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) {
+    const s = g0.apply(this, arguments);
+    for (const slot of SLOTS) { const it = c && c.eq && c.eq[slot]; if (!it || !tmTempers(it).length) continue; for (const [k, v] of tmStats(it)) s[k] = (s[k] || 0) + v; }
+    return s;
+  };
+}
+if (typeof itemScore === 'function') { const s0 = itemScore; itemScore = function (c, it) { return s0.apply(this, arguments) + tmTempers(it).length * 6 + tlLevel(it) * 0.5 + tmRank(it) * 0.5; }; }
+
+const statName = k => (SUBSTATS[k] ? SUBSTATS[k].name : k.toUpperCase());
+const statLine = ([k, v]) => `${statName(k)} +${v}${SUBSTATS[k] && SUBSTATS[k].unit === '%' ? '%' : ''}`;
+const recipeLine = id => { const r = TEMPER_RECIPES[id]; return `${r.name}: ${r.stats.map(([k]) => statName(k)).join(' / ')}`; };
+function gearPieces() {
+  const out = [];
+  for (const slot of SLOTS) { const it = G.eq[slot]; if (tmIsGear(it)) out.push({ it, eq: slot }); }
+  for (const it of G.bag || []) if (tmIsGear(it)) out.push({ it, eq: null });
+  return out;
+}
+function payFor(c) {
+  G.gold -= c.gold; G.inv.scrap -= c.scrap || 0;
+  if (c.shard) G.inv.shard -= c.shard;
+  if (c.ember) G.inv.ember -= c.ember;
+  if (c.star) G.inv.star_shard -= c.star;
+}
+const refresh = () => { const D = derive(G); G.hp = Math.min(G.hp, D.hpMax); saveGame(); };
+const roll = () => (typeof R === 'function' ? R() : Math.random());
+
+function temperInto(it, recipeId, slot) {
+  const why = tmBlock(it, recipeId, slot, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+  payFor(tmCost(it, slot != null, recipeId));
+  const line = tmRoll(it, recipeId, roll(), roll()), list = tmTempers(it).slice();
+  if (slot == null) list.push(line); else { list[slot] = line; it.temperDur = tmDurability(it) - 1; }
+  it.temper = list; it.tempers = tmLegacy(it) + list.length;
+  if (it.temperDur == null) it.temperDur = TM_DURABILITY;
+  if (!it.tl) it.tl = 1;
+  refresh(); SFX.temper();
+  toast(slot == null ? 'TEMPERED' : 'REROLLED', statLine([line.s, line.v]), itemIcon(it), 'buff');
+}
+
+function raiseTemperLevel(it) {
+  const why = tlBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+  payFor(tlCost(it));
+  const before = tmDurability(it), r = tlApply(it);
+  it.tl = r.tl; it.temperDur = r.temperDur;
+  refresh(); SFX.temper();
+  toast(`TEMPER LV ${r.tl}`, `TEMPERS +${Math.round(TL_STEP * (r.tl - 1) * 100)}%`, itemIcon(it), 'buff');
+  if (r.temperDur > before) say([`TEMPER LEVEL ${r.tl}!`, 'One point of temper durability restored.']);
+}
+class TemperingScene extends ListScene {
+  constructor() { super(6); }
+  items() { return gearPieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    const it = row.it;
+    if (P('select')) return say(tmRecipesFor(it).map(id => `${recipeLine(id)}${G.lvl < TEMPER_RECIPES[id].lvl ? ` (LV${TEMPER_RECIPES[id].lvl})` : ''}`));
+    if (!P('a')) return;
+    const tempers = tmTempers(it), opts = [], acts = [];
+    if (tmFreeSlots(it)) { opts.push('ADD TEMPER'); acts.push(['add']); }
+    tempers.forEach((t, i) => { opts.push(`REROLL ${i + 1}: ${statName(t.s).slice(0, 10)}`); acts.push(['reroll', i]); });
+    if (tempers.length && tlLevel(it) < TL_MAX) { opts.push(`TEMPER LEVEL ${tlLevel(it) + 1}`); acts.push(['level']); }
+    if (!opts.length) { SFX.error(); return say(tmLegacy(it) ? 'Both slots hold older tempers, which cannot be rerolled.' : 'Nothing to temper.'); }
+    opts.push('CANCEL');
+    choose(opts, k => {
+      const act = acts[k]; if (!act) return;
+      if (act[0] === 'level') return raiseTemperLevel(it);
+      if (act[0] === 'reroll') {
+        const t = tempers[act[1]], c = tmCost(it, true, t.r);
+        return choose([`REROLL (${c.gold}G ${c.scrap}SCRAP${c.shard ? ' 1SH' : ''})`, 'BACK'], j => { if (j === 0) temperInto(it, t.r, act[1]); }, `${recipeLine(t.r)}. Durability ${tmDurability(it)}/${TM_DURABILITY}.`);
+      }
+      const fams = TEMPER_FAMILIES.filter(f => tmRecipesFor(it).some(id => TEMPER_RECIPES[id].fam === f));
+      choose(fams.concat('CANCEL'), j => {
+        if (j < 0 || j >= fams.length) return;
+        const ids = tmRecipesFor(it).filter(id => TEMPER_RECIPES[id].fam === fams[j]);
+        choose(ids.map(id => `${TEMPER_RECIPES[id].name}${G.lvl < TEMPER_RECIPES[id].lvl ? ` (LV${TEMPER_RECIPES[id].lvl})` : ''}`).concat('CANCEL'), q => {
+          if (q < 0 || q >= ids.length) return;
+          const id = ids[q], c = tmCost(it, false, id), rec = TEMPER_RECIPES[id];
+          const ranges = rec.stats.map(([s]) => `${statName(s)} ${tmValue(it, id, s, 0)}-${tmValue(it, id, s, 1)}`).join(', ');
+          choose([`TEMPER (${c.gold}G ${c.scrap}SCRAP${c.shard ? ' 1SH' : ''})`, 'BACK'], z => { if (z === 0) temperInto(it, id, null); }, `${rec.name} rolls one of: ${ranges}.`);
+        }, `${fams[j]} RECIPES`);
+      }, 'CHOOSE A RECIPE FAMILY');
+    }, `TEMPER ${it.name.slice(0, 18)}`);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('TEMPERING', 4, 13, 'gold'); textR(`SCRAP ${G.inv.scrap || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO TEMPER.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, used = TM_SLOTS - tmFreeSlots(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 118);
+      for (let s = 0; s < TM_SLOTS; s++) fill(140 + s * 7, y + 2, 5, 5, s < used ? 'gold' : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    frame(2, 84, 156, 50);
+    text(`LV ${tlLevel(it)}/${TL_MAX}  SLOTS ${TM_SLOTS - tmFreeSlots(it)}/${TM_SLOTS}  DUR ${tmDurability(it)}/${TM_DURABILITY}`, 6, 87, 'gold', 1, 150);
+    const tempers = tmTempers(it), m = (1 + MW_STEP * tmRank(it)) * tlFactor(it);
+    for (let s = 0; s < TM_SLOTS; s++) {
+      const t = tempers[s], y = 97 + s * 9;
+      if (t) text(`${s + 1} ${statLine([t.s, Math.max(1, Math.round(t.v * m))])} ${TEMPER_RECIPES[t.r].name}`, 6, y, 3, 1, 150);
+      else text(s < tempers.length + tmLegacy(it) ? `${s + 1} OLDER TEMPER (IN AFFIXES)` : `${s + 1} EMPTY`, 6, y, 2, 1, 150);
+    }
+    if (tempers.length && tlLevel(it) < TL_MAX) {
+      const c = tlCost(it), t = mwTier(tlLevel(it) + 1);
+      text(G.lvl >= t.lvl ? `NEXT LV ${c.gold}G ${c.scrap}SCRAP${c.shard ? ` ${c.shard}SH` : ''}${c.ember ? ' 1EM' : ''}` : `LV ${t.from}+ NEEDS HERO LV ${t.lvl}`, 6, 118, G.lvl >= t.lvl ? 2 : 'red', 1, 150);
+    } else { const c = tmCost(it); text(`COST ${c.gold}G ${c.scrap}SCRAP, REROLL ${tmCost(it, true).gold}G`, 6, 118, 2, 1, 150); }
+    fill(0, 135, W, 9, 0);
+    text('A:TEMPER', 3, 136, 'gold'); textR('SEL:RECIPES', 157, 136, 2);
+  }
+}
+
+class MasterworkScene extends ListScene {
+  constructor() { super(6); }
+  items() { return gearPieces(); }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    const row = this.items()[this.i]; if (!row) return;
+    const it = row.it;
+    if (P('select') && tmRank(it)) {
+      const cost = mwResetCost(it);
+      return choose([`RESET (${cost}G)`, 'CANCEL'], k => {
+        if (k !== 0) return;
+        if (G.gold < cost) { SFX.error(); return say(`Resetting costs ${cost} G.`); }
+        G.gold -= cost; Object.assign(it, mwReset(it)); refresh(); SFX.reforge();
+        toast('MASTERWORK RESET', it.name, itemIcon(it), 'confirm');
+      }, 'Return this item to rank 0? Materials are not refunded.');
+    }
+    if (!P('a')) return;
+    const why = mwBlock(it, G.lvl, G.inv, G.gold); if (why) { SFX.error(); return say(why); }
+    payFor(mwCost(it));
+    const r = mwApply(it, roll());
+    it.mw = r.mw; it.mwv = r.mwv; it.mwBase = r.mwBase; it.mwCrit = r.mwCrit; it.affixes = r.affixes;
+    refresh();
+    if (r.critIndex != null) { SFX.levelup(); say([`CRITICAL MASTERWORK! RANK ${r.mw}`, `${statName(r.mwBase[r.critIndex][0])} +25%.`, r.mw >= MW_RANKS ? 'FULLY MASTERWORKED.' : `${mwTier(r.mw + 1).name} TIER NEXT.`]); }
+    else { SFX.craft(); toast(`MASTERWORK ${r.mw}/${MW_RANKS}`, it.name, itemIcon(it), 'buff'); }
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const L = this.items();
+    text('MASTERWORK', 4, 13, 'gold'); textR(`SH ${G.inv.shard || 0} EM ${G.inv.ember || 0} ST ${G.inv.star_shard || 0}`, 156, 13, 2);
+    if (!L.length) { textC('NO GEAR TO MASTERWORK.', 80, 60, 2); textC('B  BACK', 80, 136, 2); return; }
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, row = L[k]; if (!row) break;
+      const it = row.it, y = 23 + r * 10, sel = k === this.i, rank = tmRank(it);
+      if (sel) fill(2, y - 1, 152, 10, 1);
+      const ic = itemIcon(it); if (ic && IMG[ic]) blit(sprFit(ic, 8), 4, y); else fill(5, y + 1, 6, 6, rarityCol(it.rarity || 1));
+      text(it.name, 15, y, row.eq ? 'gold' : 3, 1, 112);
+      textR(`${rank}/${MW_RANKS}`, 152, y, rank >= MW_RANKS ? 'gold' : rank ? 3 : 2);
+    }
+    this.scrollbar(155, 23, 59);
+    const row = L[this.i], it = row && row.it; if (!it) return;
+    const rank = tmRank(it), next = rank < MW_RANKS ? rank + 1 : 0;
+    frame(2, 84, 156, 50);
+    // twelve pips, critical ranks taller
+    // progress to 100, with a tick at every critical rank
+    fill(6, 88, 100, 4, 2); fill(6, 88, rank, 4, 'gold');
+    for (let k = 10; k < MW_RANKS; k += 10) fill(5 + k, 87, 1, 6, 0);
+    text(rank ? mwTier(rank).name.slice(0, 9) : '-', 110, 86, 'gold');
+    const now = (it.affixes || []).slice(0, 2);
+    text(now.length ? now.map(statLine).join('  ') : 'NO AFFIXES', 6, 96, 3, 1, 150);
+    if (next) {
+      const base = it.mwBase || it.affixes || [], after = mwAffixes(base, next, it.mwCrit || []).slice(0, 2);
+      text(`NEXT ${next}: ${after.map(statLine).join('  ')}`, 6, 105, 2, 1, 150);
+      const c = mwCost(it, next), t = mwTier(next), lvlOk = G.lvl >= t.lvl;
+      const parts = [`${c.scrap}SCRAP`, c.shard ? `${c.shard}SH` : '', c.ember ? '1EM' : '', c.star ? '1STAR' : '', `${c.gold}G`].filter(Boolean).join(' ');
+      text(lvlOk ? parts : `${t.name} NEEDS HERO LV ${t.lvl}`, 6, 114, lvlOk ? 3 : 'red', 1, 150);
+      text(next % 10 === 0 ? 'CRITICAL RANK: +25% TO ONE AFFIX' : `RANK ${next}/${MW_RANKS}  ${t.name}`, 6, 123, next % 10 === 0 ? 'gold' : 2, 1, 150);
+    } else text('FULLY MASTERWORKED', 6, 110, 'gold');
+    fill(0, 135, W, 9, 0);
+    text('A:UPGRADE', 3, 136, 'gold'); textR(rank ? 'SEL:RESET' : '', 157, 136, 2);
+  }
+}
+Object.assign(window, { TemperingScene, MasterworkScene });
+
+// main menu: TEMPERING and MASTERWORK after GEAR ENHANCE (or the OCCULTIST)
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('TEMPERING')) {
+      const anchor = ['GEAR ENHANCE', 'GEAR AWAKENING', 'OCCULTIST'].map(n => L.indexOf(n)).find(i => i >= 0);
+      L.splice(anchor >= 0 ? anchor + 1 : L.length, 0, 'TEMPERING', 'MASTERWORK');
+    }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () {
+    const o = P('a') && this.items()[this.i];
+    if (o === 'TEMPERING') { SFX.select(); return push(new TemperingScene()); }
+    if (o === 'MASTERWORK') { SFX.select(); return push(new MasterworkScene()); }
+    return u0.apply(this, arguments);
+  };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, {
+  TEMPERING: 'Up to 2 temper lines from 12 recipes, rerolls, and temper level 1-100 (+3% per level).',
+  MASTERWORK: 'Masterwork 1-100 in ten tiers: +1% affixes per rank, critical +25% every tenth rank.',
+});
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ SPELL SCHOOL MASTERY 1-100 (MAIN MENU > SPELL SCHOOLS)
+// Every character masters each of the 8 spell schools from level 1 to 100 by casting that school's spells.
+//   * RANKS: ten named ranks of ten levels (INITIATE ... ASCENDANT).
+//   * SCHOOL STAT & SUB-SCHOOLS: each school has its own stat (EVOCATION, NECROMANCY ...) and three SUB-SCHOOLS
+//     (STORM: FIRE / FROST / LIGHTNING ...). Every spell belongs to one sub-school, worked out from its data.
+//   * CATEGORIES: every spell has a CATEGORY and SUB-CATEGORY (DAMAGE > AREA, CONTROL > BIND ...), and each category
+//     scales with mastery in its own way:
+//       DAMAGE   +0.5% spell power per level                 HEALING  +0.6% healing per level
+//       CONTROL  +1 save DC per 20 levels, +1 round per 34    WARD     +1 round per 20 levels
+//       CONJURE  +0.5% kill / summon threshold per level      UTILITY  +1 save DC per 25 levels
+//     Damaging spells that force a save also get the CONTROL save DC bonus.
+//   * CLASS AFFINITY: a class's PRIMARY school is where most of its spells are (1.5x mastery XP, +10% potency there),
+//     its SECONDARY school the next (1.25x XP). Non-casting classes have no affinity.
+//   * SUBCLASS SPECIALISATION: each subclass of a casting class specialises in one sub-school of its primary school,
+//     chosen among the sub-schools the class actually has spells in (most spells first; the class's subclasses take
+//     different ones when there are two or more): +15% potency and +1 save DC on those spells.
+//   * XP per cast: 10 + 5 x spell level, x (1 + hero level / 100), x affinity. Level n needs round(20 x n^1.2) XP.
+// Pure rules are exported as GBQSpellSchools for tests; the game wiring runs only inside the game.
+
+const SS_MAX = 100;
+const SS_RANKS = ['INITIATE', 'APPRENTICE', 'ADEPT', 'SCHOLAR', 'MAGUS', 'SAVANT', 'MASTER', 'GRANDMASTER', 'ARCHMAGE', 'ASCENDANT'];
+// per school: its stat and three sub-schools; a sub-school claims spells by damage type, condition, buff or effect
+const SS_SCHOOLS = {
+  aegis: { stat: 'WARDING', subs: [
+    { id: 'bulwark', name: 'BULWARK', buffs: ['ac', 'barrier', 'mirror'] },
+    { id: 'banishment', name: 'BANISHMENT', conds: ['banished', 'silenced'], effs: ['kill'] },
+    { id: 'sanctum', name: 'SANCTUM', dts: ['radiant', 'force'], effs: ['cleanse', 'heal'] }] },
+  calling: { stat: 'CONJURATION', subs: [
+    { id: 'light', name: 'LIGHT', effs: ['heal', 'cleanse'], dts: ['radiant'] },
+    { id: 'summoning', name: 'SUMMONING', effs: ['summon', 'revive'], buffs: ['host'] },
+    { id: 'tempest', name: 'TEMPEST', dts: ['lightning', 'thunder', 'piercing', 'fire', 'cold'] }] },
+  omen: { stat: 'DIVINATION', subs: [
+    { id: 'foresight', name: 'FORESIGHT', buffs: ['bless', 'foresight'] },
+    { id: 'marking', name: 'MARKING', conds: ['marked', 'outlined'] },
+    { id: 'revelation', name: 'REVELATION', dts: ['psychic', 'radiant', 'force'], effs: ['cleanse'] }] },
+  thrall: { stat: 'ENCHANTMENT', subs: [
+    { id: 'charm', name: 'CHARM', conds: ['charmed', 'dominated', 'beast'] },
+    { id: 'slumber', name: 'SLUMBER', effs: ['sleep'], conds: ['asleep', 'paralyzed', 'stunned'] },
+    { id: 'mindlash', name: 'MINDLASH', dts: ['psychic', 'thunder'], conds: ['frightened'] }] },
+  storm: { stat: 'EVOCATION', subs: [
+    { id: 'fire', name: 'FIRE', dts: ['fire', 'radiant'] },
+    { id: 'frost', name: 'FROST', dts: ['cold'] },
+    { id: 'lightning', name: 'LIGHTNING', dts: ['lightning', 'thunder', 'force', 'psychic'] }] },
+  veil: { stat: 'ILLUSION', subs: [
+    { id: 'fear', name: 'FEAR', conds: ['frightened'] },
+    { id: 'shadow', name: 'SHADOW', conds: ['invisible'], buffs: ['trueveil', 'mirror', 'invisible'] },
+    { id: 'phantasm', name: 'PHANTASM', dts: ['psychic', 'necrotic'], conds: ['blinded'] }] },
+  grave: { stat: 'NECROMANCY', subs: [
+    { id: 'death', name: 'DEATH', dts: ['necrotic'], effs: ['kill'] },
+    { id: 'blight', name: 'BLIGHT', conds: ['cursed', 'poisoned', 'blinded'], dts: ['poison', 'acid'] },
+    { id: 'renewal', name: 'RENEWAL', effs: ['heal', 'revive'] }] },
+  flux: { stat: 'TRANSMUTATION', subs: [
+    { id: 'shape', name: 'SHAPE', conds: ['beast'], buffs: ['wildshape'] },
+    { id: 'tempo', name: 'TEMPO', buffs: ['haste'], conds: ['restrained', 'paralyzed', 'stunned'] },
+    { id: 'earth', name: 'EARTH', dts: ['piercing', 'bludgeoning', 'slashing', 'acid', 'poison', 'fire', 'cold'] }] },
+};
+const SS_IDS = Object.keys(SS_SCHOOLS);
+// effect categories and how each one scales with mastery level L
+const SS_CATEGORIES = {
+  DAMAGE: { subs: ['BOLT', 'BLAST', 'BARRAGE', 'AREA'], bonus: L => ({ power: L * 0.5 }) },
+  HEALING: { subs: ['MEND', 'MASS', 'RENEWAL'], bonus: L => ({ heal: L * 0.6 }) },
+  CONTROL: { subs: ['HEX', 'BIND', 'CHARM', 'SLUMBER'], bonus: L => ({ dc: Math.floor(L / 20), dur: Math.floor(L / 34) }) },
+  WARD: { subs: ['SHIELD', 'EMPOWER'], bonus: L => ({ dur: Math.floor(L / 20) }) },
+  CONJURE: { subs: ['SUMMON', 'RAISE', 'DOOM'], bonus: L => ({ doom: L * 0.5 }) },
+  UTILITY: { subs: ['CLEANSE'], bonus: L => ({ dc: Math.floor(L / 25) }) },
+};
+const SS_HEX = ['frightened', 'cursed', 'marked', 'outlined', 'blinded', 'silenced', 'poisoned'];
+const SS_BIND = ['restrained', 'paralyzed', 'stunned', 'banished'];
+const SS_SHIELD = ['ac', 'barrier', 'mirror'];
+
+// category and sub-category of a spell, from its data
+function spellCategory(sp) {
+  const e = sp && sp.eff, many = sp && (sp.t === 'enemies' || sp.t === 'allies');
+  if (e === 'dmg') return { cat: 'DAMAGE', sub: sp.beams || sp.rays ? 'BARRAGE' : many ? 'AREA' : sp.atk ? 'BOLT' : 'BLAST' };
+  if (e === 'heal') return { cat: 'HEALING', sub: sp.regen || sp.cleanse ? 'RENEWAL' : many ? 'MASS' : 'MEND' };
+  if (e === 'sleep') return { cat: 'CONTROL', sub: 'SLUMBER' };
+  if (e === 'cond') return { cat: 'CONTROL', sub: SS_BIND.includes(sp.cond) ? 'BIND' : SS_HEX.includes(sp.cond) ? 'HEX' : 'CHARM' };
+  if (e === 'buff') return { cat: 'WARD', sub: SS_SHIELD.includes(sp.buff) ? 'SHIELD' : 'EMPOWER' };
+  if (e === 'summon') return { cat: 'CONJURE', sub: 'SUMMON' };
+  if (e === 'revive') return { cat: 'CONJURE', sub: 'RAISE' };
+  if (e === 'kill') return { cat: 'CONJURE', sub: 'DOOM' };
+  return { cat: 'UTILITY', sub: 'CLEANSE' };
+}
+// sub-school of a spell inside its school: the first sub-school whose damage type, condition, buff or effect matches
+function spellSubSchool(sp) {
+  const S = sp && SS_SCHOOLS[sp.school]; if (!S) return null;
+  const hit = sub => (sub.dts || []).includes(sp.dt) || (sub.conds || []).includes(sp.cond) || (sub.buffs || []).includes(sp.buff) || (sub.effs || []).includes(sp.eff);
+  const order = sp.eff === 'dmg' ? ['dts', 'conds', 'effs', 'buffs'] : ['conds', 'buffs', 'effs', 'dts'];
+  for (const key of order) { const s = S.subs.find(x => (x[key] || []).includes(key === 'dts' ? sp.dt : key === 'conds' ? sp.cond : key === 'buffs' ? sp.buff : sp.eff)); if (s) return s.id; }
+  return (S.subs.find(hit) || S.subs[0]).id;
+}
+const ssNeed = n => Math.round(20 * Math.pow(Math.max(1, n), 1.2)); // XP from level n to n + 1
+const ssRank = L => SS_RANKS[Math.max(0, Math.min(9, Math.ceil(Math.max(1, L) / 10) - 1))];
+const ssState = (c, school) => { const s = c && c.schools && c.schools[school]; return { lvl: Math.max(1, Math.min(SS_MAX, Math.floor(Number(s && s.lvl) || 1))), xp: Math.max(0, Math.floor(Number(s && s.xp) || 0)) }; };
+// class affinity from the class's spell list: primary = school with most spells, secondary = next (ties by name)
+function classAffinity(clsId, spells) {
+  const n = {};
+  for (const sp of spells || []) if ((sp.cls || []).includes(clsId) && SS_SCHOOLS[sp.school]) n[sp.school] = (n[sp.school] || 0) + 1;
+  const order = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  return { primary: order[0] || null, secondary: order[1] || null, counts: n };
+}
+// subclass specialisation: a sub-school of the class's primary school that the class has spells in (most first)
+function subclassSpecialty(clsId, subIndex, primary, spells) {
+  if (!primary || !SS_SCHOOLS[primary] || subIndex < 0) return null;
+  const n = {};
+  for (const sp of spells || []) if (sp.school === primary && (sp.cls || []).includes(clsId)) { const id = spellSubSchool(sp); n[id] = (n[id] || 0) + 1; }
+  const order = SS_SCHOOLS[primary].subs.map(s => s.id).filter(id => n[id]).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  const pool = order.length ? order : SS_SCHOOLS[primary].subs.map(s => s.id);
+  return pool[subIndex % pool.length];
+}
+const ssXpMult = (school, aff) => school === aff.primary ? 1.5 : school === aff.secondary ? 1.25 : 1;
+const ssCastXp = (sp, heroLvl, mult = 1) => Math.round((10 + 5 * Math.max(0, Number(sp && sp.lvl) || 0)) * (1 + Math.max(1, heroLvl || 1) / 100) * mult);
+// add XP to one school state (pure): returns { lvl, xp, gained } with levels gained
+function ssAddXp(state, amount) {
+  let { lvl, xp } = state, gained = 0;
+  xp += Math.max(0, Math.round(amount));
+  while (lvl < SS_MAX && xp >= ssNeed(lvl)) { xp -= ssNeed(lvl); lvl++; gained++; }
+  if (lvl >= SS_MAX) xp = 0;
+  return { lvl, xp, gained };
+}
+// every bonus a cast gets from mastery, its school affinity and the caster's subclass specialisation
+function ssCastBonus(level, sp, opts = {}) {
+  const { cat, sub } = spellCategory(sp), b = { power: 0, heal: 0, dc: 0, dur: 0, doom: 0, ...SS_CATEGORIES[cat].bonus(level) };
+  if (cat === 'DAMAGE' && sp.save) b.dc += Math.floor(level / 20);
+  let potency = 0;
+  if (opts.primary) potency += 10;
+  if (opts.specialty && opts.specialty === spellSubSchool(sp)) { potency += 15; b.dc += 1; }
+  b.power += potency; b.heal += potency;
+  return { cat, sub, ...b };
+}
+// school stat value and substats shown on the school page (all derived from the level)
+function ssStats(level, school) {
+  const L = Math.max(1, Math.min(SS_MAX, level));
+  return {
+    stat: SS_SCHOOLS[school] ? SS_SCHOOLS[school].stat : school.toUpperCase(), statValue: L * 10,
+    sub: { POWER: L * 0.5, HEALING: L * 0.6, FOCUS: Math.floor(L / 20), PERSISTENCE: Math.floor(L / 20), DOOM: L * 0.5 }
+  };
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQSpellSchools = {
+  SS_MAX, SS_RANKS, SS_SCHOOLS, SS_IDS, SS_CATEGORIES, spellCategory, spellSubSchool, ssNeed, ssRank, ssState, classAffinity, subclassSpecialty,
+  ssXpMult, ssCastXp, ssAddXp, ssCastBonus, ssStats,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof SPELLS === 'undefined' || typeof CLASSES === 'undefined') return;
+
+const affinityOf = c => classAffinity(c && c.cls, SPELLS);
+function specialtyOf(c) {
+  const cls = c && CLASSES[c.cls]; if (!cls || !c.sub) return null;
+  return subclassSpecialty(c.cls, (cls.subs || []).findIndex(s => s.id === c.sub), affinityOf(c).primary, SPELLS);
+}
+const subName = (school, id) => ((SS_SCHOOLS[school] || { subs: [] }).subs.find(s => s.id === id) || { name: '-' }).name;
+// battle hook (src/combat.js castSpell): bonuses for this cast
+window.schoolCastBonus = (c, sp) => {
+  if (!c || !sp || !SS_SCHOOLS[sp.school]) return null;
+  const aff = affinityOf(c);
+  return ssCastBonus(ssState(c, sp.school).lvl, sp, { primary: aff.primary === sp.school, specialty: specialtyOf(c) });
+};
+// battle hook: mastery XP for a cast; announces new levels and ranks
+window.schoolGainXp = (c, sp) => {
+  if (!c || !sp || !SS_SCHOOLS[sp.school] || sp.id && String(sp.id).startsWith('skill_')) return null;
+  const school = sp.school, before = ssState(c, school), aff = affinityOf(c);
+  const r = ssAddXp(before, ssCastXp(sp, c.lvl, ssXpMult(school, aff)));
+  c.schools = c.schools || {}; c.schools[school] = { lvl: r.lvl, xp: r.xp };
+  if (r.gained && c === G && typeof toast === 'function') {
+    const rankUp = ssRank(r.lvl) !== ssRank(before.lvl);
+    toast(`${SCHOOLS[school].name} ${r.lvl}`, rankUp ? `RANK: ${ssRank(r.lvl)}` : `${SS_SCHOOLS[school].stat} MASTERY`, null, 'buff');
+  }
+  return r;
+};
+window.spellCategory = spellCategory;
+window.spellSubSchool = spellSubSchool;
+
+const statText = (k, v) => `${k} ${k === 'FOCUS' || k === 'PERSISTENCE' ? '+' + v : '+' + (Math.round(v * 10) / 10) + '%'}`;
+class SpellSchoolsScene extends ListScene {
+  constructor(c) { super(8); this.c = c || G; this.school = null; this.page = 0; }
+  items() { return this.school ? SPELLS.filter(sp => sp.school === this.school) : SS_IDS; }
+  update() {
+    this.navList();
+    if (this.school && (P('left') || P('right'))) { // move between schools while inside one
+      const k = SS_IDS.indexOf(this.school) + (P('right') ? 1 : SS_IDS.length - 1);
+      this.school = SS_IDS[k % SS_IDS.length]; this.i = 0; this.top = 0; SFX.cursor(); return;
+    }
+    if (P('b')) { SFX.back(); if (this.school) { this.i = SS_IDS.indexOf(this.school); this.top = 0; this.school = null; return; } removeScene(this); return; }
+    if (P('select') && this.school) { this.page = (this.page + 1) % 2; SFX.select(); return; }
+    if (!P('a')) return;
+    if (!this.school) { SFX.select(); this.school = SS_IDS[this.i]; this.i = 0; this.top = 0; this.page = 0; return; }
+    const sp = this.items()[this.i]; if (!sp) return;
+    const { cat, sub } = spellCategory(sp), b = window.schoolCastBonus(this.c, sp);
+    const lines = [`${sp.name}: ${cat} > ${sub}`, `SUB-SCHOOL ${subName(sp.school, spellSubSchool(sp))}${sp.lvl ? `  LEVEL ${sp.lvl}` : '  CANTRIP'}`];
+    const bonus = [b.power ? `POWER +${Math.round(b.power)}%` : '', b.heal && cat === 'HEALING' ? `HEAL +${Math.round(b.heal)}%` : '', b.dc ? `DC +${b.dc}` : '', b.dur ? `+${b.dur} ROUNDS` : '', b.doom && cat === 'CONJURE' ? `THRESHOLD +${Math.round(b.doom)}%` : ''].filter(x => x && !(x.startsWith('POWER') && cat !== 'DAMAGE'));
+    lines.push(bonus.length ? 'MASTERY: ' + bonus.join(', ') : 'MASTERY: NO BONUS YET');
+    say(lines);
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const c = this.c, aff = affinityOf(c), spec = specialtyOf(c);
+    if (!this.school) {
+      text('SPELL SCHOOLS', 4, 13, 'gold'); textR(c.name || '', 156, 13, 2, 1, 70);
+      SS_IDS.forEach((id, k) => {
+        const y = 23 + k * 11, st = ssState(c, id), sel = k === this.i;
+        if (sel) fill(2, y - 2, 154, 10, 1);
+        text(SCHOOLS[id].name, 6, y, id === aff.primary ? 'gold' : 3);
+        text(id === aff.primary ? 'P' : id === aff.secondary ? 'S' : '', 58, y, 'gold');
+        text(`${st.lvl}`, 70, y, 3); text(ssRank(st.lvl).slice(0, 11), 88, y, 2, 1, 66);
+        fill(70, y + 7, 84, 1, 2); fill(70, y + 7, Math.round(84 * st.lvl / SS_MAX), 1, 'gold');
+      });
+      fill(0, 111, W, 33, 0);
+      text(aff.primary ? `PRIMARY ${SCHOOLS[aff.primary].name}  2ND ${aff.secondary ? SCHOOLS[aff.secondary].name : '-'}` : 'NO SPELL AFFINITY', 4, 114, 2, 1, 152);
+      text(spec ? `SPECIALTY ${subName(aff.primary, spec)}` : 'NO SUBCLASS SPECIALTY', 4, 123, 2, 1, 152);
+      text('A:OPEN', 3, 136, 'gold'); textR('B:BACK', 157, 136, 2);
+      return;
+    }
+    const id = this.school, st = ssState(c, id), S = SS_SCHOOLS[id], stats = ssStats(st.lvl, id);
+    text(SCHOOLS[id].name, 4, 13, 'gold'); textR(`${st.lvl}/${SS_MAX} ${ssRank(st.lvl)}`, 156, 13, 3, 1, 96);
+    fill(4, 21, 152, 2, 2); fill(4, 21, st.lvl >= SS_MAX ? 152 : Math.round(152 * st.xp / ssNeed(st.lvl)), 2, 'gold');
+    if (this.page === 1) {
+      text(`${stats.stat} ${stats.statValue}`, 6, 27, 'gold');
+      Object.entries(stats.sub).forEach(([k, v], i) => text(statText(k, v), 6, 37 + i * 9, 3));
+      text('SUB-SCHOOLS', 6, 85, 'gold');
+      S.subs.forEach((s, i) => { const n = SPELLS.filter(sp => sp.school === id && spellSubSchool(sp) === s.id).length; text(`${s.name} ${n}${spec === s.id ? ' *' : ''}`, 6 + (i % 2) * 76, 94 + Math.floor(i / 2) * 9, spec === s.id ? 'gold' : 2); });
+      text(id === aff.primary ? 'PRIMARY: 1.5X XP, +10%' : id === aff.secondary ? 'SECONDARY: 1.25X XP' : 'NO CLASS AFFINITY', 6, 116, 2, 1, 150);
+    } else {
+      const L = this.items();
+      if (!L.length) textC('NO SPELLS IN THIS SCHOOL.', 80, 60, 2);
+      for (let r = 0; r < this.rows; r++) {
+        const k = this.top + r, sp = L[k]; if (!sp) break;
+        const y = 27 + r * 11, sel = k === this.i, { cat, sub } = spellCategory(sp);
+        if (sel) fill(2, y - 2, 152, 11, 1);
+        text(sp.name, 6, y, (sp.cls || []).includes(c.cls) ? 3 : 2, 1, 88);
+        text(sub, 96, y, spellSubSchool(sp) === spec ? 'gold' : 2, 1, 58);
+      }
+      this.scrollbar(155, 27, 86);
+    }
+    fill(0, 135, W, 9, 0);
+    text(this.page === 1 ? 'SEL:SPELLS' : 'A:INFO SEL:STATS', 3, 136, 'gold'); textR('<>:SCHOOL', 157, 136, 2);
+  }
+}
+window.SpellSchoolsScene = SpellSchoolsScene;
+
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('SPELL SCHOOLS')) { const at = ['SPELLBOOK', 'SPELLS', 'SKILLS'].map(n => L.indexOf(n)).find(i => i >= 0); L.splice(at >= 0 ? at + 1 : Math.min(3, L.length), 0, 'SPELL SCHOOLS'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'SPELL SCHOOLS') { SFX.select(); return push(new SpellSchoolsScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'SPELL SCHOOLS': 'Master the 8 schools from 1 to 100: ranks, sub-schools, spell categories and class affinity.' });
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ CLASS GEAR: 23 UNIQUE AND SET ITEMS FOR EVERY CLASS (MAIN MENU > CLASS GEAR)
+// Every one of the 27 classes gets 23 named items across all 9 rarities, built from the class's theme, role,
+// weapons and armour:
+//   POOR 1 · COMMON 2 · UNCOMMON 3 · RARE 3 · VERY RARE 3 · LEGENDARY 4 · MYTHIC 3 · ANCESTRAL 3 · DIVINE 1
+//   * Weapons use the class's own starting weapon, body armour its own armour, the rest are jewellery and
+//     wondrous pieces (heavy-armour classes get helms, gauntlets and sabatons; others circlets, gloves, boots).
+//   * SUBCLASS ITEMS: one very rare and one legendary item for each of the class's two subclasses.
+//   * CLASS SET: the 3 mythic and 3 ancestral items form the class set, with 2-, 3- and 6-piece bonuses.
+//   * DIVINE: one godforged weapon per class.
+//   * CLASS BONUS: worn by its own class, every class item adds an extra line; subclass items add another line
+//     when worn by that subclass.
+//   * DROPS: any foe can drop class gear (bosses most often, elites and champions sometimes), usually for your own
+//     class; the rarity follows the normal rarity roll and its level gates. CLASS GEAR shows the catalogue for
+//     every class and which pieces you have found.
+// The catalogue is built by a pure function and exported as GBQClassItems for tests.
+
+const CI_PER_CLASS = 23;
+// rarity of each of the 23 items, in order
+const CI_RARITY = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8];
+// class themes: a motif word and an element for damage classes
+const CI_THEMES = {
+  warden: ['IRONVOW', null], berserker: ['BLOODHOWL', 'fire'], vanguard: ['OATHBRAND', 'radiant'], strider: ['WINDTRACK', 'lightning'],
+  shade: ['NIGHTSTEP', 'necrotic'], ascetic: ['STILLPALM', 'lightning'], arcanist: ['STARWEAVE', 'lightning'], wildblood: ['WYRMSPARK', 'fire'],
+  pactbound: ['HEXBOUND', 'necrotic'], cantor: ['SILVERSONG', 'radiant'], chaplain: ['DAWNPRAYER', 'radiant'], verdant: ['THORNGROVE', 'cold'],
+  necromancer: ['GRAVEBLOOM', 'necrotic'], summoner: ['SPIRITCALL', 'radiant'], sunwarden: ['SUNCREST', 'radiant'], runeblade: ['RUNEFROST', 'cold'],
+  ronin: ['DRIFTSTEEL', null], shinobi: ['SMOKEVEIL', 'necrotic'], bladedancer: ['SILKEDGE', null], wyrmlancer: ['SKYFANG', 'lightning'],
+  corsair: ['SALTFIRE', 'fire'], beastcaller: ['WILDHEART', null], puppeteer: ['STRINGWORK', null], dreadknight: ['DREADMARCH', 'necrotic'],
+  voidhunter: ['VOIDMARK', 'necrotic'], scalesage: ['DRAKESCALE', 'fire'], stormcaller: ['TIDESTORM', 'lightning'],
+};
+const CI_ROLE_STATS = {
+  tank: ['hp', 'acb', 'block', 'resist', 'thorns'],
+  healer: ['heal', 'hp', 'resist', 'leech', 'haste'],
+  dps: ['dmg', 'crit', 'critdmg', 'haste', 'hit'],
+};
+// base value per stat for a rarity-1 item; flat stats (armour, accuracy) grow slowly instead
+const CI_BASE = { hp: 22, block: 2, resist: 2, thorns: 4, dmg: 4, crit: 1.5, critdmg: 8, haste: 2, heal: 3, leech: 1, fire: 4, cold: 4, lightning: 4, necrotic: 4, radiant: 4 };
+const CI_MULT = [0.5, 0.8, 1.2, 1.7, 2.4, 3.3, 4.4, 5.6, 7.2];
+const CI_AFFIXES = [1, 1, 2, 2, 3, 3, 4, 4, 5];
+const CI_ADJ = ['WORN', 'PLAIN', 'KEEN', 'GILDED', 'RUNED'];
+const CI_SET_BONUS = (stats, m) => ({ two: [[stats[0], m(stats[0], 4)]], three: [[stats[1], m(stats[1], 4)], [stats[2], m(stats[2], 3)]], six: [[stats[0], m(stats[0], 8)], [stats[3], m(stats[3], 6)]] });
+
+function statValue(stat, rarity, weight = 1) {
+  if (stat === 'acb' || stat === 'hit') return Math.max(1, Math.round((rarity + 1) / 3 * weight));
+  return Math.max(1, Math.round((CI_BASE[stat] || 2) * CI_MULT[rarity] * weight));
+}
+const statsFor = (cls, theme) => {
+  const base = CI_ROLE_STATS[cls.role] || CI_ROLE_STATS.dps;
+  if (cls.role === 'dps' && theme[1] && cls.caster) return ['dmg', theme[1], 'crit', 'critdmg', 'haste'];
+  if (cls.role === 'dps' && theme[1]) return ['dmg', 'crit', theme[1], 'critdmg', 'haste'];
+  return base;
+};
+// heavy or light jewellery and armour pieces by the class's armour training
+const piecesFor = cls => (cls.armor || []).includes('heavy')
+  ? { head: 'helm', hands: 'gauntlets', feet: 'sabatons', legs: 'greaves', waist: 'girdle', back: 'mantle' }
+  : { head: (cls.armor || []).length ? 'circlet' : 'mask', hands: 'gloves', feet: 'boots', legs: 'leggings', waist: 'belt', back: 'cloak' };
+
+// the 23 items of one class (pure). names: (kind, base) -> display noun; returns { items, set }
+function buildClassItems(clsId, cls, names) {
+  const theme = CI_THEMES[clsId] || [String(clsId).toUpperCase(), null], M = theme[0];
+  const stats = statsFor(cls, theme), P = piecesFor(cls), gear = cls.gear || [];
+  const weapon = gear[0], armor = gear.find((g, i) => i > 0 && names('armor', g)) || null;
+  const body = armor ? ['armor', armor] : ['wondrous', 'mantle'];
+  const subs = (cls.subs || []).slice(0, 2);
+  // [kind, base, owner] for each item in CI_RARITY order; owner: 'class', 'sub0', 'sub1', 'set'
+  const plan = [
+    ['weapon', weapon], body, ['wondrous', 'ring'],
+    ['weapon', weapon], ['wondrous', P.hands], ['wondrous', P.feet],
+    ['wondrous', P.head], ['wondrous', 'amulet'], ['wondrous', P.waist],
+    ['weapon', weapon], ['wondrous', P.back, 'sub0'], ['wondrous', 'charm', 'sub1'],
+    ['weapon', weapon], ['wondrous', 'pendant'], ['wondrous', P.hands, 'sub0'], ['wondrous', 'band', 'sub1'],
+    ['wondrous', P.head, 'set'], ['wondrous', P.hands, 'set'], ['wondrous', P.feet, 'set'],
+    [...body, 'set'], ['wondrous', P.legs, 'set'], ['wondrous', 'ring', 'set'],
+    ['weapon', weapon],
+  ];
+  const setId = 'cls_' + clsId, setName = `${M} REGALIA`;
+  const items = plan.map(([kind, base, owner], i) => {
+    const r = CI_RARITY[i], noun = names(kind, base) || String(base).toUpperCase();
+    const sub = owner === 'sub0' ? subs[0] : owner === 'sub1' ? subs[1] : null;
+    const name = r === 8 ? `GODFORGED ${M}`
+      : owner === 'set' ? `${M} ${noun}`
+      : sub ? (r >= 5 ? `${sub.name}'S ${noun}` : `${sub.name} ${noun}`)
+      : r >= 5 ? `${M} ${r === 5 && kind === 'weapon' ? 'LEGEND' : noun}`
+      : `${CI_ADJ[r] || 'FINE'} ${M} ${noun}`;
+    const n = CI_AFFIXES[r], picks = [];
+    for (let k = 0; k < n; k++) picks.push(stats[(k + i) % stats.length]);
+    const affixes = [...new Set(picks)].map(s => [s, statValue(s, r)]);
+    const lead = stats[i % stats.length];
+    const item = {
+      id: `ci_${clsId}_${String(i + 1).padStart(2, '0')}`, name: name.slice(0, 26), kind, base, rarity: r, affixes,
+      forCls: clsId, clsBonus: [[lead, statValue(lead, r, 0.5)]],
+      lore: r === 8 ? `The ${cls.name.toLowerCase()} weapon the gods forged first.` : owner === 'set' ? `Part of the ${setName.toLowerCase()}.` : sub ? `Made for the ${sub.name.toLowerCase()} way.` : `${cls.name} gear, marked with the ${M.toLowerCase()} sign.`,
+      src: { cat: 'class', cls: clsId }
+    };
+    if (sub) { const s2 = stats[(i + 2) % stats.length]; item.forSub = sub.id; item.subBonus = [[s2, statValue(s2, r, 0.75)]]; }
+    if (owner === 'set') item.setId = setId;
+    return item;
+  });
+  const m = (s, w) => statValue(s, 6, w / 4);
+  const set = { id: setId, name: setName, pieces: items.filter(it => it.setId).map(it => it.id), ...CI_SET_BONUS(stats, m) };
+  return { items, set };
+}
+function buildCatalogue(classes, names) {
+  const items = [], sets = {}, seen = new Set();
+  for (const [id, cls] of Object.entries(classes || {})) {
+    const r = buildClassItems(id, cls, names), M = (CI_THEMES[id] || [String(id).toUpperCase()])[0];
+    // subclass names are shared by some classes (two VENGEANCE subclasses): give a clashing item the class motif
+    for (const it of r.items) { if (seen.has(it.name)) it.name = `${M} ${it.name}`.slice(0, 26); seen.add(it.name); }
+    items.push(...r.items); sets[r.set.id] = r.set;
+  }
+  return { items, sets };
+}
+// extra stat lines an equipped class item gives this character (class bonus, subclass bonus)
+function classItemBonus(c, it) {
+  const out = [];
+  if (!it || !it.forCls || !c || c.cls !== it.forCls) return out;
+  out.push(...(it.clsBonus || []));
+  if (it.forSub && c.sub === it.forSub) out.push(...(it.subBonus || []));
+  return out;
+}
+// drop chance by foe type; most drops are for the hero's own class
+const classDropChance = (f, isBoss) => (isBoss ? 0.12 : f && (f.elite || f.champion) ? 0.03 : 0.004);
+// the item of a class closest to (at or below) a rarity
+function pickClassItem(items, clsId, rarity, roll) {
+  const own = items.filter(it => it.forCls === clsId);
+  for (let r = rarity; r >= 0; r--) { const at = own.filter(it => it.rarity === r); if (at.length) return at[Math.min(at.length - 1, Math.floor(roll * at.length))]; }
+  return null;
+}
+
+if (typeof globalThis !== 'undefined') globalThis.GBQClassItems = {
+  CI_PER_CLASS, CI_RARITY, CI_THEMES, buildClassItems, buildCatalogue, classItemBonus, classDropChance, pickClassItem, statValue,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof NAMED_ITEMS === 'undefined' || typeof CLASSES === 'undefined' || typeof LEGENDARY_SET_DEFS === 'undefined') return;
+
+const nounOf = (kind, base) => {
+  const src = kind === 'weapon' ? WEAPONS[base] : kind === 'armor' ? ARMORS[base] : WONDROUS.find(w => w.id === base);
+  return src ? String(src.name).split(' ').slice(-1)[0] : null;
+};
+const CAT = buildCatalogue(CLASSES, nounOf);
+for (const it of CAT.items) { NAMED_ITEMS.push(it); NAMED_BY_ID[it.id] = it; }
+Object.assign(LEGENDARY_SET_DEFS, CAT.sets);
+window.CLASS_ITEMS = CAT.items;
+
+// named items keep their class data, scaled with item level like their affixes
+if (typeof makeNamed === 'function') {
+  const m0 = makeNamed;
+  makeNamed = function (id, lvl) {
+    const it = m0.apply(this, arguments), n = NAMED_BY_ID[id];
+    if (it && n && n.forCls) {
+      const scale = 1 + Math.max(0, it.ilvl - 20) / 60, flat = ['acb', 'hit'];
+      const sc = list => (list || []).map(([k, v]) => [k, flat.includes(k) ? v : SUBSTATS[k] ? Math.min(SUBSTATS[k].max, Math.round(v * scale)) : v]).filter(([k]) => SUBSTATS[k]); // flat armour/accuracy do not grow with item level
+      it.rarity = n.rarity; // wondrous items are normally forced to uncommon+; class items keep their designed rarity
+      it.forCls = n.forCls; it.clsBonus = sc(n.clsBonus);
+      if (n.forSub) { it.forSub = n.forSub; it.subBonus = sc(n.subBonus); }
+    }
+    return it;
+  };
+}
+// stats: class and subclass bonuses of equipped class items
+window.classItemAffixes = c => { const out = []; for (const slot of SLOTS) out.push(...classItemBonus(c, c && c.eq && c.eq[slot])); return out; };
+if (typeof gearAffixes === 'function') {
+  const g0 = gearAffixes;
+  gearAffixes = function (c) { const s = g0.apply(this, arguments); for (const [k, v] of window.classItemAffixes(c)) s[k] = (s[k] || 0) + v; return s; };
+}
+// drops: any foe can drop class gear
+if (typeof rollDrops === 'function') {
+  const d0 = rollDrops;
+  rollDrops = function (f, ctx = {}) {
+    const out = d0.apply(this, arguments), c = ctx.hero || G, B = f && f.bossId && typeof BOSS_BY_ID !== 'undefined' && BOSS_BY_ID[f.bossId];
+    if (c && R() < classDropChance(f, !!B) * (ctx.loot || 1)) {
+      const ids = Object.keys(CLASSES), cls = R() < 0.85 && CLASSES[c.cls] ? c.cls : ids[Math.floor(R() * ids.length)];
+      const D = derive(c), r = rollRarity(f.lvl || 1, D.mf, !!B, ctx.loot || 1);
+      const pickIt = pickClassItem(CAT.items, cls, r, R());
+      if (pickIt) { out.items.push(makeNamed(pickIt.id, f.lvl || 1)); (c.classGear ||= {})[pickIt.id] = 1; }
+    }
+    return out;
+  };
+}
+// item text: who it is for
+if (typeof itemDesc === 'function') {
+  const d0 = itemDesc;
+  itemDesc = function (it) {
+    const s = d0.apply(this, arguments); if (!it || !it.forCls || !CLASSES[it.forCls]) return s;
+    const cls = CLASSES[it.forCls], sub = it.forSub && (cls.subs || []).find(x => x.id === it.forSub);
+    const line = l => (l || []).map(([k, v]) => `+${v} ${(SUBSTATS[k] || { name: k }).name}`).join(', ');
+    return `${cls.name} GEAR: ${line(it.clsBonus)} for ${cls.name}S.${sub ? ` ${sub.name}: ${line(it.subBonus)}.` : ''} ${s}`;
+  };
+}
+
+const RN = r => (RARITY[r] ? RARITY[r].name : String(r));
+class ClassGearScene extends ListScene {
+  constructor(clsId) { super(8); const ids = Object.keys(CLASSES); this.ci = Math.max(0, ids.indexOf(clsId || (G && G.cls))); }
+  cls() { return Object.keys(CLASSES)[this.ci]; }
+  items() { return CAT.items.filter(it => it.forCls === this.cls()); }
+  update() {
+    this.navList();
+    if (P('left') || P('right')) { const n = Object.keys(CLASSES).length; this.ci = (this.ci + (P('right') ? 1 : n - 1)) % n; this.i = 0; this.top = 0; SFX.cursor(); return; }
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (!P('a')) return;
+    const it = this.items()[this.i]; if (!it) return;
+    const cls = CLASSES[it.forCls], sub = it.forSub && (cls.subs || []).find(x => x.id === it.forSub), set = it.setId && LEGENDARY_SET_DEFS[it.setId];
+    const line = l => (l || []).map(([k, v]) => `${(SUBSTATS[k] || { name: k }).name} +${v}`).join(', ');
+    SFX.select();
+    say([`${it.name}`, `${RN(it.rarity)} ${it.kind === 'weapon' ? 'WEAPON' : it.kind === 'armor' ? 'ARMOUR' : 'GEAR'}${sub ? ` · ${sub.name}` : ''}`, line(it.affixes),
+      `AS ${cls.name}: ${line(it.clsBonus)}`, sub ? `AS ${sub.name}: ${line(it.subBonus)}` : '', set ? `SET ${set.name}: 2 ${line(set.two)}; 3 ${line(set.three)}; 6 ${line(set.six)}` : '', it.lore].filter(Boolean));
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    const id = this.cls(), L = this.items(), found = (G && G.classGear) || {}, have = L.filter(it => found[it.id]).length;
+    text(CLASSES[id].name, 4, 13, id === (G && G.cls) ? 'gold' : 3); textR(`FOUND ${have}/${L.length}`, 156, 13, 2);
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, it = L[k]; if (!it) break;
+      const y = 23 + r * 12, sel = k === this.i;
+      if (sel) fill(2, y - 2, 152, 11, 1);
+      fill(5, y + 1, 5, 5, rarityCol(it.rarity));
+      text(found[it.id] ? it.name : '?????', 13, y, found[it.id] ? (it.setId || it.forSub ? 'gold' : 3) : 2, 1, 112);
+      textR(RN(it.rarity).slice(0, 4), 152, y, 2);
+    }
+    this.scrollbar(155, 23, 94);
+    fill(0, 120, W, 24, 0);
+    const it = L[this.i];
+    if (it) text(`${RN(it.rarity)}${it.forSub ? ' · ' + ((CLASSES[id].subs || []).find(s => s.id === it.forSub) || {}).name : it.setId ? ' · CLASS SET' : ''}`, 4, 123, 2, 1, 152);
+    text('A:DETAILS', 3, 136, 'gold'); textR('<>:CLASS', 157, 136, 2);
+  }
+}
+window.ClassGearScene = ClassGearScene;
+if (typeof MainMenu !== 'undefined') {
+  const i0 = MainMenu.prototype.items;
+  MainMenu.prototype.items = function () {
+    const L = i0.apply(this, arguments);
+    if (!L.includes('CLASS GEAR')) { const at = ['MASTERWORK', 'GEAR ENHANCE', 'GEAR AWAKENING', 'ARMOURY'].map(n => L.indexOf(n)).find(i => i >= 0); L.splice(at >= 0 ? at + 1 : L.length, 0, 'CLASS GEAR'); }
+    return L;
+  };
+  const u0 = MainMenu.prototype.update;
+  MainMenu.prototype.update = function () { if (P('a') && this.items()[this.i] === 'CLASS GEAR') { SFX.select(); return push(new ClassGearScene()); } return u0.apply(this, arguments); };
+}
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'CLASS GEAR': '23 unique and set items for every class, poor to divine, with class and subclass bonuses.' });
+})();
+
+</script>
+<script>
+'use strict';
+(() => { // own scope: every module loads as a classic script sharing one global scope
+// ================================================================ COMBAT EFFECTS: ACTION-RPG AILMENTS AND STATES (both combat modes)
+// One effect layer for every hit in battle: weapon attacks, skills, abilities and spells, by heroes, companions
+// and monsters alike, in turn-based and real-time combat. In the spirit of modern action RPGs:
+//   * TAGS: every hit is tagged by delivery (ATTACK, SPELL), damage family (PHYSICAL, FIRE, COLD, LIGHTNING,
+//     POISON, SHADOW, HOLY, PSYCHIC, FORCE) and CRITICAL; tags decide which ailment it can apply and how likely.
+//   * AILMENTS by damage family, stacking up to their cap and lasting 3 rounds:
+//       PHYSICAL  BLEEDING   (15%, 50% on crits)   damage over time, 5 stacks
+//       FIRE      BURNING    (25%)                  damage over time, 5 stacks
+//       POISON    ENVENOMED  (30%)                  damage over time, 5 stacks
+//       COLD      CHILLED    (always)               slower and easier to hit; 3 stacks FREEZE the foe for a round
+//       LIGHTNING SHOCKED    (25%)                  takes 10% more damage per stack, 5 stacks
+//       SHADOW    DOOMED     (20%)                  worse attacks and saves
+//       HOLY      VULNERABLE (12%)                  takes 25% more damage
+//       PSYCHIC   WEAKENED   (20%)                  deals 25% less damage
+//       FORCE     SUNDERED   (20%)                  lower armour, 3 stacks
+//     Spells apply ailments at full chance, weapon attacks at 80%. Bosses take half the chance and cannot be frozen
+//     or stunned (a freeze makes them VULNERABLE instead).
+//   * OVERPOWER: every 8th direct hit a unit lands is OVERPOWERED: +50% damage, and it stuns a non-boss for a round.
+//   * MOMENTUM: critical hits give the attacker a MOMENTUM stack (+2% crit chance and +2% damage, up to 10, 3 rounds).
+//   * CONTROL spells that land a condition also make the target VULNERABLE for 2 rounds.
+// Damage over time, reflected damage and aura ticks never trigger these effects. Pure rules are exported as
+// GBQCombatEffects for tests; the game wiring wraps Battle.applyDamage and Battle.spellCond.
+
+const CE_ROUNDS = 3, CE_OVERPOWER_EVERY = 8, CE_OVERPOWER_MULT = 1.5, CE_FREEZE_AT = 3, CE_ATTACK_FACTOR = 0.8;
+const CE_FAMILY = {
+  slashing: 'PHYSICAL', piercing: 'PHYSICAL', bludgeoning: 'PHYSICAL', fire: 'FIRE', cold: 'COLD', lightning: 'LIGHTNING', thunder: 'LIGHTNING',
+  poison: 'POISON', acid: 'POISON', necrotic: 'SHADOW', radiant: 'HOLY', psychic: 'PSYCHIC', force: 'FORCE',
+};
+// family -> [effect id, base chance, crit chance]
+const CE_AILMENTS = {
+  PHYSICAL: ['bleeding', 0.15, 0.5], FIRE: ['burning', 0.25, 0.25], POISON: ['venom', 0.3, 0.3], COLD: ['chilled', 1, 1],
+  LIGHTNING: ['shocked', 0.25, 0.25], SHADOW: ['doomed', 0.2, 0.2], HOLY: ['vulnerable', 0.12, 0.12], PSYCHIC: ['weakened', 0.2, 0.2], FORCE: ['sundered', 0.2, 0.2],
+};
+const CE_NAMES = { bleeding: 'BLEED', burning: 'BURN', venom: 'POISON', chilled: 'CHILL', shocked: 'SHOCK', doomed: 'DOOM', vulnerable: 'VULNERABLE', weakened: 'WEAKEN', sundered: 'SUNDER' };
+
+const damageFamily = type => CE_FAMILY[type] || 'PHYSICAL';
+// tags of one hit, from its damage type and options ({ magic, crit, attack })
+function hitTags(type, opt = {}) {
+  const tags = [opt.magic && !opt.attack ? 'SPELL' : 'ATTACK', damageFamily(type)];
+  if (opt.crit) tags.push('CRITICAL');
+  return tags;
+}
+// chance (0-1) that a hit applies its family's ailment
+function ailmentChance(type, opt = {}, boss = false) {
+  const [, base, crit] = CE_AILMENTS[damageFamily(type)];
+  let p = opt.crit ? crit : base;
+  if (!(opt.magic && !opt.attack)) p *= CE_ATTACK_FACTOR;
+  if (boss) p *= 0.5;
+  return Math.min(1, p);
+}
+// what a hit does (pure): roll in [0, 1) decides the ailment; returns the effects to apply
+// state: { stacks: current stacks of that ailment on the target, hits: the attacker's direct-hit count so far }
+function resolveHit(type, opt, boss, state, roll) {
+  const out = { tags: hitTags(type, opt), ailment: null, freeze: false, vulnerable: false, overpower: false, stun: false, momentum: !!opt.crit };
+  const hits = (state.hits || 0) + 1;
+  out.overpower = hits % CE_OVERPOWER_EVERY === 0;
+  if (out.overpower && !boss) out.stun = true;
+  if (roll < ailmentChance(type, opt, boss)) {
+    const [id] = CE_AILMENTS[damageFamily(type)];
+    out.ailment = id;
+    if (id === 'chilled' && (state.stacks || 0) + 1 >= CE_FREEZE_AT) { out.ailment = null; if (boss) out.vulnerable = true; else out.freeze = true; }
+  }
+  return out;
+}
+const overpowerDamage = amt => Math.round(amt * CE_OVERPOWER_MULT);
+
+if (typeof globalThis !== 'undefined') globalThis.GBQCombatEffects = {
+  CE_ROUNDS, CE_OVERPOWER_EVERY, CE_OVERPOWER_MULT, CE_FREEZE_AT, CE_ATTACK_FACTOR, CE_FAMILY, CE_AILMENTS,
+  damageFamily, hitTags, ailmentChance, resolveHit, overpowerDamage,
+};
+
+// ---------------------------------------------------------------- game wiring
+if (typeof window === 'undefined' || typeof BUFFS === 'undefined' || typeof Battle === 'undefined') return;
+
+// new and stacking effects
+Object.assign(BUFFS, {
+  chilled: { name: 'CHILLED', mods: { haste: -10, dodge: -5 }, stack: CE_FREEZE_AT - 1, desc: 'Slowed by cold: -10% haste, -5% dodge per stack. A third stack freezes.' },
+  momentum: { name: 'MOMENTUM', good: true, mods: { crit: 2, dmg: 2 }, stack: 10, desc: 'Each critical hit: +2% crit chance and +2% damage, up to 10 stacks.' },
+});
+if (BUFFS.shocked && !BUFFS.shocked.stack) BUFFS.shocked.stack = 5;
+
+const isBoss = u => !!(u && (u.boss || u.bossId));
+const unitAlive = u => (typeof alive === 'function' ? alive(u) : true);
+const P0 = Battle.prototype;
+const apply0 = P0.applyDamage;
+P0.applyDamage = function (src, tgt, amt, type, opt = {}) {
+  if (!src || !tgt || amt <= 0 || opt.tick || opt.reflect || opt.aura || opt.ceSkip) return apply0.call(this, src, tgt, amt, type, opt);
+  const boss = isBoss(tgt), current = (tgt.effects || []).find(e => e.id === 'chilled');
+  const r = resolveHit(type, opt, boss, { stacks: current ? current.stacks || 1 : 0, hits: src.ceHits || 0 }, R());
+  src.ceHits = (src.ceHits || 0) + 1;
+  const dealt = apply0.call(this, src, tgt, r.overpower ? overpowerDamage(amt) : amt, type, opt);
+  const notes = [];
+  if (r.overpower && dealt > 0) notes.push('OVERPOWER');
+  if (dealt > 0 && unitAlive(tgt)) {
+    if (r.ailment) { addEffect(tgt, { id: r.ailment, rounds: CE_ROUNDS, src: src.id, lvl: (src.ch ? src.ch.lvl : src.lvl) || 1 }); notes.push(CE_NAMES[r.ailment] || r.ailment.toUpperCase()); }
+    if (r.freeze) { removeEffect(tgt, 'chilled'); addEffect(tgt, { id: 'stunned', rounds: 1, src: src.id }); notes.push('FROZEN'); }
+    if (r.vulnerable) { removeEffect(tgt, 'chilled'); addEffect(tgt, { id: 'vulnerable', rounds: 2, src: src.id }); notes.push('VULNERABLE'); }
+    if (r.stun && !r.freeze) addEffect(tgt, { id: 'stunned', rounds: 1, src: src.id });
+  }
+  if (r.momentum && dealt > 0 && unitAlive(src)) addEffect(src, { id: 'momentum', rounds: CE_ROUNDS });
+  // one floating word per hit, the biggest event first
+  const shown = ['FROZEN', 'OVERPOWER', 'VULNERABLE'].find(n => notes.includes(n)) || notes[notes.length - 1];
+  if (shown && typeof this.note === 'function') { try { this.note(tgt, shown); } catch (_) {} }
+  return dealt;
+};
+const cond0 = P0.spellCond;
+if (cond0) P0.spellCond = function (u, sp, t, dc, fromDmg) {
+  const before = (t.effects || []).some(e => sp && e.id === sp.cond);
+  const out = cond0.apply(this, arguments);
+  if (sp && sp.cond && !before && (t.effects || []).some(e => e.id === sp.cond) && unitAlive(t)) addEffect(t, { id: 'vulnerable', rounds: 2, src: u && u.id });
+  return out;
+};
+
+// battle panel pip: the unit's most-stacked ailment or momentum, as a colour and a stack count
+const CE_COLOURS = { bleeding: '#b02020', burning: '#e06010', venom: '#40a030', chilled: '#60b0f0', shocked: '#e0d040', doomed: '#7a4a9a', vulnerable: '#d070a0', weakened: '#909090', sundered: '#a08060', momentum: '#f0c040' };
+window.ailmentPip = u => {
+  const list = ((u && u.effects) || []).filter(e => CE_COLOURS[e.id]);
+  if (!list.length) return null;
+  const e = list.slice().sort((a, b) => (b.stacks || 1) - (a.stacks || 1))[0];
+  return { id: e.id, colour: CE_COLOURS[e.id], n: Math.min(9, e.stacks || 1) };
+};
+
+// codex page (Character Details > COMBAT EFFECTS)
+const CODEX = [
+  ['TAGS', 'Every hit is an ATTACK or a SPELL, has a damage family (PHYSICAL, FIRE, COLD, LIGHTNING, POISON, SHADOW, HOLY, PSYCHIC, FORCE) and may be CRITICAL.'],
+  ...Object.entries(CE_AILMENTS).map(([fam, [id, base, crit]]) => [`${fam}: ${(BUFFS[id] || { name: id }).name}`,
+    `${Math.round(base * 100)}% chance per spell hit${crit !== base ? ` (${Math.round(crit * 100)}% on crits)` : ''}, 80% of that for weapon hits, half on bosses. ${(BUFFS[id] && BUFFS[id].desc) || ''}`.trim()]),
+  ['FREEZE', `${CE_FREEZE_AT} cold hits freeze a foe for a round. Bosses become VULNERABLE instead.`],
+  ['OVERPOWER', `Every ${CE_OVERPOWER_EVERY}th direct hit deals +${Math.round((CE_OVERPOWER_MULT - 1) * 100)}% damage and stuns non-bosses for a round.`],
+  ['MOMENTUM', 'Critical hits stack +2% crit and +2% damage, up to 10, for 3 rounds.'],
+  ['VULNERABLE', 'Takes 25% more damage. Control spells that land make their target vulnerable for 2 rounds.'],
+];
+class CombatEffectsScene extends ListScene {
+  constructor() { super(9); }
+  items() { return CODEX; }
+  update() {
+    this.navList();
+    if (P('b')) { SFX.back(); removeScene(this); return; }
+    if (P('a')) { const e = CODEX[this.i]; SFX.select(); say([e[0], e[1]]); }
+  }
+  draw() {
+    fill(0, 0, W, H, 0); hdr();
+    text('COMBAT EFFECTS', 4, 13, 'gold'); textR(`${CODEX.length}`, 156, 13, 2);
+    for (let r = 0; r < this.rows; r++) {
+      const k = this.top + r, e = CODEX[k]; if (!e) break;
+      const y = 23 + r * 11; if (k === this.i) fill(2, y - 2, 152, 10, 1);
+      text(e[0], 6, y, k === this.i ? 'gold' : 3, 1, 146);
+    }
+    this.scrollbar(155, 23, 98);
+    text('A:READ', 3, 136, 'gold'); textR('B:BACK', 157, 136, 2);
+  }
+}
+window.CombatEffectsScene = CombatEffectsScene;
+window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'COMBAT EFFECTS': 'Ailments, freeze, overpower, momentum and vulnerable: how hits work in battle.' });
+})();
+
+</script>
+<script>
+'use strict';
 // GENERATED by tools/patch-notes.cjs from patch-notes.json. Edit that file, not this one.
 window.GBQ_PATCH_NOTES = {
  "repo": "ArkansasIo/GB-Quest",
@@ -24828,7 +26521,7 @@ window.MENU_HELP_EXTRA = Object.assign(window.MENU_HELP_EXTRA || {}, { 'SKILL RU
 // Pure helpers are exported as GBQDetails for tests; the game wiring runs only inside the game.
 
 const SOURCE_ORDER = ['affix', 'gem', 'rune', 'tier', 'awaken', 'set', 'ascension', 'bond', 'talent', 'boon', 'buff', 'other'];
-const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
+const SOURCE_NAME = { affix: 'ITEM AFFIXES', gem: 'GEMS', rune: 'RUNES', tier: 'TIER IMPLICIT', awaken: 'AWAKENING', enhance: 'ENHANCEMENT', temper: 'TEMPERING', set: 'ARMOUR SETS', ascension: 'ASCENSION', bond: 'COMPANION BOND', talent: 'TALENTS', boon: 'MYTHIC BOONS', buff: 'BUFFS', other: 'OTHER' };
 // merge [{source, stat, value}] into { stat: { total, parts: [[source, value]] } }, adding 'other' so parts sum to the real total
 function breakdown(rows, totals) {
   const out = {};
@@ -24861,6 +26554,8 @@ function statRows(c) {
     if (typeof runeAffixes === 'function') add('rune', runeAffixes(it));
     if (typeof tierImplicit === 'function') add('tier', tierImplicit(it));
     if (typeof awakenAffixes === 'function') add('awaken', awakenAffixes(it));
+    if (typeof enhanceAffixes === 'function') add('enhance', enhanceAffixes(it));
+    if (typeof temperAffixes === 'function') add('temper', temperAffixes(it));
   }
   if (typeof armorSetBonus === 'function') add('set', armorSetBonus(c));
   for (const k in c.ascSub || {}) rows.push({ source: 'ascension', stat: k, value: c.ascSub[k] * ((typeof AFFIX_K !== 'undefined' && AFFIX_K[k]) || 1) });
@@ -25003,6 +26698,10 @@ class ItemDetailScene {
       if (typeof runeAffixes === 'function') for (const [k, v] of Object.entries(runeAffixes(it))) out.push([`RUNE ${subName(k)} +${v}`, 2]);
       const n = stars(it); out.push([n ? `AWAKENED ${'*'.repeat(n)} ${String(it.awk.path || '').toUpperCase()}` : 'NOT AWAKENED', n ? 'gold' : 2]);
       if (n && typeof awakenAffixes === 'function') for (const [k, v] of awakenAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      const e = Math.max(0, Math.floor(Number(it.enh) || 0)); out.push([e ? `ENHANCED +${e}/100` : 'NOT ENHANCED', e ? 'gold' : 2]);
+      if (e && typeof enhanceAffixes === 'function') for (const [k, v] of enhanceAffixes(it)) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]);
+      if (typeof temperAffixes === 'function') { const t = temperAffixes(it); out.push([t.length ? `TEMPERED (${(it.temper || []).length} OF 2)` : 'NOT TEMPERED', t.length ? 'gold' : 2]); for (const [k, v] of t) out.push([`${subName(k)} +${v}${subUnit(k)}`, 3]); }
+      { const raw = Math.max(0, Math.floor(Number(it.mw) || 0)), m = Math.min(100, it.mwv === 2 ? raw : raw * 5), tl = it.tl || (Array.isArray(it.temper) && it.temper.length ? 1 : 0); out.push([m ? `MASTERWORK ${m}/100` : 'NO MASTERWORK', m ? 'gold' : 2]); if (tl) out.push([`TEMPER LEVEL ${tl}/100`, 'gold']); }
       return out;
     }
     const d = durPct(it), score = typeof itemScore === 'function' ? Math.round(itemScore(G, it)) : 0;
@@ -25054,7 +26753,7 @@ class ProgressSummaryScene {
 
 class DetailHubScene extends ListScene {
   constructor() { super(6); }
-  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.']]; }
+  items() { return [['STAT BREAKDOWN', 'Every stat and where it comes from.'], ['GEAR OVERVIEW', 'All slots, durability, sockets, stars.'], ['PROGRESS SUMMARY', 'Character, gear, collections, endgame.'], ['RELICS', 'The 42 relics.'], ['ARTIFACTS', 'The 42 artifacts.'], ['GEAR AWAKENING', 'Awaken weapons and armour.'], ['GEAR ENHANCE', 'Enhance any gear from +1 to +100.'], ['TEMPERING', 'Temper recipes on any gear.'], ['MASTERWORK', 'Masterwork gear to rank 100.'], ['SPELL SCHOOLS', 'Spell school mastery 1-100.'], ['COMBAT EFFECTS', 'Ailments, overpower, momentum.']]; }
   update() {
     this.navList();
     if (P('b')) { SFX.back(); removeScene(this); return; }
@@ -25067,6 +26766,11 @@ class DetailHubScene extends ListScene {
     else if (o === 'RELICS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('relic'));
     else if (o === 'ARTIFACTS' && typeof RelicCodexScene === 'function') push(new RelicCodexScene('artifact'));
     else if (o === 'GEAR AWAKENING' && typeof GearAwakenScene === 'function') push(new GearAwakenScene());
+    else if (o === 'GEAR ENHANCE' && typeof GearEnhanceScene === 'function') push(new GearEnhanceScene());
+    else if (o === 'TEMPERING' && typeof TemperingScene === 'function') push(new TemperingScene());
+    else if (o === 'MASTERWORK' && typeof MasterworkScene === 'function') push(new MasterworkScene());
+    else if (o === 'SPELL SCHOOLS' && typeof SpellSchoolsScene === 'function') push(new SpellSchoolsScene());
+    else if (o === 'COMBAT EFFECTS' && typeof CombatEffectsScene === 'function') push(new CombatEffectsScene());
   }
   draw() {
     const L = this.items();
@@ -27453,6 +29157,7 @@ document.querySelectorAll('[data-fullscreen]').forEach(b => b.addEventListener('
       collection: () => typeof AchievementScene === 'function' ? new AchievementScene() : null
     };
     if (action === 'trading') { if (window.GBQMMOTrade) window.GBQMMOTrade.open(); else showToast('Trading interface is still loading'); return; }
+    if (action === 'lobby') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else showToast('Group lobby is still loading'); return; }
     if (action === 'map' && api && typeof api.openAtlas === 'function') { api.openAtlas(); return; }
     if (action === 'chat') { document.getElementById('chatShow')?.click(); return; }
     if (sceneMap[action] && api && typeof api.push === 'function') {
@@ -27585,6 +29290,7 @@ document.querySelectorAll('[data-fullscreen]').forEach(b => b.addEventListener('
     if (typeof keyCaptureHandler !== 'undefined' && keyCaptureHandler) return;
     const key = String(event.key || '').toLowerCase();
     if (key === 'y') { if (window.GBQMMOTrade) { event.preventDefault(); window.GBQMMOTrade.open(); } else showToast('Trading interface is still loading'); return; }
+    if (key === 'v') { if (window.GBQMMOLobby) { event.preventDefault(); window.GBQMMOLobby.open(); } else showToast('Group lobby is still loading'); return; }
     const make = HUD_SHORTCUTS[key];
     if (!make || typeof G === 'undefined' || !G || typeof topScene !== 'function' || !(topScene() instanceof Field)) return;
     try { event.preventDefault(); if (typeof SFX !== 'undefined') SFX.open(); push(make()); }
@@ -28215,6 +29921,402 @@ class GBQuestMMOApi {
     }
   }
   window.GBQMMOTrade={open,close,refresh,get status(){return state.status;}};
+})();
+
+</script>
+<script>
+// Group lobby panel: create or join a lobby for a dungeon, raid, PvP match, world event or custom group,
+// pick a role (and team for PvP), ready up, chat, and let the leader launch. Opened with the V key.
+// Uses the MMO realm service (backend/mmorpg-lobby-routes.cjs) and the GBQuestMMOApi client from mmorpg-trade.js.
+(() => {
+  'use strict';
+  if (typeof window === 'undefined' || window.GBQMMOLobby) return;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const TOKEN_KEY = 'gbq.mmo.token', SERVER_KEY = 'gbq.mmo.trade.realm', CHARACTER_KEY = 'gbq.mmo.lobby.character';
+  const ROLE_LABEL = { tank: 'TANK', healer: 'HEALER', damage: 'DAMAGE', support: 'SUPPORT' };
+  const KIND_LABEL = { dungeon: 'DUNGEON', raid: 'RAID', pvp: 'PVP', event: 'WORLD EVENT', custom: 'CUSTOM' };
+  const LAUNCH_HELP = {
+    dungeon_group: 'Your dungeon group is formed. The tank can now start the run.',
+    raid_group: 'Your raid group is formed. Raid invites, roles and lockouts now use the raid group.',
+    pvp_match: 'The match is live. Good luck!',
+    world_event: 'Head to the event together. Your lobby stays open for chat until you leave.',
+    custom_group: 'Your group is set. Your lobby stays open for chat until you leave.'
+  };
+  // plain-language explanations for the lobby's own error codes
+  const ERRORS = {
+    already_in_lobby: 'This character is already in a lobby. Leave it first.',
+    lobby_not_found: 'No open lobby has that code on your realm.',
+    invalid_join_code: 'Join codes are 6 letters and numbers.',
+    lobby_full: 'That lobby is full.',
+    lobby_not_open: 'That lobby is no longer open.',
+    below_lobby_min_level: 'Your level is below this lobby\'s minimum.',
+    lobby_needs_more_players: 'You need at least 2 players to launch.',
+    lobby_not_ready: 'Everyone has to be ready before launching.',
+    dungeon_needs_one_tank: 'A dungeon group needs exactly one tank.',
+    dungeon_level_ineligible: 'Someone is outside this dungeon\'s level range.',
+    member_below_min_level: 'Someone is below the lobby\'s minimum level.',
+    pvp_teams_incomplete: 'Both PvP teams have to be full.',
+    pvp_teams_unbalanced: 'Battleground teams must be even, with at least 2 per side.',
+    member_busy: 'Someone is already in another queue, group or match.',
+    lobby_leader_required: 'Only the lobby leader can do that.',
+    lobby_team_full: 'That team is full.',
+    invitee_not_found: 'No character with that name on your realm.',
+    invite_already_pending: 'That player already has an invite.',
+    lobby_invite_blocked: 'You can\'t invite that player.',
+    lobby_chat_rate_limited: 'Slow down a little.',
+    custom_lobby_title_required: 'Give your custom group a name.',
+    invalid_lobby_title: 'Names can use letters, numbers, spaces and . , \' ! _ -',
+    invite_expired: 'That invite has expired.'
+  };
+  const state = {
+    api: null, characters: [], characterId: null, lobby: null, invites: [], catalog: null,
+    form: { kind: 'dungeon', activityId: '', maxPlayers: '', difficulty: 'normal', minLevel: 1, title: '', role: '' },
+    status: 'disconnected', pollHandle: null, loading: false, authResolve: null
+  };
+
+  const panel = () => document.getElementById('gbq-lobby-panel');
+  function serverBase() {
+    let saved = ''; try { saved = localStorage.getItem(SERVER_KEY) || ''; } catch (_) {}
+    if (saved) return saved;
+    if (window.GBQMMOAccount && window.GBQMMOAccount.defaultServer) return window.GBQMMOAccount.defaultServer();
+    return window.GBQ_MMO_REALM_URL || (/^https?:$/.test(location.protocol) && !window.GBQ_STATIC_HOST ? location.origin : '');
+  }
+  function explain(error) {
+    if (error && error.code && ERRORS[error.code]) return ERRORS[error.code];
+    return (error && error.message) || 'Something went wrong.';
+  }
+  function say(message, isError = false) {
+    const node = panel()?.querySelector('[data-lobby-message]');
+    if (!node) return;
+    node.textContent = message || ''; node.hidden = !message; node.classList.toggle('is-error', !!isError);
+  }
+  function setStatus(value) {
+    state.status = value;
+    const node = panel()?.querySelector('[data-lobby-status]');
+    if (node) node.textContent = value === 'live' ? 'LIVE' : value.toUpperCase();
+  }
+  const me = () => state.lobby?.members.find(m => m.characterId === state.characterId) || null;
+  const isLeader = () => !!state.lobby && state.lobby.leaderCharacterId === state.characterId;
+  const call = (path, body) => state.api.request(path, body === undefined ? {} : { method: 'POST', body });
+
+  // ---------------------------------------------------------------- activity names from the game's own data
+  function activities(kind) {
+    if (kind === 'dungeon') return (state.catalog?.dungeons || []).map(d => ({ id: d.id, name: d.name + ' (LV ' + d.minLevel + '-' + d.maxLevel + ')' }));
+    if (kind === 'raid') {
+      const raids = typeof GBQ_WOW_RAIDS !== 'undefined' ? GBQ_WOW_RAIDS : [];
+      return raids.length ? raids.map(r => ({ id: r.id, name: r.name + (r.lvl ? ' (LV ' + r.lvl + ')' : '') })) : [{ id: 'raid', name: 'RAID' }];
+    }
+    if (kind === 'pvp') return (state.catalog?.pvpModes || []).map(m => ({ id: m.id, name: m.label.toUpperCase() }));
+    if (kind === 'event') {
+      const events = typeof WORLD_EVENTS !== 'undefined' ? WORLD_EVENTS : [];
+      return events.length ? events.map(e => ({ id: e.id, name: e.name + ' (LV ' + e.lvl + ')' })) : [{ id: 'world-event', name: 'WORLD EVENT' }];
+    }
+    return [];
+  }
+  function activityName(kind, id) {
+    const found = activities(kind).find(a => a.id === id);
+    return found ? found.name : kind === 'custom' ? 'CUSTOM GROUP' : String(id || '').toUpperCase();
+  }
+  const kindInfo = kind => (state.catalog?.kinds || []).find(k => k.id === kind) || { roles: ['tank', 'healer', 'damage', 'support'], teams: kind === 'pvp' };
+
+  // ---------------------------------------------------------------- connection
+  function onSocketStatus(value) {
+    if (value === 'error' || value === 'disconnected') setStatus(state.api?.token ? 'polling' : 'disconnected');
+  }
+  function onSocketMessage(message) {
+    const p = message.payload || {};
+    if (message.type === 'authenticated') { state.authResolve?.(); state.authResolve = null; return; }
+    if (message.type === 'zone.snapshot') { setStatus('live'); return; }
+    if (!String(message.type).startsWith('lobby.')) return;
+    if (message.type === 'lobby.message' && state.lobby && p.lobbyId === state.lobby.id) {
+      if (!state.lobby.messages.some(m => m.id === p.message.id)) state.lobby.messages = state.lobby.messages.concat(p.message).slice(-30);
+      renderChat(); return;
+    }
+    if (message.type === 'lobby.invite') say('Lobby invite from ' + (p.inviterName || 'a player') + '.');
+    if (message.type === 'lobby.kicked') say('You were removed from the lobby.', true);
+    if (message.type === 'lobby.closed') say('The leader closed the lobby.');
+    if (message.type === 'lobby.launched') say('Launched! ' + (LAUNCH_HELP[p.launch?.type] || ''));
+    refresh();
+  }
+  function createApi(base) {
+    if (typeof GBQuestMMOApi !== 'function') throw new Error('The online client is still loading. Try again in a moment.');
+    state.api?.logout();
+    state.api = new GBQuestMMOApi({ baseUrl: base, onStatus: onSocketStatus, onMessage: onSocketMessage });
+    try { localStorage.setItem(SERVER_KEY, state.api.baseUrl); } catch (_) {}
+    return state.api;
+  }
+  // live updates through the realm socket; polling keeps working if it can't connect
+  async function connectLive() {
+    if (!state.api?.token || !state.characterId) return;
+    try {
+      state.api.connect();
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { state.authResolve = null; reject(new Error('timeout')); }, 10000);
+        state.authResolve = () => { clearTimeout(timer); resolve(); };
+      });
+      state.api.selectCharacter(state.characterId);
+    } catch (_) { setStatus('polling'); }
+  }
+
+  // ---------------------------------------------------------------- data
+  async function loadCatalog() {
+    if (!state.catalog) state.catalog = await state.api.request('/api/lobbies/activities', { auth: false });
+  }
+  async function loadCharacters(list) {
+    state.characters = list || (await state.api.characters()).characters || [];
+    let saved = ''; try { saved = localStorage.getItem(CHARACTER_KEY) || ''; } catch (_) {}
+    state.characterId = (state.characters.find(c => c.id === saved) || state.characters[0] || {}).id || null;
+  }
+  async function refresh() {
+    if (!state.api?.token || !state.characterId || state.loading) return;
+    state.loading = true;
+    try {
+      const result = await call('/api/characters/' + encodeURIComponent(state.characterId) + '/lobby');
+      state.lobby = result.lobby; state.invites = result.invites || [];
+      render();
+    } catch (error) {
+      if (error.status === 401) { signOut(); say('Your online session ended. Sign in again.', true); }
+      else say(explain(error), true);
+    } finally { state.loading = false; }
+  }
+  function startPolling() {
+    stopPolling();
+    state.pollHandle = setInterval(() => { if (panel()) refresh(); }, state.status === 'live' ? 20000 : 6000);
+  }
+  function stopPolling() { if (state.pollHandle) clearInterval(state.pollHandle); state.pollHandle = null; }
+  async function enter() {
+    await loadCatalog();
+    if (!state.characters.length) { render(); say('Create a character on this realm first (Trading panel, Y key, or character creation).'); return; }
+    await refresh();
+    connectLive();
+    startPolling();
+  }
+  function signOut() {
+    stopPolling(); state.api?.logout(); state.api = null;
+    state.characters = []; state.characterId = null; state.lobby = null; state.invites = [];
+    try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+    setStatus('disconnected'); render();
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function render() {
+    const root = panel(); if (!root) return;
+    const body = root.querySelector('[data-lobby-body]');
+    if (!state.api?.token) { body.innerHTML = authView(); return; }
+    body.innerHTML = characterBar() + (state.lobby ? lobbyView() : homeView());
+    renderChat();
+  }
+  function authView() {
+    return '<section class="gbq-lobby-card"><h3>SIGN IN TO PLAY ONLINE</h3>' +
+      '<label>MMO SERVER URL<input data-lobby-server type="url" spellcheck="false" value="' + esc(serverBase()) + '" placeholder="https://realm.example.com"></label>' +
+      '<label>ACCOUNT NAME<input data-lobby-username autocomplete="username" maxlength="16"></label>' +
+      '<label>PASSWORD<input data-lobby-password type="password" autocomplete="current-password" maxlength="72"></label>' +
+      '<div class="gbq-lobby-actions"><button type="button" data-act="login">SIGN IN</button><button type="button" data-act="register">CREATE ACCOUNT</button></div>' +
+      '<p class="gbq-lobby-note">Uses your MMO realm account, the same one as the Trading panel.</p></section>';
+  }
+  function characterBar() {
+    const options = state.characters.map(c => '<option value="' + esc(c.id) + '"' + (c.id === state.characterId ? ' selected' : '') + '>' + esc(c.name) + ' · LV ' + esc(c.level || 1) + '</option>').join('');
+    return '<div class="gbq-lobby-bar"><label>PLAYING AS<select data-lobby-character' + (state.lobby ? ' disabled title="Leave your lobby to switch characters"' : '') + '>' + options + '</select></label>' +
+      '<button type="button" class="gbq-lobby-quiet" data-act="signout">SIGN OUT</button></div>';
+  }
+  function homeView() {
+    const f = state.form, info = kindInfo(f.kind), list = activities(f.kind);
+    if (f.kind !== 'custom' && !list.some(a => a.id === f.activityId)) f.activityId = list[0]?.id || '';
+    const sizeField = f.kind === 'raid'
+      ? '<label>RAID SIZE<select data-form="maxPlayers">' + (state.catalog?.raidSizes || [10, 20, 40]).map(n => '<option' + (Number(f.maxPlayers || 10) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
+      : f.kind === 'event' || f.kind === 'custom'
+        ? '<label>MAX PLAYERS<input data-form="maxPlayers" type="number" min="2" max="40" value="' + esc(f.maxPlayers || 10) + '"></label>' : '';
+    const invites = state.invites.length ? state.invites.map(i =>
+      '<article class="gbq-lobby-invite"><div><b>' + esc(KIND_LABEL[i.kind]) + ' · ' + esc(i.title || activityName(i.kind, i.activityId)) + '</b>' +
+      '<span>FROM ' + esc(i.inviterName) + ' · ' + esc(i.members) + '/' + esc(i.maxPlayers) + ' PLAYERS</span></div>' +
+      '<div class="gbq-lobby-actions"><button type="button" data-act="accept" data-id="' + esc(i.id) + '">JOIN</button><button type="button" class="gbq-lobby-quiet" data-act="decline" data-id="' + esc(i.id) + '">DECLINE</button></div></article>').join('')
+      : '<p class="gbq-lobby-note">No invites right now.</p>';
+    return '<div class="gbq-lobby-home">' +
+      '<section class="gbq-lobby-card"><h3>CREATE A LOBBY</h3>' +
+        '<div class="gbq-lobby-tabs" role="tablist">' + Object.keys(KIND_LABEL).map(k => '<button type="button" role="tab" data-act="kind" data-kind="' + k + '" aria-selected="' + (k === f.kind) + '">' + KIND_LABEL[k] + '</button>').join('') + '</div>' +
+        (f.kind === 'custom' ? '' : '<label>' + (f.kind === 'pvp' ? 'MODE' : 'ACTIVITY') + '<select data-form="activityId">' + list.map(a => '<option value="' + esc(a.id) + '"' + (a.id === f.activityId ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('') + '</select></label>') +
+        '<label>' + (f.kind === 'custom' ? 'GROUP NAME' : 'LOBBY NAME (OPTIONAL)') + '<input data-form="title" maxlength="40" value="' + esc(f.title) + '" placeholder="' + (f.kind === 'custom' ? 'Fishing club' : 'Fast clear, all welcome') + '"></label>' +
+        '<div class="gbq-lobby-grid">' + sizeField +
+          (f.kind === 'dungeon' || f.kind === 'raid' || f.kind === 'event' ? '<label>DIFFICULTY<select data-form="difficulty">' + (state.catalog?.difficulties || ['story', 'normal', 'heroic', 'mythic']).map(d => '<option value="' + d + '"' + (d === f.difficulty ? ' selected' : '') + '>' + d.toUpperCase() + '</option>').join('') + '</select></label>' : '') +
+          '<label>MIN LEVEL<input data-form="minLevel" type="number" min="1" max="720" value="' + esc(f.minLevel) + '"></label>' +
+          '<label>YOUR ROLE<select data-form="role">' + info.roles.map(r => '<option value="' + r + '"' + (r === (f.role || 'damage') ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>').join('') + '</select></label>' +
+        '</div>' +
+        '<button type="button" class="gbq-lobby-primary" data-act="create">CREATE LOBBY</button>' +
+      '</section>' +
+      '<section class="gbq-lobby-card"><h3>JOIN WITH A CODE</h3>' +
+        '<div class="gbq-lobby-row"><input data-lobby-code maxlength="7" placeholder="ABC123" autocapitalize="characters" spellcheck="false"><button type="button" data-act="join">JOIN</button></div>' +
+        '<h3>INVITES</h3>' + invites +
+      '</section></div>';
+  }
+  function lobbyView() {
+    const l = state.lobby, mine = me() || {}, leader = isLeader(), open = l.status === 'open', info = kindInfo(l.kind);
+    const half = l.maxPlayers / 2;
+    const memberRow = m => '<li class="gbq-lobby-member' + (m.ready ? ' is-ready' : '') + '">' +
+      '<span class="gbq-lobby-who">' + (m.isLeader ? '<em title="Leader">★</em> ' : '') + esc(m.name) + '<small>LV ' + esc(m.level) + '</small></span>' +
+      '<span class="gbq-lobby-role">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>' +
+      '<span class="gbq-lobby-ready">' + (m.isLeader ? 'LEADER' : m.ready ? 'READY' : 'NOT READY') + '</span>' +
+      '<span class="gbq-lobby-member-actions">' + (leader && open && m.characterId !== state.characterId ? '<button type="button" class="gbq-lobby-quiet" data-act="promote" data-id="' + esc(m.characterId) + '">MAKE LEADER</button><button type="button" class="gbq-lobby-quiet" data-act="kick" data-id="' + esc(m.characterId) + '">KICK</button>' : '') + '</span>' +
+      '</li>';
+    const roster = info.teams
+      ? ['a', 'b'].map(t => { const team = l.members.filter(m => m.team === t); return '<div class="gbq-lobby-team"><h4>TEAM ' + t.toUpperCase() + ' <small>' + team.length + '/' + half + '</small>' + (open && mine.team !== t ? ' <button type="button" class="gbq-lobby-quiet" data-act="team" data-team="' + t + '">SWITCH HERE</button>' : '') + '</h4><ul>' + team.map(memberRow).join('') + '</ul></div>'; }).join('')
+      : '<ul>' + l.members.map(memberRow).join('') + '</ul>';
+    const launched = l.status === 'launched'
+      ? '<div class="gbq-lobby-launched"><b>LAUNCHED</b><span>' + esc(LAUNCH_HELP[l.launch?.type] || '') + '</span></div>' : '';
+    const controls = open
+      ? '<div class="gbq-lobby-controls">' +
+          '<label>YOUR ROLE<select data-lobby-role>' + info.roles.map(r => '<option value="' + r + '"' + (r === mine.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>').join('') + '</select></label>' +
+          (leader ? '' : '<button type="button" class="' + (mine.ready ? 'gbq-lobby-quiet' : 'gbq-lobby-primary') + '" data-act="ready">' + (mine.ready ? 'NOT READY' : 'READY') + '</button>') +
+          (leader ? '<button type="button" class="gbq-lobby-primary" data-act="launch">LAUNCH</button>' : '') +
+        '</div>' +
+        '<div class="gbq-lobby-row"><input data-lobby-invitee maxlength="24" placeholder="Invite a player by character name"><button type="button" data-act="invite">INVITE</button></div>'
+      : '';
+    return '<section class="gbq-lobby-card gbq-lobby-room">' +
+      '<header class="gbq-lobby-room-head"><div><small>' + esc(KIND_LABEL[l.kind]) + (l.difficulty && l.kind !== 'pvp' && l.kind !== 'custom' ? ' · ' + esc(l.difficulty.toUpperCase()) : '') + (l.minLevel > 1 ? ' · LV ' + esc(l.minLevel) + '+' : '') + '</small>' +
+        '<h3>' + esc(l.title || activityName(l.kind, l.activityId)) + '</h3>' + (l.title && l.kind !== 'custom' ? '<span>' + esc(activityName(l.kind, l.activityId)) + '</span>' : '') + '</div>' +
+        (open ? '<button type="button" class="gbq-lobby-code" data-act="copy" title="Copy join code">CODE <b>' + esc(l.joinCode) + '</b></button>' : '') + '</header>' +
+      launched +
+      '<h4>PLAYERS <small>' + l.members.length + '/' + l.maxPlayers + '</small></h4>' + roster + controls +
+      '<div class="gbq-lobby-chat"><div class="gbq-lobby-chatlog" data-lobby-chat aria-live="polite"></div>' +
+        '<form class="gbq-lobby-row" data-lobby-chatform><input data-lobby-chatinput maxlength="200" placeholder="Say something to the lobby"><button type="submit">SEND</button></form></div>' +
+      '<div class="gbq-lobby-actions gbq-lobby-footer-actions"><button type="button" class="gbq-lobby-quiet" data-act="leave">LEAVE LOBBY</button>' +
+        (leader && open ? '<button type="button" class="gbq-lobby-quiet" data-act="close">CLOSE LOBBY</button>' : '') + '</div>' +
+      '</section>';
+  }
+  function renderChat() {
+    const log = panel()?.querySelector('[data-lobby-chat]');
+    if (!log || !state.lobby) return;
+    log.innerHTML = state.lobby.messages.length
+      ? state.lobby.messages.map(m => '<p><b>' + esc(m.name || '?') + ':</b> ' + esc(m.body) + '</p>').join('')
+      : '<p class="gbq-lobby-note">No messages yet.</p>';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ---------------------------------------------------------------- actions
+  async function authenticate(kind) {
+    const root = panel();
+    const base = root.querySelector('[data-lobby-server]').value.trim();
+    const username = root.querySelector('[data-lobby-username]').value.trim(), password = root.querySelector('[data-lobby-password]').value;
+    if (!base || !username || !password) throw new Error('Enter the server URL, account name and password.');
+    const api = createApi(base);
+    const result = await api[kind](username, password);
+    try { localStorage.setItem(TOKEN_KEY, api.token); } catch (_) {}
+    await loadCharacters(result.characters);
+    await enter();
+  }
+  function readForm() {
+    panel().querySelectorAll('[data-form]').forEach(input => { state.form[input.dataset.form] = input.value; });
+  }
+  async function act(button) {
+    const a = button.dataset.act, id = button.dataset.id, lobbyPath = state.lobby ? '/api/lobbies/' + state.lobby.id + '/' : '';
+    const self = { characterId: state.characterId };
+    if (a === 'login' || a === 'register') return authenticate(a);
+    if (a === 'signout') return signOut();
+    if (a === 'kind') { readForm(); state.form.kind = button.dataset.kind; state.form.activityId = ''; state.form.role = ''; return render(); }
+    if (a === 'create') {
+      readForm();
+      const f = state.form, body = { kind: f.kind, title: f.title.trim(), minLevel: Number(f.minLevel) || 1, role: f.role || undefined };
+      if (f.kind !== 'custom') body.activityId = f.activityId;
+      if (f.kind === 'raid' || f.kind === 'event' || f.kind === 'custom') body.maxPlayers = Number(f.maxPlayers) || 10;
+      if (f.kind !== 'pvp' && f.kind !== 'custom') body.difficulty = f.difficulty;
+      const result = await call('/api/characters/' + encodeURIComponent(state.characterId) + '/lobby', body);
+      state.lobby = result.lobby; state.form.title = ''; say('Lobby created. Share the code ' + result.lobby.joinCode + ' or invite players by name.'); return render();
+    }
+    if (a === 'join') {
+      const code = panel().querySelector('[data-lobby-code]').value;
+      const result = await call('/api/lobbies/join', { ...self, code });
+      state.lobby = result.lobby; say('Joined the lobby.'); return render();
+    }
+    if (a === 'accept' || a === 'decline') {
+      const result = await call('/api/lobby-invites/' + encodeURIComponent(id) + '/' + a, self);
+      if (result.lobby) { state.lobby = result.lobby; say('Joined the lobby.'); }
+      return refresh();
+    }
+    if (!state.lobby) return;
+    if (a === 'copy') {
+      try { await navigator.clipboard.writeText(state.lobby.joinCode); say('Join code copied.'); } catch (_) { say('Join code: ' + state.lobby.joinCode); }
+      return;
+    }
+    if (a === 'ready') { const result = await call(lobbyPath + 'ready', { ...self, ready: !me()?.ready }); state.lobby = result.lobby; return render(); }
+    if (a === 'team') { const result = await call(lobbyPath + 'role', { ...self, team: button.dataset.team }); state.lobby = result.lobby; return render(); }
+    if (a === 'kick') { const result = await call(lobbyPath + 'kick', { ...self, targetCharacterId: id }); state.lobby = result.lobby; return render(); }
+    if (a === 'promote') { const result = await call(lobbyPath + 'leader', { ...self, targetCharacterId: id }); state.lobby = result.lobby; return render(); }
+    if (a === 'invite') {
+      const input = panel().querySelector('[data-lobby-invitee]');
+      const result = await call(lobbyPath + 'invites', { ...self, inviteeName: input.value.trim() });
+      input.value = ''; say('Invite sent to ' + result.invite.inviteeName + '. It lasts 5 minutes.'); return;
+    }
+    if (a === 'launch') { const result = await call(lobbyPath + 'launch', self); state.lobby = result.lobby; say('Launched! ' + (LAUNCH_HELP[result.lobby.launch?.type] || '')); return render(); }
+    if (a === 'leave') { await call(lobbyPath + 'leave', self); state.lobby = null; say('You left the lobby.'); return refresh(); }
+    if (a === 'close') { await call(lobbyPath + 'close', self); state.lobby = null; say('Lobby closed.'); return refresh(); }
+  }
+  async function onClick(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-close')) return close();
+    if (!button.dataset.act) return;
+    say('');
+    button.disabled = true;
+    try { await act(button); }
+    catch (error) { say(explain(error), true); }
+    finally { if (button.isConnected) button.disabled = false; }
+  }
+  async function onChange(event) {
+    const target = event.target;
+    try {
+      if (target.matches('[data-lobby-character]')) {
+        state.characterId = target.value;
+        try { localStorage.setItem(CHARACTER_KEY, state.characterId); } catch (_) {}
+        await refresh(); connectLive(); return;
+      }
+      if (target.matches('[data-lobby-role]') && state.lobby) {
+        const result = await call('/api/lobbies/' + state.lobby.id + '/role', { characterId: state.characterId, role: target.value });
+        state.lobby = result.lobby; render(); return;
+      }
+      if (target.matches('select[data-form]')) { readForm(); if (target.dataset.form === 'activityId') return; render(); }
+    } catch (error) { say(explain(error), true); refresh(); }
+  }
+  async function onSubmit(event) {
+    if (!event.target.matches('[data-lobby-chatform]')) return;
+    event.preventDefault();
+    const input = event.target.querySelector('[data-lobby-chatinput]'), text = input.value.trim();
+    if (!text || !state.lobby) return;
+    try {
+      const result = await call('/api/lobbies/' + state.lobby.id + '/messages', { characterId: state.characterId, text });
+      input.value = '';
+      if (!state.lobby.messages.some(m => m.id === result.message.id)) state.lobby.messages = state.lobby.messages.concat(result.message).slice(-30);
+      renderChat(); input.focus();
+    } catch (error) { say(explain(error), true); }
+  }
+
+  function open() {
+    if (panel()) return;
+    const root = document.createElement('section');
+    root.id = 'gbq-lobby-panel'; root.className = 'gbq-lobby-overlay';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Group lobby');
+    root.innerHTML = '<div class="gbq-lobby-window"><header class="gbq-lobby-header"><div><small>GB-QUEST · MULTIPLAYER</small><h2>GROUP LOBBY</h2>' +
+      '<span data-lobby-status>DISCONNECTED</span></div><button type="button" data-close aria-label="Close lobby">×</button></header>' +
+      '<div class="gbq-lobby-message" data-lobby-message role="status" hidden></div><div class="gbq-lobby-body" data-lobby-body></div>' +
+      '<footer>DUNGEONS · RAIDS · PVP · WORLD EVENTS · CUSTOM GROUPS</footer></div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    root.addEventListener('change', onChange);
+    root.addEventListener('submit', onSubmit);
+    root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape') close(); });
+    setStatus(state.status === 'live' ? 'live' : 'disconnected');
+    render();
+    if (state.api?.token) { enter().catch(error => say(explain(error), true)); return; }
+    let token = null; try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+    const base = serverBase();
+    if (token && base) {
+      try { createApi(base).token = token; } catch (error) { say(explain(error), true); return; }
+      say('Signing in…');
+      state.api.me().then(result => loadCharacters(result.characters)).then(() => { say(''); return enter(); })
+        .catch(() => { signOut(); say('Sign in to use lobbies.'); });
+    }
+  }
+  function close() { stopPolling(); state.api?.disconnect(); setStatus('disconnected'); panel()?.remove(); }
+
+  window.GBQMMOLobby = { open, close, refresh, get lobby() { return state.lobby; }, get status() { return state.status; } };
 })();
 
 </script>

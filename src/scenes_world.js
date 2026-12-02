@@ -678,9 +678,12 @@ const TILE_SVC = { H: 'auction', J: 'inn', r: 'mail', q: 'trainer', a: 'bank' };
 let FIELD = null;
 const currentField = () => FIELD;
 const WOODS_SPRITES = new Map();
+// Tree sprites on assets/woods_pixels.png as [x, y, w, h]. Only the three trees on the sheet: the other pieces
+// there are ground patches and a cliff island set on opaque water, which drew as blue-edged squares in forests.
 const WOODS_CROPS = {
-  broad: [264, 0, 88, 88], round: [128, 0, 88, 88], leafy: [8, 8, 88, 88], rooted: [128, 96, 96, 88], pine: [308, 84, 44, 56],
+  broad: [274, 8, 62, 74], oak: [273, 90, 32, 40], pine: [306, 95, 29, 35],
 };
+const WOODS_HEIGHT = { broad: 38, oak: 30, pine: 30 }; // drawn height in pixels; width keeps the crop's proportions
 const WOODS_PALETTES = {
   meadow: ['#20513a', '#317a3d', '#48a84b', '#80c959', '#cae07a'], coast: ['#1f4f58', '#267a6c', '#429e7b', '#82bd85', '#c9d995'],
   marsh: ['#233d2d', '#356534', '#4e8537', '#7e9e49', '#bbc16b'], jungle: ['#154b36', '#1e773d', '#319d43', '#58c95a', '#a4e66b'],
@@ -712,7 +715,7 @@ function woodsSprite(name, biome = 'meadow') {
 function woodsVariant(tile, x, y, map) {
   let hash = 2166136261;
   for (const ch of `${map}:${x}:${y}`) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
-  const variants = tile === 'F' ? ['pine', 'pine', 'broad'] : tile === 'D' ? ['broad', 'rooted', 'round'] : ['leafy', 'round', 'rooted', 'broad'];
+  const variants = tile === 'F' ? ['pine', 'pine', 'oak'] : tile === 'D' ? ['broad', 'oak', 'broad'] : ['oak', 'broad', 'oak'];
   return variants[(hash >>> 0) % variants.length];
 }
 window.GBQWorldMapMini = () => {
@@ -960,8 +963,8 @@ class Field {
       else if (e.kind === 'woods') {
         const tree = woodsSprite(e.variant, e.biome);
         if (tree) {
-          const pine = e.variant === 'pine', w = pine ? 22 : 34, h = pine ? 30 : 36;
-          ctx.drawImage(tree, ex + (T - w) / 2, ey + T - h, w, h);
+          const h = WOODS_HEIGHT[e.variant] || 30, w = Math.round(h * tree.width / tree.height);
+          ctx.drawImage(tree, Math.round(ex + (T - w) / 2), ey + T - h, w, h);
         }
       }
       else if (e.kind === 'npc') {
@@ -1667,9 +1670,11 @@ function towerMenu(towerId) {
   }
   const best = towerBestOf(tw.id), cps = [1];
   for (let f = 10; f <= Math.min(tw.floors, best + 1); f += 10) cps.push(f);
-  choose(cps.map(f => `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
+  const aincrad = tw.id === 'tower' && typeof aincradFloor === 'function';
+  choose(cps.map(f => aincrad ? `F${f} ${aincradFloor(f).region}` : `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
     if (i < 0 || i >= cps.length) return;
     enterInstance('tower', towerDef(tw, cps[i]), cps[i], Math.max(1, Math.min(4, fieldPartySize())));
+    if (aincrad && typeof aincradFloorBanner === 'function') aincradFloorBanner(cps[i]);
   }, `${tw.name}: ${tw.desc} Boss every ${tw.bossEvery}th.`);
 }
 function towerNext() {
@@ -1679,6 +1684,7 @@ function towerNext() {
   setTowerBest(tw.id, inst.floor);
   if (inst.floor >= tw.floors) { checkAchievements(); return say([`You stand atop the ${tw.name}.`, tw.id === 'tower' ? 'The whole of AELMOOR glitters below. LEGEND.' : `${tw.floors} floors conquered.`]); }
   enterInstance('tower', Object.assign({}, inst.def, { theme: towerTheme(tw, inst.floor + 1) }), inst.floor + 1, inst.size);
+  if (tw.id === 'tower' && typeof aincradFloorBanner === 'function') aincradFloorBanner(inst.floor + 1);
 }
 
 // ================================================================ trials (boss rush etc)
@@ -1997,6 +2003,16 @@ class WorldMap {
     }
     if (S.palette === 'dmg' || S.palette === 'gameboy') applyGameBoyWorldPalette(0, 12, W, 97);
     fill(0, 0, W, 12, 3); textC(this.zoom === 2 ? z.name.slice(0, 24) : [worldName(worldOf(z)), worldOf(z) ? worldName(worldOf(z)) : 'VALENDRIA - ' + continentOf(z)][this.zoom].slice(0, 25), 80, 2, 0);
+    if (this.zoom === 0) {
+      // Aincrad is the fixed world-center capital, independent of the currently selected region.
+      ctx.save();
+      ctx.fillStyle = '#201a18'; ctx.fillRect(74, 49, 13, 16);
+      ctx.fillStyle = '#f0ca72'; ctx.fillRect(77, 45, 7, 20);
+      ctx.fillRect(72, 51, 17, 3); ctx.fillRect(75, 43, 2, 5); ctx.fillRect(84, 43, 2, 5);
+      ctx.fillStyle = '#5c3e2a'; ctx.fillRect(79, 56, 3, 9);
+      ctx.restore();
+      textC('AINCRAD', 80, 66, 'gold', 1);
+    }
     frame(2, 109, 156, 33);
     if (this.legend) {
       const L = [[0, 'red', 'TOWN'], [1, 'blue', 'WAYPT'], [2, 0, 'VISITED'], [3, 1, 'UNSEEN'], [4, 'gold', 'STORY'], [5, 'red', 'YOU']]; // labels fit their 50px columns
