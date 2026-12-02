@@ -4117,16 +4117,52 @@ async function loadAssets(onProgress) {
 // ---------------------------------------------------------------- sprite pipeline
 const sprCache = new Map(), groupTh = {};
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-function scaled(img, w, h) {
-  const c = mkCanvas(w, h), x = c.getContext('2d');
-  // Preserve hard pixel edges in classic mode; reserve interpolation for HD/painted art.
-  const smooth = S.video === 'hd64' || S.tiles === 'painted';
-  x.imageSmoothingEnabled = smooth && (w !== img.width || h !== img.height);
-  if (x.imageSmoothingEnabled) x.imageSmoothingQuality = 'high';
-  x.drawImage(img, 0, 0, w, h);
-  // Smooth downscaling (e.g. 40px art into a 16px tile) averages detail into mush; restore edges with a sharpen pass.
-  if (x.imageSmoothingEnabled && (w < img.width || h < img.height)) sharpen(x, w, h);
+// Largest source side still treated as pixel art when shrinking; bigger sources are painted art.
+const PIXEL_ART_MAX = 256;
+// Shrink pixel art without blur: every destination pixel takes the colour (or transparency) that covers most
+// of its area in the source, so edges stay hard instead of being averaged into soft halos.
+function dominantDownscale(src, sx, sy, sw, sh, w, h) {
+  const tmp = mkCanvas(sw, sh), tx = tmp.getContext('2d');
+  tx.imageSmoothingEnabled = false; tx.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+  const s = tx.getImageData(0, 0, sw, sh).data, c = mkCanvas(w, h), x = c.getContext('2d'), out = x.createImageData(w, h), d = out.data;
+  const fx = sw / w, fy = sh / h, weight = new Map();
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+    const x0 = xx * fx, x1 = x0 + fx, y0 = y * fy, y1 = y0 + fy;
+    weight.clear(); let best = -1, bestW = -1;
+    for (let py = Math.floor(y0); py < Math.min(sh, Math.ceil(y1)); py++) {
+      const wy = Math.min(y1, py + 1) - Math.max(y0, py);
+      for (let px = Math.floor(x0); px < Math.min(sw, Math.ceil(x1)); px++) {
+        const i = (py * sw + px) * 4, a = s[i + 3];
+        const key = a < 110 ? -1 : (s[i] << 16 | s[i + 1] << 8 | s[i + 2]);
+        const v = (weight.get(key) || 0) + wy * (Math.min(x1, px + 1) - Math.max(x0, px));
+        weight.set(key, v);
+        if (v > bestW) { bestW = v; best = key; }
+      }
+    }
+    const o = (y * w + xx) * 4;
+    if (best >= 0) { d[o] = best >> 16 & 255; d[o + 1] = best >> 8 & 255; d[o + 2] = best & 255; d[o + 3] = 255; }
+  }
+  x.putImageData(out, 0, 0);
   return c;
+}
+// Resize a source rectangle to w x h. Pixel art is never smoothed: enlargements copy pixels exactly and
+// shrinks keep the dominant colour. Only large painted art is interpolated (with a light sharpen).
+function resample(src, sx, sy, sw, sh, w, h, smoothAllowed = true) {
+  if (sw === w && sh === h || !smoothAllowed || (w >= sw && h >= sh)) {
+    const c = mkCanvas(w, h), x = c.getContext('2d');
+    x.imageSmoothingEnabled = false; x.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+    return c;
+  }
+  if (Math.max(sw, sh) <= PIXEL_ART_MAX) return dominantDownscale(src, sx, sy, sw, sh, w, h);
+  const c = mkCanvas(w, h), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+  // Smooth downscaling of large painted art averages detail into mush; restore edges with a sharpen pass.
+  sharpen(x, w, h);
+  return c;
+}
+function scaled(img, w, h) {
+  // Classic mode keeps plain nearest-neighbour; HD/painted modes may interpolate large painted art only.
+  return resample(img, 0, 0, img.width, img.height, w, h, S.video === 'hd64' || S.tiles === 'painted');
 }
 // 3x3 unsharp kernel on colour channels only (alpha untouched); amount 0.5 keeps it crisp without halos.
 function sharpen(x, w, h, amount = 0.5) {
@@ -4186,14 +4222,10 @@ function spr(name, w, h, opt) {
     const hd = HD64_INDEX && HD64_INDEX.get(name);
     const atlas = hd && HD64_ATLASES.get(`${hd.family}_${hd.rect[0]}`);
     if (packImage && packImage.width) {
-      const hdc = mkCanvas(w, h), hdx = hdc.getContext('2d');
-      hdx.imageSmoothingEnabled = true; hdx.drawImage(packImage, 0, 0, w, h);
-      c = hdc; hdReady = true;
+      c = resample(packImage, 0, 0, packImage.width, packImage.height, w, h); hdReady = true;
     } else if (hd && atlas && atlas.width) {
       const [page, sx, sy, sw, sh] = hd.rect;
-      const hdc = mkCanvas(w, h), hdx = hdc.getContext('2d');
-      hdx.imageSmoothingEnabled = true; hdx.drawImage(atlas, sx, sy, sw, sh, 0, 0, w, h);
-      c = hdc; hdReady = true;
+      c = resample(atlas, sx, sy, sw, sh, w, h); hdReady = true;
     }
   }
   const x = c.getContext('2d'), id = x.getImageData(0, 0, w, h), d = id.data;
