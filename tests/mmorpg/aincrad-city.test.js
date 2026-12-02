@@ -30,6 +30,6 @@ test("Aincrad service nodes and skybridge routes resolve by ID and district", ()
 
 test("Aincrad city layout has valid coordinates, links and safe-zone rules", () => {
   assert.deepEqual(validateAincradCityMap(), {
-    valid: true, districtCount: 7, serviceCount: 18, routeCount: 6, safeZone: true
+    valid: true, districtCount: 7, serviceCount: 19, routeCount: 6, safeZone: true
   });
 });

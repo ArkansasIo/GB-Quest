@@ -261,7 +261,7 @@ const TRIALS = [
   { id: 'tr_horde', name: 'TRIAL OF THE HORDE', rule: 'waves', desc: '10 waves of foes.', lvl: 20 },
   { id: 'tr_mirror', name: 'TRIAL OF MIRRORS', rule: 'mirror', desc: 'Fight copies of heroes.', lvl: 25 },
 ];
-const TOWER = { name: 'SPIRE OF A HUNDRED', floors: 100, bossEvery: 10, miniEvery: 5, baseLvl: 3, perFloor: 7 };
+const TOWER = { name: 'AINCRAD TOWER', floors: 100, bossEvery: 10, miniEvery: 5, baseLvl: 3, perFloor: 7 };
 const WORLD_EVENTS = [
   { id: 'lantern-watch', name: 'LANTERN WATCH', desc: 'Defend the road lanterns from a raiding force.', zone: 'elderwood', lvl: 2, boss: 'goblinking', periodMinutes: 180, offsetMinutes: 20, durationMinutes: 35, rewardGold: 50 },
   { id: 'mire-bloom', name: 'MIRE BLOOM', desc: 'Stop the mire from swallowing the old causeway.', zone: 'hollowmere', lvl: 6, boss: 'troll', periodMinutes: 240, offsetMinutes: 65, durationMinutes: 40, rewardGold: 90 },
@@ -470,7 +470,7 @@ const ITEMS = {
   coinpurse: { name: 'COIN PURSE', icon: 'item_coin', type: 'junk', price: 15, desc: 'Sells well.' },
   idol_shard: { name: 'IDOL SHARD', icon: 'px_gem', type: 'junk', price: 10, desc: 'Glowing stone.' },
   codex_page: { name: 'CODEX PAGE', icon: 'item_spellbook', type: 'key', desc: 'A page of the Ember Codex.' },
-  tower_key: { name: 'SPIRE SIGIL', icon: 'px_tower', type: 'key', desc: 'Opens the Spire of a Hundred.' },
+  tower_key: { name: 'SPIRE SIGIL', icon: 'px_tower', type: 'key', desc: 'Opens the floors of Aincrad.' },
 };
 const RECIPES = [
   { id: 'healing_draught', prof: 'alch', name: 'HEALING DRAUGHT', skill: 1, needs: { peacebloom: 2 }, makes: 'potion' },
@@ -616,7 +616,7 @@ EXPANSIONS.forEach(x => {
   );
 })();
 // 18 towers: the SPIRE OF A HUNDRED (TOWER, progress in G.towerBest) and 17 more (progress in G.towerBests[id])
-const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'lava', 'ice', 'temple'], desc: '100 floors from level 3 to 703.' })];
+const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'lava', 'ice', 'temple'], desc: 'The 100 floors of the floating castle, level 3 to 696.' })];
 [['t_ossuary', 'OSSUARY STAIR', 30, 20, 3, ['crypt']], ['t_ember', 'EMBER CHIMNEY', 30, 60, 3, ['lava']], ['t_glacier', 'GLACIER NEEDLE', 30, 100, 3, ['ice']],
  ['t_sunspire', 'SUNSPIRE', 40, 140, 3, ['temple']], ['t_obelisk', 'HOLLOW OBELISK', 40, 180, 3, ['void']], ['t_belfry', 'CLOCKWORK BELFRY', 50, 220, 3, ['dungeon', 'temple']],
  ['t_thorn', 'THORNSPIRE', 50, 260, 3, ['temple', 'dungeon']], ['t_lighthouse', 'TIDEWATCH LIGHTHOUSE', 50, 300, 3, ['dungeon', 'ice']],
@@ -630,7 +630,8 @@ const TOWERS = [Object.assign(TOWER, { id: 'tower', themes: ['void', 'crypt', 'l
 const TOWER_BY_ID = Object.fromEntries(TOWERS.map(t => [t.id, t]));
 // the tower an instance def belongs to (defs carry towerId; the Spire's def id is 'tower')
 const towerSpec = def => TOWER_BY_ID[def && (def.towerId || def.id)] || TOWER;
-const towerTheme = (tw, floor) => tw.themes[Math.floor(floor / 20) % tw.themes.length];
+// Aincrad's floors follow its ten regions (src/aincrad_city.js); the other towers cycle their themes
+const towerTheme = (tw, floor) => (tw.id === 'tower' && typeof aincradFloorTheme === 'function') ? aincradFloorTheme(floor) : tw.themes[Math.floor(floor / 20) % tw.themes.length];
 
 // ================================================================ expansion wave 4: expansions 14-20 (v: 4)
 // Seven more worlds, each with its own painted map (assets/gm_x<N>.png), three regions (8 zones), four dungeons

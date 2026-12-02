@@ -121,7 +121,7 @@
       "region": "Verdant Dawn",
       "environment": "meadows, lakes and ancient woodland",
       "recommendedLevel": 3,
-      "checkpoint": true,
+      "checkpoint": false,
       "miniBoss": false,
       "boss": false,
       "finalBoss": false,

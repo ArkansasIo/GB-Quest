@@ -1,6 +1,42 @@
 // Aincrad Fortress — playable floating capital scene.
 'use strict';
 
+// The 100 floors of Aincrad in ten regions of ten floors (matches world/hubs/aincrad-fortress.json). Each region has
+// its own dungeon theme; floor n is recommended for level 3 + 7 x (n - 1); a guardian holds every tenth floor (and
+// its checkpoint), a mini-boss every fifth, and the final guardian floor 100.
+const AINCRAD_REGIONS = Object.freeze([
+  { name: 'VERDANT DAWN', env: 'meadows, lakes and ancient woodland', theme: 'temple' },
+  { name: 'AMBER COAST', env: 'sunlit harbours, cliffs and sea caverns', theme: 'dungeon' },
+  { name: 'SILVERPINE REACH', env: 'deep forests, ruins and moonlit rivers', theme: 'crypt' },
+  { name: 'DRAGONSPINE CROWN', env: 'alpine peaks, glaciers and wyvern nests', theme: 'ice' },
+  { name: 'EMBERFALL MARCH', env: 'volcanic ridges, ashlands and fire temples', theme: 'lava' },
+  { name: 'ECLIPSE VALE', env: 'haunted moors, cursed villages and shadow keeps', theme: 'void' },
+  { name: 'ASTRAL GARDENS', env: 'floating isles, crystal groves and star temples', theme: 'temple' },
+  { name: 'STORMWALL EXPANSE', env: 'thunder plains, sky bridges and storm citadels', theme: 'dungeon' },
+  { name: 'FROSTVEIL DOMINION', env: 'frozen lakes, ice palaces and aurora fields', theme: 'ice' },
+  { name: 'APEX OF AETHER', env: 'celestial halls, shattered heavens and the final throne', theme: 'void' },
+]);
+function aincradFloor(n) {
+  const floor = Math.max(1, Math.min(100, Math.floor(Number(n) || 1))), r = AINCRAD_REGIONS[Math.floor((floor - 1) / 10)];
+  return { floor, region: r.name, env: r.env, theme: r.theme, level: 3 + 7 * (floor - 1),
+    boss: floor % 10 === 0, miniBoss: floor % 5 === 0 && floor % 10 !== 0, finalBoss: floor === 100, checkpoint: floor % 10 === 0 };
+}
+function aincradFloorTheme(n) { return aincradFloor(n).theme; }
+function aincradFloorBanner(n) {
+  const f = aincradFloor(n);
+  if (typeof toast === 'function') toast(`AINCRAD FLOOR ${f.floor}`, `${f.region}${f.finalBoss ? ' · FINAL GUARDIAN' : f.boss ? ' · GUARDIAN' : f.miniBoss ? ' · MINI-BOSS' : ''}`, null, 'buff');
+}
+// FLOOR ARCHIVE: one page per region with its floors, levels, guardians and your progress
+function aincradArchive() {
+  const best = typeof towerBestOf === 'function' ? towerBestOf('tower') : (G.towerBest || 0);
+  const label = (r, i) => `${best >= (i + 1) * 10 ? '* ' : best >= i * 10 + 1 ? '> ' : '  '}${r.name}`.slice(0, 20);
+  choose(AINCRAD_REGIONS.map(label), i => {
+    if (i < 0 || i >= AINCRAD_REGIONS.length) return;
+    const r = AINCRAD_REGIONS[i], first = i * 10 + 1, last = first + 9, cleared = Math.max(0, Math.min(10, best - i * 10));
+    say([`${r.name}: FLOORS ${first}-${last}`, `${r.env.toUpperCase()}.`, `LEVELS ${aincradFloor(first).level}-${aincradFloor(last).level}. MINI-BOSS F${first + 4}, ${last === 100 ? 'FINAL GUARDIAN' : 'GUARDIAN'} F${last}.`, `CLEARED ${cleared}/10${cleared >= 10 ? ' - REGION CONQUERED' : ''}.`], () => aincradArchive());
+  }, `AINCRAD FLOOR ARCHIVE: BEST FLOOR ${best}/100. * CONQUERED  > IN PROGRESS`);
+}
+
 const AINCRAD_CITY = Object.freeze({
   id: 'aincrad-fortress',
   width: 128, height: 128, tile: 16,
@@ -204,7 +240,7 @@ class AincradInteriorScene {
     }
     const service=this.place.service;
     if(service==='tower_lobby')return towerMenu('tower');
-    if(service==='tower_archive')return say(['AINCRAD FLOOR ARCHIVE','100 floors. Ten regions. Guardians every tenth floor.','The Ascension Lift opens the highest unlocked checkpoint.']);
+    if(service==='tower_archive')return aincradArchive();
     if(service==='relic_forge')return say(['THE RELIC & RUNE FORGE','The forge is waiting for an aether core.','Speak with Vesper Runebinder after recovering one.']);
     if(service==='world_map')return push(new WorldMap());
     if(service==='quest_board')return push(new SideQuestBoard(G.map,'CROWNWARD NOTICE BOARD'));
@@ -236,7 +272,7 @@ class AincradInteriorScene {
     fill(110,38,28,55,shadow);fill(113,41,22,48,trim);
     fill(65,30,30,30,shadow);fill(69,34,22,22,trim);
     fill(69,81,22,25,shadow);fill(73,84,14,22,'#3c2b29');
-    for(let n=0;n<5;n++){const x=30+n*24;fill(x,26,3,7,trim);fill(x-2,24,7,2,shadow);}
+    for(let n=0;n<5;n++){const x=30+n*24;fill(x,30,3,7,trim);fill(x-2,28,7,2,shadow);}
     if(kind==='bank'){fill(112,43,20,42,'#62533f');fill(116,48,12,32,'#d8c18a');fill(120,58,4,4,'#6c583a');}
     else if(kind==='blacksmith'||kind==='relic_forge'){fill(104,78,24,12,'#3a3033');fill(109,73,14,8,trim);fill(113,67,6,7,'#f1a04d');fill(115,63,3,5,'#f7d17b');}
     else if(kind==='guild_hall'||kind==='party_finder'||kind==='raid_registration'){for(let n=0;n<3;n++){const x=42+n*34;fill(x,39,11,26,shadow);fill(x+2,42,7,18,trim);fill(x+4,46,3,10,'#8c4246');}}
@@ -247,12 +283,25 @@ class AincradInteriorScene {
     else if(kind==='class_trainers'){for(let n=0;n<3;n++){const x=35+n*45;fill(x,66,4,28,shadow);fill(x-5,63,14,4,trim);}}
     else if(kind==='stable'){fill(35,48,28,42,'#6d5037');fill(40,53,18,32,'#c49a63');fill(100,48,28,42,'#6d5037');fill(105,53,18,32,'#c49a63');}
     else if(kind==='tower_archive'||kind==='world_map'||kind==='quest_board'){fill(105,40,27,43,'#594936');for(let n=0;n<4;n++)fill(109,44+n*9,19,2,trim);}
-    fill(4,2,152,15,'#10131b');textC(this.place.name,80,5,'#f1d28b');
-    textC(this.resident?this.place.title:'AINCRAD CITY INTERIOR',80,17,'#e4d4b7');
+    fill(4,2,152,24,'#10131b');textC(this.place.name,80,5,'#f1d28b');
+    textC(this.resident?this.place.title:'AINCRAD CITY INTERIOR',80,15,'#e4d4b7');
     if(this.resident){fill(57,42,46,34,'#44313a');fill(62,47,36,25,'#c29a68');fill(69,38,22,15,'#6a4c46');fill(75,52,10,18,'#352b32');}
     else {fill(69,38,22,38,'#76533b');fill(74,44,12,32,'#3c2a28');}
     fill(7,116,146,25,'#11151d');textC(this.resident?'A: SPEAK  B: RETURN':'A: USE SERVICE  B: EXIT',80,126,'#f1d28b',1);
   }
 }
 
-globalThis.GBQAincradCity = { definition: AINCRAD_CITY, Scene: AincradCityScene, InteriorScene: AincradInteriorScene, open: () => push(new AincradCityScene()) };
+// Entering a tower floor or dungeon from the city (the Ascension Lift, a resident) closes the city screens and the
+// menus they were opened from, so the floor is not left hidden underneath them.
+if (typeof enterInstance === 'function' && typeof scenes !== 'undefined') {
+  const enterInstance0 = enterInstance;
+  enterInstance = function () {
+    if (scenes.some(s => s instanceof AincradCityScene || s instanceof AincradInteriorScene)) {
+      const field = typeof Field === 'function' ? scenes.findIndex(s => s instanceof Field) : -1;
+      for (const s of scenes.slice(field + 1)) removeScene(s);
+    }
+    return enterInstance0.apply(this, arguments);
+  };
+}
+globalThis.GBQAincradCity = { definition: AINCRAD_CITY, Scene: AincradCityScene, InteriorScene: AincradInteriorScene, regions: AINCRAD_REGIONS, floor: aincradFloor, open: () => push(new AincradCityScene()) };
+Object.assign(globalThis, { aincradFloor, aincradFloorTheme, aincradFloorBanner, aincradArchive });
