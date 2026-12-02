@@ -1667,9 +1667,11 @@ function towerMenu(towerId) {
   }
   const best = towerBestOf(tw.id), cps = [1];
   for (let f = 10; f <= Math.min(tw.floors, best + 1); f += 10) cps.push(f);
-  choose(cps.map(f => `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
+  const aincrad = tw.id === 'tower' && typeof aincradFloor === 'function';
+  choose(cps.map(f => aincrad ? `F${f} ${aincradFloor(f).region}` : `START FLOOR ${f}`).concat([`BEST: ${best}F`]), i => {
     if (i < 0 || i >= cps.length) return;
     enterInstance('tower', towerDef(tw, cps[i]), cps[i], Math.max(1, Math.min(4, fieldPartySize())));
+    if (aincrad && typeof aincradFloorBanner === 'function') aincradFloorBanner(cps[i]);
   }, `${tw.name}: ${tw.desc} Boss every ${tw.bossEvery}th.`);
 }
 function towerNext() {
@@ -1679,6 +1681,7 @@ function towerNext() {
   setTowerBest(tw.id, inst.floor);
   if (inst.floor >= tw.floors) { checkAchievements(); return say([`You stand atop the ${tw.name}.`, tw.id === 'tower' ? 'The whole of AELMOOR glitters below. LEGEND.' : `${tw.floors} floors conquered.`]); }
   enterInstance('tower', Object.assign({}, inst.def, { theme: towerTheme(tw, inst.floor + 1) }), inst.floor + 1, inst.size);
+  if (tw.id === 'tower' && typeof aincradFloorBanner === 'function') aincradFloorBanner(inst.floor + 1);
 }
 
 // ================================================================ trials (boss rush etc)
