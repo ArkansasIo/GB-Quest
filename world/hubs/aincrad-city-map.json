@@ -165,7 +165,7 @@
       "districtId": "crownward",
       "service": "world_map",
       "position": {
-        "x": 64,
+        "x": 56,
         "y": 55
       },
       "interactionRadius": 2

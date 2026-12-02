@@ -26,7 +26,8 @@ test("Aincrad movement has walkable districts, bridges and blocked sky gaps", ()
 });
 
 test("Aincrad service proximity resolves nearest service without exposing sky gaps", () => {
-  scene.x = 63; scene.y = 55;
+  scene.x = 58; scene.y = 55; // walkable floor beside the hall, outside the Crown Spire footprint
+  assert.equal(scene.blocked(58, 55), false);
   assert.equal(scene.nearestNode().id, "world-map-hall");
   scene.x = 5; scene.y = 5;
   assert.equal(scene.nearestNode(), null);
