@@ -305,6 +305,12 @@ test('PostgreSQL MMO service supports accounts, characters, authenticated zones 
       body: JSON.stringify({ questId: 'first_slime' })
     });
     assert.equal(acceptQuest.status, 201);
+    // An earlier run against the same database may have killed this mob and left it waiting to respawn; revive
+    // it so the combat checks below always start from a living target.
+    const mobPool = new Pool({ connectionString: process.env.GBQ_TEST_DATABASE_URL });
+    try {
+      await mobPool.query("UPDATE world_mobs SET alive=true,hp=max_hp,respawn_at=NULL,updated_at=now() WHERE id='00000000-0000-4000-8000-000000000001'");
+    } finally { await mobPool.end(); }
     let sequence = 5, defeated = false;
     send(sequence++, 'combat.intent', { targetId: '00000000-0000-4000-8000-000000000001', abilityNodeId: 'not_unlocked_talent' });
     const rejectedAbility = await waitFor('error');

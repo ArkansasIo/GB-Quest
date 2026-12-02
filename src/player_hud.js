@@ -152,6 +152,7 @@
       collection: () => typeof AchievementScene === 'function' ? new AchievementScene() : null
     };
     if (action === 'trading') { if (window.GBQMMOTrade) window.GBQMMOTrade.open(); else showToast('Trading interface is still loading'); return; }
+    if (action === 'lobby') { if (window.GBQMMOLobby) window.GBQMMOLobby.open(); else showToast('Group lobby is still loading'); return; }
     if (action === 'map' && api && typeof api.openAtlas === 'function') { api.openAtlas(); return; }
     if (action === 'chat') { document.getElementById('chatShow')?.click(); return; }
     if (sceneMap[action] && api && typeof api.push === 'function') {
@@ -284,6 +285,7 @@
     if (typeof keyCaptureHandler !== 'undefined' && keyCaptureHandler) return;
     const key = String(event.key || '').toLowerCase();
     if (key === 'y') { if (window.GBQMMOTrade) { event.preventDefault(); window.GBQMMOTrade.open(); } else showToast('Trading interface is still loading'); return; }
+    if (key === 'v') { if (window.GBQMMOLobby) { event.preventDefault(); window.GBQMMOLobby.open(); } else showToast('Group lobby is still loading'); return; }
     const make = HUD_SHORTCUTS[key];
     if (!make || typeof G === 'undefined' || !G || typeof topScene !== 'function' || !(topScene() instanceof Field)) return;
     try { event.preventDefault(); if (typeof SFX !== 'undefined') SFX.open(); push(make()); }
